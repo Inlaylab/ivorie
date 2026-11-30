@@ -2,6 +2,32 @@
 
 One entry per release: a `## X.Y.Z — YYYY-MM-DD` heading, a one-line title, then the notes. The docs changelog page parses this file, so keep that heading format.
 
+## 1.7.0 — 2026-11-30
+
+Ready for AI tools.
+
+Both packages: `@inlaylab/ivorie` and `ivorie` 1.7.0. Per-package notes: `projects/ui/CHANGELOG.md`, `projects/cli/CHANGELOG.md`.
+
+### New
+
+- `ivorie mcp`: an MCP server for Claude Code, Cursor, VS Code and Codex. It lists components and blocks, returns their docs with your app's imports and prefix, and adds them. It keeps files you changed and never installs packages: it returns the install command.
+- `ivorie init` adds an Ivorie section to `AGENTS.md`. Text outside its markers stays.
+- The docs site publishes `llms.txt` and every page as plain Markdown, with its demo code.
+- Docs: an AI tools page, and Signal Forms on the Forms page.
+
+### Improvements
+
+- Built and tested with Angular 22.3.
+- `ivorie init` and `apply` leave a file that is not UTF-8 alone, with a note.
+
+### Fixes
+
+- `ivorie add` works in a workspace with several apps. It copied the files and then failed.
+- `ivorie add` refuses a registry file whose path leaves the app's folders, and checks the workspace before it writes.
+- The `$schema` in a new `components.json` points at a URL that works.
+- The CLI page names the real default theme, slate.
+- Changelog dates on the site no longer show a day early east of UTC.
+
 ## 1.6.0 — 2026-11-26
 
 Themes and dials, rich parts, data blocks, a new site.

@@ -23,7 +23,7 @@ before(() => {
 after(() => temps.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 const config = (over: Partial<ComponentsJson> = {}): ComponentsJson => ({
-  $schema: 'https://ivorie.dev/schema/components.json',
+  $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
   path: 'src/app/ui',
   prefix: 'iv',
   theme: 'maia',
@@ -188,4 +188,42 @@ test('add button: no theme check', async () => {
   const cwd = app({ theme: 'nova' });
   const report = await runAdd(['button'], { cwd, registry, skipInstall: true });
   assert.ok(!report.notes.some((n) => n.includes('theme file') || n.includes('has no rules for')));
+});
+
+test('add works in a workspace with several apps', async () => {
+  const cwd = temp('multi');
+  cpSync('projects/cli/test/fixtures/ng-multi', cwd, { recursive: true });
+  writeFileSync(join(cwd, 'components.json'), JSON.stringify(config()));
+  const r = await runAdd(['button'], { cwd, registry, skipInstall: true });
+  assert.ok(existsSync(join(cwd, 'src/app/ui/button/button.ts')));
+  assert.ok(r.notes.some((n) => n.startsWith('npm install ')));
+});
+
+test('add checks the workspace before it writes', async () => {
+  const cwd = temp('old');
+  cpSync('projects/cli/test/fixtures/ng-old', cwd, { recursive: true });
+  writeFileSync(join(cwd, 'components.json'), JSON.stringify(config()));
+  await assert.rejects(runAdd(['button'], { cwd, registry, skipInstall: true }), /Angular 22 or newer is required/);
+  assert.ok(!existsSync(join(cwd, 'src/app/ui/button')));
+});
+
+// A registry named in components.json is someone else's data.
+test('a registry file that points outside the app is refused before anything is written', async () => {
+  for (const path of ['ui/../../../../evil.ts', 'ui/button/../../../../../evil.ts']) {
+    const reg = temp('reg-evil');
+    cpSync(registry, reg, { recursive: true });
+    const file = join(reg, 'r', 'button.json');
+    const item = JSON.parse(readFileSync(file, 'utf8'));
+    item.files.push({ ...item.files[0], path });
+    writeFileSync(file, JSON.stringify(item));
+    const cwd = app();
+    await assert.rejects(runAdd(['button'], { cwd, registry: reg, skipInstall: true }), /button: ui\/.*evil\.ts is outside/);
+    assert.ok(!existsSync(join(cwd, 'src/app/ui')));
+  }
+});
+
+test('a path with a trailing slash works', async () => {
+  const cwd = app({ path: './src/app/ui/' });
+  await runAdd(['button'], { cwd, registry, skipInstall: true });
+  assert.ok(existsSync(join(cwd, 'src/app/ui/button/button.ts')));
 });

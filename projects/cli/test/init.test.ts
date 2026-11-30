@@ -39,7 +39,7 @@ test('fresh ng-app: config, theme, style, imports, body class, postcss, core', a
   await runInit({ cwd, registry, skipInstall: true, yes: true, theme: encodePreset(FILL_PRESET) });
 
   assert.deepEqual(JSON.parse(read(cwd, 'components.json')), {
-    $schema: 'https://ivorie.dev/schema/components.json',
+    $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
     path: 'src/app/ui',
     prefix: 'iv',
     theme: 'nova',
@@ -233,4 +233,83 @@ test('--theme base (1.5: no accent) gives the default theme with no accent', asy
   assert.equal(config.theme, 'slate');
   assert.equal(config.accent, undefined);
   assert.ok(report.notes.includes('--theme base is an accent: use --accent base; the old meaning leaves in 2.0'));
+});
+
+const AGENTS = /<!-- ivorie:start -->[\s\S]+<!-- ivorie:end -->/;
+
+test('init writes the Ivorie section to AGENTS.md', async () => {
+  const cwd = app();
+  const r = await runInit({ cwd, registry, skipInstall: true, yes: true });
+  const md = read(cwd, 'AGENTS.md');
+  assert.match(md, AGENTS);
+  assert.match(md, /<button ivButton>/);
+  assert.match(md, /src\/app\/ui\/<name>\/public-api/);
+  assert.ok(r.written.includes('AGENTS.md'));
+  assert.ok(!r.notes.some((n) => n.includes('CLAUDE.md')));
+});
+
+test('init keeps your AGENTS.md text, also with --force, and is stable', async () => {
+  const cwd = app();
+  writeFileSync(join(cwd, 'AGENTS.md'), '# Team rules\r\n\r\nBe kind.\r\n');
+  await runInit({ cwd, registry, skipInstall: true, yes: true });
+  const once = read(cwd, 'AGENTS.md');
+  assert.ok(once.startsWith('# Team rules\r\n\r\nBe kind.\r\n\r\n<!-- ivorie:start -->\r\n'));
+  const r = await runInit({ cwd, registry, skipInstall: true, yes: true, force: true });
+  assert.equal(read(cwd, 'AGENTS.md'), once);
+  assert.ok(r.unchanged.includes('AGENTS.md'));
+});
+
+test('the AGENTS.md section uses the app prefix and path', async () => {
+  const cwd = app();
+  await runInit({ cwd, registry, skipInstall: true, yes: true, prefix: 'acme', path: 'src/kit' });
+  const md = read(cwd, 'AGENTS.md');
+  assert.match(md, /<button acmeButton>/);
+  assert.match(md, /ACME_\w*_?IMPORTS/);
+  assert.match(md, /src\/kit\/<name>\/public-api/);
+  assert.doesNotMatch(md, /ivButton|IV_/);
+});
+
+test('init --dry-run leaves AGENTS.md alone', async () => {
+  const cwd = app();
+  const r = await runInit({ cwd, registry, skipInstall: true, yes: true, dryRun: true });
+  assert.ok(!existsSync(join(cwd, 'AGENTS.md')));
+  assert.ok(r.written.includes('AGENTS.md'));
+});
+
+// Claude Code reads AGENTS.md only when there is no CLAUDE.md, or when CLAUDE.md imports it.
+test('a CLAUDE.md that does not name AGENTS.md gets a note, never an edit', async () => {
+  for (const [text, noted] of [['# Rules\n', true], ['@AGENTS.md\n', false]] as const) {
+    const cwd = app();
+    writeFileSync(join(cwd, 'CLAUDE.md'), text);
+    const r = await runInit({ cwd, registry, skipInstall: true, yes: true });
+    assert.equal(r.notes.includes('add "@AGENTS.md" to CLAUDE.md so Claude Code reads it'), noted);
+    assert.equal(read(cwd, 'CLAUDE.md'), text);
+  }
+});
+
+test('a broken marker pair in AGENTS.md is kept and noted', async () => {
+  const cwd = app();
+  writeFileSync(join(cwd, 'AGENTS.md'), '<!-- ivorie:start -->\nmine\n');
+  const r = await runInit({ cwd, registry, skipInstall: true, yes: true });
+  assert.equal(read(cwd, 'AGENTS.md'), '<!-- ivorie:start -->\nmine\n');
+  assert.ok(r.notes.some((n) => /^AGENTS\.md: .*ivorie:start.*ivorie:end.*not updated/.test(n)));
+});
+
+// PowerShell 5.1 ">" writes UTF-16: reading it as UTF-8 and writing it back would destroy it.
+test('a user file that is not UTF-8 is left alone, with a note', async () => {
+  for (const bytes of [Buffer.from('\uFEFF# Rules\n', 'utf16le'), Buffer.from('caf\u00e9\n', 'latin1')]) {
+    const cwd = app();
+    writeFileSync(join(cwd, 'AGENTS.md'), bytes);
+    const r = await runInit({ cwd, registry, skipInstall: true, yes: true });
+    assert.ok(readFileSync(join(cwd, 'AGENTS.md')).equals(bytes));
+    assert.ok(r.notes.includes('AGENTS.md is not UTF-8: not updated'), r.notes.join('\n'));
+    assert.ok(!r.written.includes('AGENTS.md'));
+  }
+});
+
+test('the AGENTS.md section keeps a path that looks like the prefix', async () => {
+  const cwd = app();
+  await runInit({ cwd, registry, skipInstall: true, yes: true, prefix: 'acme', path: 'src/app/iv-kit' });
+  assert.match(read(cwd, 'AGENTS.md'), /src\/app\/iv-kit\/<name>/);
+  assert.doesNotMatch(read(cwd, 'AGENTS.md'), /acme-kit/);
 });

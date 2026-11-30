@@ -1,5 +1,11 @@
 # ivorie
 
+## 1.7.0
+
+### Minor Changes
+
+- AI-ready. `ivorie mcp` is an MCP server: AI tools list components, read their docs in your app's imports and prefix, and add them. `ivorie init` adds an Ivorie section to `AGENTS.md`. The docs site publishes `llms.txt` and every page as Markdown. `ivorie add` works in a workspace with several apps, and refuses registry paths outside the app. `init` and `apply` leave files that are not UTF-8 alone. Built and tested with Angular 22.3 and Signal Forms.
+
 ## 1.6.0
 
 ### Minor Changes

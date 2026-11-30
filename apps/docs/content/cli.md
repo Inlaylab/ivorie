@@ -24,14 +24,15 @@ It does this, and never overwrites a file you changed:
 4. Adds `@import` lines to your styles file: Tailwind, `tw-animate-css`, the theme's fonts, `theme.css` and the theme file.
 5. Adds `class="theme-slate"` to `<body>` in `index.html`.
 6. Writes `.postcssrc.json` for `@tailwindcss/postcss`, if no PostCSS config loads it yet.
-7. Installs `@angular/cdk`, `tw-animate-css`, the `core` deps, the font packages and Tailwind.
+7. Adds the Ivorie section to `AGENTS.md`, for [AI tools](docs/mcp#agentsmd).
+8. Installs `@angular/cdk`, `tw-animate-css`, the `core` deps, the font packages and Tailwind.
 
 | Flag | Default | Description |
 |---|---|---|
 | `--project <name>` | the only app | App in `angular.json`. Needed when there are several. |
 | `--path <dir>` | `src/app/ui` | Where components go. |
 | `--prefix <prefix>` | `iv` | Selector and class prefix: `acme` gives `<acme-tabs>`, `acmeButton`, `AcmeButton`. |
-| `--theme <name\|code>` | `glass` | A theme (`glass`, `bento`, `midnight`, `clay`, `slate`, `mono`, `tint`, `nova`, `luma`, `mira`, `sera`) or a code from the playground. |
+| `--theme <name\|code>` | `slate` | A theme (`glass`, `bento`, `midnight`, `clay`, `slate`, `mono`, `tint`, `nova`, `luma`, `mira`, `sera`) or a code from the playground. |
 | `--accent <name>` | the theme's | Accent color over the base color: `base` (none) or `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`. |
 | `--base-color <name>` | the theme's | `neutral`, `stone`, `zinc`, `mauve`, `olive`, `mist` or `taupe`. |
 | `--font <name>` | the theme's | `system` or a font name, for example `inter`. |
@@ -117,6 +118,16 @@ It rewrites `theme.css`, writes the new theme file, swaps the theme and font `@i
 | `--skip-install` | off | Print the install command instead of running it. |
 | `--dry-run` | off | Show what would change. Write nothing. |
 
+## mcp
+
+Starts the MCP server, so an AI tool can list components, read their docs and add them:
+
+```bash
+npx ivorie mcp
+```
+
+Your AI tool runs it for you. See [AI tools](docs/mcp). `--registry <dir|url>` uses another registry.
+
 ## components.json
 
 | Field | Description |
@@ -157,7 +168,7 @@ A theme comes with its own accent, base color, fonts, radius, icon library and d
 The CLI ships its registry. A hosted copy lives on this site at `/r/`:
 
 ```bash
-npx ivorie add badge --registry https://<docs-host>/r
+npx ivorie add badge --registry https://inlaylab.github.io/ivorie/r
 ```
 
-The items use the shadcn registry format, so `npx shadcn add https://<docs-host>/r/r/badge.json` also works.
+The items use the shadcn registry format, so `npx shadcn add https://inlaylab.github.io/ivorie/r/r/badge.json` also works.

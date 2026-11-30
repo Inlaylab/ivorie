@@ -29,7 +29,7 @@ describe('ChangelogPage', () => {
     expect(first.querySelector('time')!.getAttribute('datetime')).toBe(CHANGELOG[0].date);
     expect(first.querySelector('h2')!.textContent).toContain(CHANGELOG[0].title);
     // The day shown is the day in CHANGELOG.md, in any timezone.
-    expect(first.querySelector('time')!.textContent).toContain(String(Number(CHANGELOG[0].date.slice(8))));
+    expect(first.querySelector('time')!.textContent).toMatch(new RegExp(` ${Number(CHANGELOG[0].date.slice(8))}, `));
     expect(first.querySelector('.docs-prose li')).not.toBeNull();
   });
 
@@ -44,7 +44,7 @@ describe('ChangelogPage', () => {
       const changed = sections.find((s) => s.getAttribute('data-kind') === 'changed');
       if (changed) expect(changed.querySelector('h3')!.textContent!.trim()).toBe('Before you upgrade');
     }
-    expect(CHANGELOG[0].sections.map((s) => s.label)).toEqual(['New', 'Changed', 'Improvements', 'Fixes']);
+    expect(CHANGELOG.find((c) => c.version === '1.6.0')!.sections.map((s) => s.label)).toEqual(['New', 'Changed', 'Improvements', 'Fixes']);
   });
 
   it('search keeps only the notes that match, marks the match, and says when nothing does', async () => {
@@ -184,7 +184,7 @@ describe('ChangelogPage', () => {
     const nav = el.querySelector('nav[aria-label="Releases"]')!;
     const links = [...nav.querySelectorAll('a')];
     expect(links.map((a) => a.textContent!.trim().split(/\s+/)[0])).toEqual(CHANGELOG.map((c) => c.version));
-    expect(links[0].getAttribute('href')).toMatch(/#v1-6-0$/);
+    expect(links[0].getAttribute('href')).toMatch(new RegExp(`#v${CHANGELOG[0].version.replaceAll('.', '-')}$`));
     for (const c of CHANGELOG) {
       const id = 'v' + c.version.replaceAll('.', '-');
       const self = el.querySelector(`article[data-version="${c.version}"] a[data-testid="permalink"]`)!;
@@ -210,10 +210,10 @@ describe('ChangelogPage', () => {
     expect(el.querySelector('a[href="changelog.xml"]')!.textContent).toContain('RSS');
   });
 
-  it('shows what is next: 1.7.0 and 2.0.0', async () => {
+  it('shows what is next: 2.0.0', async () => {
     const el = await render();
     const next = [...el.querySelectorAll('[data-testid="next"] [data-version]')].map((n) => n.getAttribute('data-version'));
-    expect(next).toEqual(['1.7.0', '2.0.0']);
+    expect(next).toEqual(['2.0.0']);
   });
 
   it('/roadmap still works: it redirects to /changelog', () => {

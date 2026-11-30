@@ -86,7 +86,7 @@ describe('PlaygroundPage', () => {
       'density', 'contrast', 'motion', 'panels', 'rim', 'shadow', 'blur', 'ambient',
     ]);
     expect(rail(el).textContent).not.toMatch(/\blooks?\b/i);
-    expect(rail(el).querySelector('[data-testid="panel-command"]')!.textContent!.trim()).toBe('npx ivorie@1.6 init');
+    expect(rail(el).querySelector('[data-testid="panel-command"]')!.textContent!.trim()).toBe('npx ivorie@1.7 init');
   });
 
   it('the control lists hold their sr-only inputs: positioned, so the page itself never scrolls', async () => {
@@ -134,10 +134,10 @@ describe('PlaygroundPage', () => {
   it('the start theme is slate: the plain commands', async () => {
     const { el, fixture } = await render();
     await openCode(el, fixture);
-    expect(command()).toBe('npx ivorie@1.6 init');
+    expect(command()).toBe('npx ivorie@1.7 init');
     existing().click();
     await fixture.whenStable();
-    expect(command()).toBe('npx ivorie@1.6 apply default');
+    expect(command()).toBe('npx ivorie@1.7 apply default');
   });
 
   it('picking the slate theme disables the dials slate keeps fixed', async () => {
@@ -165,11 +165,11 @@ describe('PlaygroundPage', () => {
     fixture.detectChanges();
     const code = encodePreset({ ...DOCS_PRESET, baseColor: 'olive' });
     await openCode(el, fixture);
-    expect(command()).toBe(`npx ivorie@1.6 init --theme ${code}`);
+    expect(command()).toBe(`npx ivorie@1.7 init --theme ${code}`);
     expect(document.querySelector('[data-testid="preset-code"]')!.textContent!.trim()).toBe(code);
     existing().click();
     await fixture.whenStable();
-    expect(command()).toBe(`npx ivorie@1.6 apply ${code}`);
+    expect(command()).toBe(`npx ivorie@1.7 apply ${code}`);
     expect(router.url).toBe(`/playground?preset=${code}`);
   });
 
@@ -320,7 +320,7 @@ describe('PlaygroundPage', () => {
     expect(button.textContent!.trim()).toBe('Copy init command');
     button.click();
     await fixture.whenStable();
-    expect(copied).toBe(`npx ivorie@1.6 init --theme ${look.code()}`);
+    expect(copied).toBe(`npx ivorie@1.7 init --theme ${look.code()}`);
   });
 
   it('Copy link copies the page URL', async () => {

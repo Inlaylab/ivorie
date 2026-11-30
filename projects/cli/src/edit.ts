@@ -64,3 +64,20 @@ export function setIconProvider(ts: string, iconImport: string, setImport?: stri
     .join(eol)
     .replace(/(providers:\s*\[)(\s*\])?/, (_m, open: string, close?: string) => `${open}provideIvIcons(COMPONENT_ICONS)${close ? ']' : ', '}`);
 }
+
+const SECTION_START = '<!-- ivorie:start -->';
+const SECTION_END = '<!-- ivorie:end -->';
+
+/**
+ * Puts `section` (it holds both markers) in place of the old one, else at the end. Text outside the markers stays.
+ * A file without exactly one of each, in order, is returned as it is.
+ */
+export function setMarkedSection(text: string, section: string): string {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const body = section.replaceAll('\n', eol);
+  const [start, end] = [text.indexOf(SECTION_START), text.indexOf(SECTION_END)];
+  if (start < 0 && end < 0) return text === '' ? body + eol : text + (text.endsWith('\n') ? eol : eol + eol) + body + eol;
+  const once = start === text.lastIndexOf(SECTION_START) && end === text.lastIndexOf(SECTION_END);
+  if (start < 0 || end < start || !once) return text;
+  return text.slice(0, start) + body + text.slice(end + SECTION_END.length);
+}

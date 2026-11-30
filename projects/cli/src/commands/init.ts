@@ -1,15 +1,16 @@
-// ivorie init: components.json, theme CSS, core, styles.css imports, body class, Tailwind PostCSS.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// ivorie init: components.json, theme CSS, core, styles.css imports, body class, Tailwind PostCSS, AGENTS.md section.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { agentsSection } from '../agents.ts';
 import { CONFIG_FILE, SCHEMA_URL, validateConfig, type ComponentsJson } from '../config.ts';
-import { ensureCssImports, setBodyThemeClass } from '../edit.ts';
+import { ensureCssImports, setBodyThemeClass, setMarkedSection } from '../edit.ts';
 import { installCommand, runInstall } from '../install.ts';
 import { THEME_ALIASES, checkPreset, knownThemes, resolvePreset, savedLook } from '../preset.ts';
 import { detectProject } from '../project.ts';
 import { bundledRegistry, openRegistry, packageName, type RegistryIndex } from '../registry.ts';
 import { renderLook } from '../look.ts';
-import { runAdd, writeFile } from './add.ts';
+import { editFile, runAdd, writeFile } from './add.ts';
 import { setIconLibrary } from './apply.ts';
 import type { IconLibrary } from '../icons.ts';
 import { emptyReport, type CommonOptions, type Report } from './report.ts';
@@ -131,17 +132,24 @@ export async function runInit(o: InitOptions): Promise<Report> {
   const core = await reg.item('core');
 
   // User files: the edits are idempotent, so they are always applied.
-  const edit = (file: string, change: (text: string) => string) => {
-    const full = join(o.cwd, file);
-    const text = existsSync(full) ? readFileSync(full, 'utf8') : '';
-    const next = change(text);
-    if (next === text) return void report.unchanged.push(file);
-    report.written.push(file);
-    if (!o.dryRun) writeFileSync(full, next);
-  };
+  const edit = (file: string, change: (text: string) => string) => editFile(report, o, file, change);
   edit(project.stylesFile, (css) => ensureCssImports(css, look.imports));
   if (existsSync(join(o.cwd, project.indexHtml))) edit(project.indexHtml, (html) => setBodyThemeClass(html, preset.theme, knownThemes(index)));
   else report.notes.push(`add class="theme-${preset.theme}" to <body> (no ${project.indexHtml})`);
+
+  // Claude Code reads AGENTS.md when there is no CLAUDE.md, or when CLAUDE.md imports it.
+  const section = agentsSection(config);
+  edit('AGENTS.md', (md) => {
+    const next = setMarkedSection(md, section);
+    if (next === md && !md.replaceAll('\r\n', '\n').includes(section)) {
+      report.notes.push('AGENTS.md: <!-- ivorie:start --> and <!-- ivorie:end --> do not pair up; section not updated');
+    }
+    return next;
+  });
+  const claude = join(o.cwd, 'CLAUDE.md');
+  if (existsSync(claude) && !readFileSync(claude, 'utf8').includes('AGENTS.md')) {
+    report.notes.push('add "@AGENTS.md" to CLAUDE.md so Claude Code reads it');
+  }
 
   const iconDeps = await setIconLibrary(config.iconLibrary, o, config, project, report, edit);
 

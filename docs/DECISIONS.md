@@ -77,6 +77,11 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - The registry is shadcn registry JSON with universal items, so `npx shadcn add` also works. The build rewrites `@inlaylab/ivorie/<name>` imports to `../<name>/public-api`. (since 2026-10-27)
 - The CLI has no runtime dependencies. Tests run the TS source on Node 24; npm gets JS from `tsc`. (since 2026-10-28)
 - The CLI uses its bundled registry. `--registry <url>` points at the hosted copy (`/r/`). (since 2026-10-28)
+- `ivorie mcp` is the MCP server. Its SDK (`@modelcontextprotocol/server`) is bundled into `dist/cli/mcp.js` with esbuild, with the license texts, so the CLI keeps no runtime dependencies. We do not write the protocol ourselves: two versions are in use. (since 2026-11-30)
+- The MCP `add_components` tool writes files and never installs or overwrites. It returns the install command. npm output on stdout would break the protocol, and the user sees the command before it runs. (since 2026-11-30)
+- The registry ships the docs as plain Markdown (`docs/<name>.md`), so agents read the docs of the version they use. The site's `llms.txt` and `docs/<page>.md` come from the same build. (since 2026-11-30)
+- `init` owns only the marked section in `AGENTS.md`. It never edits `CLAUDE.md`. (since 2026-11-30)
+- `add` reads the workspace, not one app, so it works with several apps. It checks the workspace before it writes. (since 2026-11-30)
 - The prefix rewrite is four regexes (`iv-x`, `ivX`, `IvX`, `IV_`); the `iv` prefix is unique. (since 2026-10-28)
 - Blocks are self-contained app source with no code shared between blocks. `add` rewrites imports per file and renames icons to the app's library. (since 2026-11-05)
 - `init` and `apply` change only Ivorie's own theme names (registry themes and aliases). An app's `theme-dark` class or `theme-overrides.css` import stays. (since 2026-11-26)
@@ -102,7 +107,7 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - Unit specs run on jsdom with Vitest and mock layout sizes. No Vitest browser mode, no Playwright for unit specs. (since 2026-10-27)
 - The SSR smoke uses `playwright-core` with system Chrome (`SMOKE_BROWSER`), with no browser download. (since 2026-10-28)
 - `npm run check` runs every gate offline and prints pass or fail per gate. (since 2026-10-28)
-- The docs initial bundle fails above 900 kB (`angular.json`). (since 1.6.0)
+- The docs initial bundle fails above 910 kB (`angular.json`). Angular 22.3 bundles the first load differently: 5 kB more raw, 7 kB less to download. (since 2026-11-30)
 
 ## Process and release
 

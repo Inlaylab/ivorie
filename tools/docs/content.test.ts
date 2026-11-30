@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { agentsSection } from '../../projects/cli/src/agents.ts';
+import { DEFAULT_PRESET } from '../../projects/cli/src/preset.ts';
 import {
   buildPage,
   createHighlighter,
@@ -181,4 +184,18 @@ test('buildPage: demos holds only used demos with raw source', () => {
   assert.equal(p.demos['tabs-vertical'].raw, 'const b = 2;');
   assert.match(p.demos['tabs'].code, /class="shiki/);
   assert.deepEqual(p.toc, [{ id: 'examples', text: 'Examples', level: 2 }]);
+});
+
+test('no page has a placeholder host; the MCP page is out', () => {
+  for (const f of readdirSync('apps/docs/content')) assert.doesNotMatch(readFileSync(`apps/docs/content/${f}`, 'utf8'), /<docs-host>|^soon: true/m, f);
+});
+
+test('the MCP page shows the AGENTS.md section that init writes', () => {
+  const md = readFileSync('apps/docs/content/mcp.md', 'utf8').replaceAll('\r\n', '\n');
+  assert.ok(md.includes('```md\n' + agentsSection({ path: 'src/app/ui', prefix: 'iv' }) + '\n```\n'));
+});
+
+test('the CLI page names the real default theme', () => {
+  const md = readFileSync('apps/docs/content/cli.md', 'utf8');
+  assert.ok(md.includes('| `--theme <name\\|code>` | `' + DEFAULT_PRESET.theme + '` |'));
 });

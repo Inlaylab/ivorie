@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { ensureCssImports, relativeImport, setBodyThemeClass, setIconProvider } from '../src/edit.ts';
+import { ensureCssImports, relativeImport, setBodyThemeClass, setIconProvider, setMarkedSection } from '../src/edit.ts';
 
 const IMPORTS = ['@import "tailwindcss";', '@import "tw-animate-css";'];
 
@@ -71,4 +71,30 @@ test('setIconProvider adds, swaps and removes the icon set provider', () => {
   assert.equal(setIconProvider(tabler, './ui/icon/public-api'), base);
   assert.equal(setIconProvider('providers: []', 'a', 'b').endsWith('providers: [provideIvIcons(COMPONENT_ICONS)]'), true);
   assert.equal(setIconProvider('export const x = 1;\n', 'a', 'b'), 'export const x = 1;\n');
+});
+
+const S = '<!-- ivorie:start -->\nrules\n<!-- ivorie:end -->';
+
+test('setMarkedSection: an empty file gets the section', () => {
+  assert.equal(setMarkedSection('', S), S + '\n');
+});
+
+test('setMarkedSection: other text keeps every byte, the section goes last', () => {
+  assert.equal(setMarkedSection('# Mine\n', S), '# Mine\n\n' + S + '\n');
+  assert.equal(setMarkedSection('# Mine', S), '# Mine\n\n' + S + '\n');
+  assert.equal(setMarkedSection('\uFEFF# Mine\r\nb\r\n', S), '\uFEFF# Mine\r\nb\r\n\r\n' + S.replaceAll('\n', '\r\n') + '\r\n');
+});
+
+test('setMarkedSection: an old section is replaced in place, twice gives the same', () => {
+  const old = 'a\r\n<!-- ivorie:start -->\r\nold $& text\r\n<!-- ivorie:end -->\r\nb';
+  const next = setMarkedSection(old, S);
+  assert.equal(next, 'a\r\n' + S.replaceAll('\n', '\r\n') + '\r\nb');
+  assert.equal(setMarkedSection(next, S), next);
+  assert.equal(setMarkedSection('a', S.replace('rules', 'cost $& more')), 'a\n\n' + S.replace('rules', 'cost $& more') + '\n');
+});
+
+test('setMarkedSection: a broken marker pair is left alone', () => {
+  for (const t of ['a <!-- ivorie:start --> b', 'a <!-- ivorie:end --> b', '<!-- ivorie:end -->\n<!-- ivorie:start -->', `<!-- ivorie:start --> lost\nMY RULES\n${S}`, `${S}\nMY RULES\n${S}`, `${S}\nmine\n<!-- ivorie:end -->`]) {
+    assert.equal(setMarkedSection(t, S), t);
+  }
 });

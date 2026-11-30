@@ -1,4 +1,5 @@
 import {
+  ApplicationRef,
   DOCUMENT,
   DestroyRef,
   Injectable,
@@ -37,6 +38,7 @@ function parse(raw: string | null): AppearanceState {
 @Injectable({ providedIn: 'root' })
 export class Appearance {
   private readonly doc = inject(DOCUMENT);
+  private readonly appRef = inject(ApplicationRef);
   private readonly win = isPlatformBrowser(inject(PLATFORM_ID)) ? this.doc.defaultView : null;
   private readonly _state = signal<AppearanceState>(this.read());
   private readonly prefersDark = signal(false);
@@ -85,11 +87,11 @@ export class Appearance {
     const html = this.doc.documentElement;
     // The page itself fades only for this switch (styles.css: .docs-mode-fade); other transitions keep the root still.
     html.classList.add('docs-mode-fade');
-    // The transition captures the new state right after this callback: flip the class here, not in the effect.
+    // The transition captures the new state right after this callback. Tick here so the class and every effect
+    // that follows the mode (preview stage vars) land in one style pass, not a second full restyle after the capture.
     const vt = doc.startViewTransition(() => {
       this.setMode(next);
-      html.classList.toggle('dark', next === 'dark');
-      html.style.colorScheme = next;
+      this.appRef.tick();
     });
     vt.finished.finally(() => html.classList.remove('docs-mode-fade'));
   }

@@ -1,6 +1,6 @@
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BASE_COLORS, THEMES } from '../../generated/looks';
 import { Appearance } from '../shell/appearance';
 import { IV_ICONS } from '@inlaylab/ivorie/icon';
@@ -87,6 +87,34 @@ describe('PlaygroundLook', () => {
     expect([...stage.classList].sort()).toEqual(['docs-other', 'docs-preview', 'theme-maia']);
     expect(document.body.className).toBe('theme-nova');
     expect(document.getElementById('docs-theme-maia')?.getAttribute('href')).toBe('theme-maia.css');
+  });
+
+  // Every active sheet adds its rules to each restyle: with all themes on, a dark/light switch took seconds on home.
+  it('keeps only the sheets of themes on show active; picking a theme turns its sheet on', () => {
+    vi.useFakeTimers();
+    try {
+      const { look } = create();
+      look.set({ theme: 'maia' });
+      TestBed.tick();
+      vi.advanceTimersByTime(3000);
+      const sheets = new Map<string, { disabled: boolean }>();
+      for (const link of document.head.querySelectorAll<HTMLLinkElement>('link[id^="docs-theme-"]')) {
+        const sheet = { disabled: false };
+        Object.defineProperty(link, 'sheet', { value: sheet });
+        sheets.set(link.id.replace('docs-theme-', ''), sheet);
+        link.dispatchEvent(new Event('load'));
+      }
+      expect(sheets.size).toBeGreaterThan(2);
+      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n)).toEqual(['maia']);
+      look.set({ theme: 'nova' });
+      TestBed.tick();
+      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n)).toEqual(['nova']);
+      // Theme tiles show every theme they ask for.
+      look.loadThemes(['vega', 'lyra']);
+      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n).sort()).toEqual(['lyra', 'nova', 'vega']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('cleans up on destroy: no vars, no style class, no links', () => {

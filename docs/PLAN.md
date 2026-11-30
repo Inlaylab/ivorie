@@ -22,7 +22,7 @@ Ship Angular components with the shadcn/ui look and behavior as an open-source l
 - Each phase ends with an exit gate. No next phase until the gate is green.
 - Phases 1 to 7 built 1.0.0. From Phase 8 on, one phase is one minor release.
 - An outline phase gets its tasks right before it starts, because plans made early go stale.
-- Release order follows user benefit: components, then playground, icons, styles and blocks, then charts, themes and data parts. Small releases ship sooner.
+- Release order follows user benefit: components, then playground, icons, styles and blocks, then charts, themes and data parts, then AI tools. Small releases ship sooner.
 
 ## Key choices
 

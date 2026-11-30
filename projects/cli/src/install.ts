@@ -1,13 +1,13 @@
 // Installs npm packages with the project's package manager.
 import { spawn } from 'node:child_process';
-import type { Project } from './project.ts';
+import type { Workspace } from './project.ts';
 
-export function installCommand(pm: Project['pm'], deps: string[], dev = false): string[] {
+export function installCommand(pm: Workspace['pm'], deps: string[], dev = false): string[] {
   const verb = pm === 'npm' ? 'install' : 'add';
   return [pm, verb, ...(dev ? ['-D'] : []), ...deps];
 }
 
-export function runInstall(project: Project, deps: string[], dev = false): Promise<void> {
+export function runInstall(project: Workspace, deps: string[], dev = false): Promise<void> {
   if (!deps.length) return Promise.resolve();
   const [cmd, ...args] = installCommand(project.pm, deps, dev);
   return new Promise((resolve, reject) => {

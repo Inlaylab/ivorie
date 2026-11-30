@@ -25,7 +25,7 @@ function app(over: Partial<ComponentsJson> = {}) {
   const dir = temp('app');
   cpSync('projects/cli/test/fixtures/ng-app', dir, { recursive: true });
   const config: ComponentsJson = {
-    $schema: 'https://ivorie.dev/schema/components.json',
+    $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
     path: 'src/app/ui',
     prefix: 'iv',
     theme: 'nova',

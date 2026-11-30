@@ -43,7 +43,6 @@ function markHtml(html: string, q: string): string {
 
 /** What comes after the latest release. Keep in step with ROADMAP.md. */
 const NEXT = [
-  { version: '1.7.0', title: 'Ready for AI tools: AGENTS.md, llms.txt and an MCP server', status: 'Planned' },
   { version: '2.0.0', title: 'New themes; legacy themes and 1.x names removed', status: 'Planned' },
 ];
 
@@ -187,7 +186,7 @@ const NEXT = [
               ></span>
               <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <span class="text-foreground font-mono text-sm font-medium tabular-nums">v{{ r.version }}</span>
-                <time class="text-muted-foreground font-mono text-xs tracking-[0.08em] uppercase" [attr.datetime]="r.date">{{ r.date | date: 'MMMM d, y' : 'UTC' }}</time>
+                <time class="text-muted-foreground font-mono text-xs tracking-[0.08em] uppercase" [attr.datetime]="r.date">{{ r.date | date: 'MMMM d, y' }}</time>
               </div>
               <h2 class="group font-display text-foreground mt-3 scroll-mt-24 text-2xl font-medium tracking-[-0.03em] text-balance md:text-3xl" [id]="anchor(r.version)">
                 {{ r.title }}
