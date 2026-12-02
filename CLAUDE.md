@@ -69,7 +69,7 @@ Angular 22 UI library `@inlaylab/ivorie` and copy-in CLI `ivorie`, ported from s
 | `apps/module-smoke/` | NgModule smoke app |
 | `tools/` | Gates, docs build (pages, plain Markdown, `llms.txt`), registry, style sync and derive, smoke tests |
 | `tools/styles/own/` | Sources of Ivorie's own themes |
-| `docs/` | ARCHITECTURE, CONVENTIONS, COMPAT, DECISIONS, DEPLOY, PLAN, LAUNCH |
+| `docs/` | ARCHITECTURE, CONVENTIONS, COMPAT, DECISIONS, DEPLOY, PLAN, PLAN-2.0, LAUNCH |
 | `docs/superpowers/` | Local plans and specs. Never commit or link them |
 
 ## shadcn reference
