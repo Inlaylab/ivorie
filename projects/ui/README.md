@@ -1,14 +1,21 @@
 # @inlaylab/ivorie
 
-Angular components with the [shadcn/ui](https://github.com/shadcn-ui/ui) look and behavior. Signals, zoneless, OnPush and server rendering, with one entry point per component.
+Angular components with [shadcn/ui](https://github.com/shadcn-ui/ui)'s behavior, and themes of their own. Signals, zoneless, OnPush and server rendering, with one entry point per component.
 
 Docs: https://inlaylab.github.io/ivorie/ · Source: https://github.com/Inlaylab/ivorie
+
+## What's in it
+
+- 60 components and data parts, plus SVG charts.
+- 11 themes. Pick one in the [playground](https://inlaylab.github.io/ivorie/playground).
+- 25 [blocks](https://inlaylab.github.io/ivorie/blocks) such as login, sidebar and dashboard. The [`ivorie`](https://www.npmjs.com/package/ivorie) CLI copies them into your app.
+- For AI tools: an MCP server (`npx ivorie mcp`) and [llms.txt](https://inlaylab.github.io/ivorie/llms.txt). Setup: [AI tools](https://inlaylab.github.io/ivorie/docs/mcp).
 
 ## Requirements
 
 - Angular 22 (`>=22.0.0 <23.0.0`): `core`, `common`, `forms` and `@angular/cdk`
 - Tailwind CSS 4 and `tw-animate-css`
-- Node 22.22.3+ or 24.15+, TypeScript 6.0+
+- Node 22.22.3+ or 24.15+, TypeScript 6.0
 
 Angular 21 and older are not supported.
 

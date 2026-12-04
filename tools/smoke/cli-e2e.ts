@@ -1,4 +1,4 @@
-// CLI end-to-end smoke (network): fresh `ng new --ssr` apps. One set up with `ivorie init + add` and one
+// CLI end-to-end smoke (network): fresh `ng new --ssr` apps. One set up with `ivorie init + add` (dialog through the MCP server) and one
 // with the npm package must build and render the same button classes and CSS rules. A third, made with
 // `ivorie init --theme <playground code>`, must get that look, and `ivorie apply default` must switch it to the frost look.
 // Usage: npm run smoke:cli
@@ -6,6 +6,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { startMcp } from '../../projects/cli/test/mcp-client.ts';
 import { PRESET_GOLDEN } from '../../projects/cli/test/preset.fixture.ts';
 
 const ROOT = process.cwd();
@@ -115,7 +116,16 @@ try {
   const cliApp = newApp('cli-app', cliMajor);
   run(`npm i -D "${cliTgz}"`, cliApp);
   run('npx ivorie init --yes', cliApp);
-  run('npx ivorie add button dialog login-01 dashboard-01', cliApp);
+  if (!/<!-- ivorie:start -->[\s\S]+<!-- ivorie:end -->/.test(readFileSync(join(cliApp, 'AGENTS.md'), 'utf8'))) failures.push('cli-app: AGENTS.md has no Ivorie section');
+  // An MCP client lists and adds the dialog, then runs the install commands it got back. The CLI adds the rest.
+  const mcp = await startMcp([join(cliApp, 'node_modules/ivorie/index.js'), 'mcp'], cliApp).legacy();
+  const list = await mcp.call('list_components', { query: 'dialog' });
+  if (!/^dialog \(component\)/m.test(list.text)) failures.push(`mcp: list_components has no dialog:\n${list.text}`);
+  const added = await mcp.call('add_components', { names: ['dialog'] });
+  if (added.isError || !existsSync(join(cliApp, 'src/app/ui/dialog/dialog.ts'))) failures.push(`mcp: add_components failed:\n${added.text}`);
+  await mcp.close();
+  for (const [, cmd] of added.text.matchAll(/^note {2}((?:npm|pnpm|yarn|bun) .+)$/gm)) run(cmd, cliApp);
+  run('npx ivorie add button login-01 dashboard-01', cliApp);
   writeApp(cliApp, './ui');
   withBlock(cliApp, 'login-01', 'Login01');
 

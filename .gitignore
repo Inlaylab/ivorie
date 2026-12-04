@@ -57,6 +57,8 @@ Thumbs.db
 /apps/docs/public/r/
 /apps/docs/public/schema/
 /apps/docs/public/changelog.xml
+/apps/docs/public/llms.txt
+/apps/docs/public/docs/
 
 # Working plans: local only
 /docs/PROGRESS.md

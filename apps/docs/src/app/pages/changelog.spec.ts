@@ -29,7 +29,7 @@ describe('ChangelogPage', () => {
     expect(first.querySelector('time')!.getAttribute('datetime')).toBe(CHANGELOG[0].date);
     expect(first.querySelector('h2')!.textContent).toContain(CHANGELOG[0].title);
     // The day shown is the day in CHANGELOG.md, in any timezone.
-    expect(first.querySelector('time')!.textContent).toContain(String(Number(CHANGELOG[0].date.slice(8))));
+    expect(first.querySelector('time')!.textContent).toMatch(new RegExp(` ${Number(CHANGELOG[0].date.slice(8))}, `));
     expect(first.querySelector('.docs-prose li')).not.toBeNull();
   });
 
@@ -44,7 +44,7 @@ describe('ChangelogPage', () => {
       const changed = sections.find((s) => s.getAttribute('data-kind') === 'changed');
       if (changed) expect(changed.querySelector('h3')!.textContent!.trim()).toBe('Before you upgrade');
     }
-    expect(CHANGELOG[0].sections.map((s) => s.label)).toEqual(['New', 'Changed', 'Improvements', 'Fixes']);
+    expect(CHANGELOG.find((c) => c.version === '1.6.0')!.sections.map((s) => s.label)).toEqual(['New', 'Changed', 'Improvements', 'Fixes']);
   });
 
   it('search keeps only the notes that match, marks the match, and says when nothing does', async () => {
@@ -162,19 +162,33 @@ describe('ChangelogPage', () => {
     }
   });
 
-  it('1.6.0 shows its parts live: a button in four themes, a meter and a sparkline', async () => {
+  it('1.7.0 shows how an AI tool adds a component: the request, the MCP calls and the live result', async () => {
+    const el = await render();
+    const card = el.querySelector('article[data-version="1.7.0"] [data-testid="release-visual"]')!;
+    expect(card).not.toBeNull();
+    expect([...card.querySelectorAll('[data-tool]')].map((t) => t.getAttribute('data-tool'))).toEqual(['list_components', 'get_component_docs', 'add_components']);
+    expect(card.textContent).toContain('npx -y ivorie@latest mcp');
+    expect(card.textContent).toContain('AGENTS.md');
+    expect(card.textContent).toContain('llms.txt');
+    expect(card.textContent).toContain('Add a calendar to the booking page');
+    expect(card.querySelector('iv-calendar')).not.toBeNull();
+  });
+
+  it('1.6.0 shows its parts live: a button and switch in four themes, a meter, a gauge and a sparkline', async () => {
     const el = await render();
     const card = el.querySelector('article[data-version="1.6.0"] [data-testid="release-visual"]')!;
     expect(card).not.toBeNull();
     expect(card.querySelectorAll('[data-theme]').length).toBe(4);
+    expect(card.querySelectorAll('[data-theme] iv-switch').length).toBe(4);
+    expect(card.querySelector('iv-gauge')).not.toBeNull();
     expect(card.querySelector('[role="meter"]')).not.toBeNull();
     expect(card.querySelector('svg[ivSparkline], svg[ivsparkline]')).not.toBeNull();
   });
 
-  it('1.5.0 shows a live bar chart; 1.4.0 a table of its first blocks', async () => {
+  it('1.5.0 shows live bar, area and pie charts; 1.4.0 a table of its first blocks', async () => {
     const el = await render();
     const charts = el.querySelector('article[data-version="1.5.0"] [data-testid="release-visual"]')!;
-    expect(charts.querySelector('svg[ivBarChart], svg[ivbarchart]')).not.toBeNull();
+    for (const kind of ['bar', 'area', 'pie']) expect(charts.querySelector(`svg[iv${kind}chart], svg[iv${kind[0].toUpperCase()}${kind.slice(1)}Chart]`)).not.toBeNull();
     const blocks = el.querySelector('article[data-version="1.4.0"] [data-testid="release-visual"]')!;
     expect([...blocks.querySelectorAll('td')].map((td) => td.textContent!.trim())).toEqual(expect.arrayContaining(['login-01', 'signup-01', 'sidebar-01', 'dashboard-01']));
   });
@@ -184,7 +198,7 @@ describe('ChangelogPage', () => {
     const nav = el.querySelector('nav[aria-label="Releases"]')!;
     const links = [...nav.querySelectorAll('a')];
     expect(links.map((a) => a.textContent!.trim().split(/\s+/)[0])).toEqual(CHANGELOG.map((c) => c.version));
-    expect(links[0].getAttribute('href')).toMatch(/#v1-6-0$/);
+    expect(links[0].getAttribute('href')).toMatch(new RegExp(`#v${CHANGELOG[0].version.replaceAll('.', '-')}$`));
     for (const c of CHANGELOG) {
       const id = 'v' + c.version.replaceAll('.', '-');
       const self = el.querySelector(`article[data-version="${c.version}"] a[data-testid="permalink"]`)!;
@@ -210,10 +224,10 @@ describe('ChangelogPage', () => {
     expect(el.querySelector('a[href="changelog.xml"]')!.textContent).toContain('RSS');
   });
 
-  it('shows what is next: 1.7.0 and 2.0.0', async () => {
+  it('shows what is next: 2.0.0', async () => {
     const el = await render();
     const next = [...el.querySelectorAll('[data-testid="next"] [data-version]')].map((n) => n.getAttribute('data-version'));
-    expect(next).toEqual(['1.7.0', '2.0.0']);
+    expect(next).toEqual(['2.0.0']);
   });
 
   it('/roadmap still works: it redirects to /changelog', () => {

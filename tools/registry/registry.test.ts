@@ -127,3 +127,11 @@ test('themes: one per theme file, default is slate, each resolves and only sets 
   assert.deepEqual(pick(index.presets.sera), ['taupe', 'red', 'source-sans-3', 'playfair-display', 'none']);
   assert.equal(index.presets.mira.density, 'compact');
 });
+
+test('docs: a page per component and per guide that is out, the same in every build', () => {
+  const docs = readdirSync(join(dirA, 'docs')).sort();
+  for (const i of items) if (i.meta.ivorie.kind === 'component') assert.ok(docs.includes(`${i.name}.md`), i.name);
+  assert.ok(docs.includes('cli.md'));
+  assert.deepEqual(docs, readdirSync(join(dirB, 'docs')).sort());
+  for (const f of docs) assert.equal(readFileSync(join(dirA, 'docs', f), 'utf8'), readFileSync(join(dirB, 'docs', f), 'utf8'));
+});

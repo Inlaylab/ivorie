@@ -17,6 +17,7 @@ Drafts for the first public announcement. Copy, adjust the voice, post.
 - 11 themes. Seven are ours (slate, glass, bento, midnight, clay, mono, tint); four are shadcn/ui's (nova, luma, mira, sera). Dials tune density, contrast, motion and more.
 - 17 accent colors, 7 base colors, 5 icon libraries.
 - Charts: line, area, bar, pie, radar, radial. SVG, rendered on the server, keyboard support. About 41 kB gzipped with d3-scale and d3-shape.
+- Made for AI tools: an MCP server (`npx ivorie mcp`), an `AGENTS.md` section from `ivorie init`, and `llms.txt`.
 - Two ways to use it: the npm package, or the `ivorie` CLI that copies the source into your app.
 - MIT. The look and behavior come from shadcn/ui (MIT). Keyboard and ARIA patterns follow Radix UI.
 - Links: docs https://inlaylab.github.io/ivorie/ · code https://github.com/Inlaylab/ivorie · npm `@inlaylab/ivorie`

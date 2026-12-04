@@ -19,7 +19,31 @@ Bind a control with `[formControl]` or `formControlName`. Validators, `disabled`
 
 <!-- demo: select-reactive-forms -->
 
-The same works for every control:
+## Signal forms
+
+Bind a field with `[formField]`. Import `FormField` from `@angular/forms/signals`.
+
+```ts
+import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
+import { IvSwitch } from '@inlaylab/ivorie/switch';
+
+@Component({
+  selector: 'app-alerts',
+  imports: [FormField, IvSwitch],
+  template: `<iv-switch aria-label="Alerts" [formField]="settings.alerts" />`,
+})
+export class Alerts {
+  readonly model = signal({ alerts: false });
+  readonly settings = form(this.model);
+}
+```
+
+Tested with Checkbox, Switch, Select and Slider.
+
+## Every control
+
+Template-driven and reactive forms work with every control:
 
 - [Checkbox](docs/checkbox), [Switch](docs/switch) and [Radio Group](docs/radio-group)
 - [Select](docs/select) and [Combobox](docs/combobox)

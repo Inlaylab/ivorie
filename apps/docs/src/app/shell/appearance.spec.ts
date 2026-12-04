@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DOCUMENT } from '@angular/core';
+import { DOCUMENT, effect } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { APPEARANCE_KEY, Appearance } from './appearance';
 
@@ -129,6 +129,26 @@ describe('Appearance', () => {
       const { appearance } = create();
       appearance.toggle();
       expect(start).toHaveBeenCalledTimes(1);
+      expect(seen).toEqual([true]);
+    });
+
+    // Otherwise effects that follow the mode (preview stage vars) restyle the page a second time, after the capture.
+    it('runs effects that follow the mode before the transition captures the new state', () => {
+      media(false);
+      const seen: (boolean | undefined)[] = [];
+      const followed: boolean[] = [];
+      Object.defineProperty(document, 'startViewTransition', {
+        configurable: true,
+        value: (cb: () => void) => {
+          cb();
+          seen.push(followed.at(-1));
+          return { finished: Promise.resolve() };
+        },
+      });
+      const { appearance } = create();
+      TestBed.runInInjectionContext(() => effect(() => followed.push(appearance.dark())));
+      TestBed.tick();
+      appearance.toggle();
       expect(seen).toEqual([true]);
     });
 

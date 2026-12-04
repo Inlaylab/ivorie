@@ -81,7 +81,7 @@ describe('DocPage', () => {
     expect(el.querySelector('[data-entry]')?.textContent).toContain("from '@inlaylab/ivorie/tabs'");
     const demoSegments = data.page.segments.filter((s) => s.kind === 'demo').length;
     expect(el.querySelectorAll('docs-demo-frame').length).toBe(demoSegments);
-    expect(el.querySelector('docs-install')?.textContent).toContain('npx ivorie@1.6 add tabs');
+    expect(el.querySelector('docs-install')?.textContent).toContain('npx ivorie@1.7 add tabs');
     for (const item of data.page.toc) {
       expect(el.querySelector(`a[href$="#${item.id}"]`), item.id).not.toBeNull();
     }

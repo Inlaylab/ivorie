@@ -4,7 +4,7 @@ The why behind the work. Status and tasks live in [ROADMAP.md](../ROADMAP.md).
 
 ## Goal
 
-Ship Angular components with the shadcn/ui look and behavior as an open-source library.
+Ship Angular components with shadcn/ui's behavior, and themes of their own, as an open-source library.
 
 - npm package `@inlaylab/ivorie`: works in standalone, NgModule, SSR and zoneless apps. Built for the latest versions. See [COMPAT.md](COMPAT.md).
 - CLI `ivorie`: copies component and block source into your app, like shadcn.
@@ -14,7 +14,7 @@ Ship Angular components with the shadcn/ui look and behavior as an open-source l
 
 - Brand **Ivorie**. Selector prefix `iv-`, attribute prefix `ivX`, class names `IvX`.
 - Signals API. Tailwind v4 required.
-- Look and behavior follow shadcn/ui: radix base plus style files.
+- Component classes and behavior follow shadcn/ui (radix base). Themes give the look: our own and shadcn's.
 - More: [DECISIONS.md](DECISIONS.md).
 
 ## How phases work
@@ -22,7 +22,7 @@ Ship Angular components with the shadcn/ui look and behavior as an open-source l
 - Each phase ends with an exit gate. No next phase until the gate is green.
 - Phases 1 to 7 built 1.0.0. From Phase 8 on, one phase is one minor release.
 - An outline phase gets its tasks right before it starts, because plans made early go stale.
-- Release order follows user benefit: components, then playground, icons, styles and blocks, then charts, themes and data parts. Small releases ship sooner.
+- Release order follows user benefit: components, then playground, icons, styles and blocks, then charts, themes and data parts, then AI tools. Small releases ship sooner.
 
 ## Key choices
 
@@ -38,5 +38,5 @@ Ship Angular components with the shadcn/ui look and behavior as an open-source l
 
 - New session per phase. ROADMAP.md carries the state.
 - Start prompt: `Continue the plan. Read CLAUDE.md and do the next open task.`
-- Claude reads CLAUDE.md, then ROADMAP.md (Status, Must do, the current phase). Not the whole repo.
+- Claude reads CLAUDE.md, then ROADMAP.md (Status and the current phase). Not the whole repo.
 - For long output (builds, tests), read only the errors. `npm run check` prints a short summary.

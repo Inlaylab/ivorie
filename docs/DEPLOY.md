@@ -8,11 +8,11 @@ How the docs site is hosted and how both packages reach npm.
    - Under a sub-path (a GitHub Pages project site), run the steps by hand, because `npm run docs:build -- <args>` passes the args to `postbuild.ts`, not to `ng`:
      `node tools/docs/build.ts && npx ng build docs --base-href /<repo>/ && node tools/docs/postbuild.ts`
 2. Check: `node tools/docs/postbuild.ts --verify`.
-3. Upload `dist/docs/browser` to any static host. Unknown paths get `404.html`.
+3. Upload `dist/docs/browser` to any static host. It holds `llms.txt` and `docs/<page>.md` too; their links use `SITE` in `tools/docs/plain.ts`, so change it with the domain. Unknown paths get `404.html`.
 
 ## Docs: GitHub Pages (live)
 
-`.github/workflows/docs.yml` builds with `--base-href /ivorie/` and deploys on every push to `main`. The site can go live before npm has the release; copied commands pin the CLI minor (`npx ivorie@1.6`), so they still work.
+`.github/workflows/docs.yml` builds with `--base-href /ivorie/` and deploys on every push to `main`. The site can go live before npm has the release; copied commands pin the CLI minor (`npx ivorie@1.7`), so they still work.
 - One-time: repo Settings → Pages → Source = **GitHub Actions**.
 - URL: `https://inlaylab.github.io/ivorie/`.
 - Custom domain later: add it in Settings → Pages, add a CNAME DNS record, change `--base-href` to `/`.

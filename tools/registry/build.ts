@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { parseFrontmatter } from '../docs/content.ts';
+import { plainPages } from '../docs/plain.ts';
 import { parseTheme } from '../../projects/cli/src/theme.ts';
 import { DIALS, RADII, SHARED_DIALS, type DialKey } from '../../projects/cli/src/preset.ts';
 import { THEME_INFO, THEMES } from './themes.ts';
@@ -205,6 +206,10 @@ export function build(out: string): void {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'r'), { recursive: true });
   for (const item of items) writeFileSync(join(out, 'r', `${item.name}.json`), json(item));
+
+  // The docs as plain Markdown, for `ivorie mcp`.
+  mkdirSync(join(out, 'docs'));
+  for (const p of plainPages()) if (!p.soon) writeFileSync(join(out, 'docs', `${p.slug}.md`), p.md);
 
   const kinds = (k: Kind) => items.filter((i) => i.meta.ivorie.kind === k).map((i) => i.name);
   const version = JSON.parse(readFileSync('projects/ui/package.json', 'utf8')).version;

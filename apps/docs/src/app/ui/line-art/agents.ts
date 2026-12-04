@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-/** Next, 1.7: a coding agent asks the Ivorie MCP server, which reads llms.txt. */
+/** A coding agent asks the Ivorie MCP server, which reads the docs in the CLI package. */
 @Component({
   selector: 'docs-line-agents',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,7 +14,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       </g>
       <path class="docs-flow stroke-(--brand)" d="M100 80H135M225 80H260" fill="none" stroke-width="1.25" />
       <g class="font-mono" font-size="11" fill="currentColor" text-anchor="middle">
-        <text x="55" y="84">agent</text><text x="180" y="84">mcp</text><text x="305" y="84">llms.txt</text>
+        <text x="55" y="84">agent</text><text x="180" y="84">mcp</text><text x="305" y="84">docs</text>
       </g>
     </svg>
   `,

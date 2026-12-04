@@ -1,5 +1,5 @@
 // ivorie apply: change the theme of an app that ran `ivorie init`.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFIG_FILE, readConfig, type ComponentsJson } from '../config.ts';
 import { ensureCssImports, relativeImport, setBodyThemeClass, setIconProvider } from '../edit.ts';
@@ -9,7 +9,7 @@ import { renderLook } from '../look.ts';
 import { knownThemes, resolvePreset, savedLook, withSavedDials } from '../preset.ts';
 import { detectProject, type Project } from '../project.ts';
 import { bundledRegistry, openRegistry, packageName } from '../registry.ts';
-import { runAdd, writeFile } from './add.ts';
+import { editFile, runAdd, writeFile } from './add.ts';
 import { emptyReport, type CommonOptions, type Report } from './report.ts';
 
 export interface ApplyOptions extends CommonOptions {
@@ -83,14 +83,7 @@ export async function runApply(input: string | undefined, o: ApplyOptions): Prom
   const look = await renderLook(preset, reg, config.path, config.tailwind.css);
   report.notes.push(...look.notes);
 
-  const edit = (file: string, change: (text: string) => string) => {
-    const full = join(o.cwd, file);
-    const text = existsSync(full) ? readFileSync(full, 'utf8') : '';
-    const next = change(text);
-    if (next === text) return void report.unchanged.push(file);
-    report.written.push(file);
-    if (!o.dryRun) writeFileSync(full, next);
-  };
+  const edit = (file: string, change: (text: string) => string) => editFile(report, o, file, change);
   const write = (file: string, content: string) =>
     writeFile(report, o.cwd, join(o.cwd, file), content, { overwrite: true, dryRun: o.dryRun });
 

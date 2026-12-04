@@ -258,13 +258,13 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
         </ul>
       </section>
 
-      <!-- Next: what 1.7 brings, drawn as the path a coding agent takes. -->
+      <!-- AI tools: the path a coding agent takes. -->
       <section aria-labelledby="next-title" class="docs-sec grid items-center gap-8 px-6 py-20 sm:px-12 lg:grid-cols-2 lg:py-24">
         <div class="flex flex-col items-start gap-3">
-          <p class="docs-eyebrow">Next · 1.7</p>
+          <p class="docs-eyebrow">AI tools</p>
           <h2 id="next-title" class="font-display text-foreground text-3xl font-medium tracking-[-0.03em] text-balance sm:text-4xl">Agents that know Ivorie</h2>
-          <p class="text-muted-foreground max-w-[30rem] text-pretty">AGENTS.md, llms.txt and an MCP server, so coding agents write the right imports and add parts with the CLI.</p>
-          <a routerLink="/changelog" class="text-foreground inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">Follow the changelog</a>
+          <p class="text-muted-foreground max-w-[30rem] text-pretty">An MCP server, AGENTS.md and llms.txt, so coding agents write the right imports and add parts with the CLI.</p>
+          <a routerLink="/docs/mcp" class="text-foreground inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">Set up AI tools</a>
         </div>
         <docs-line-agents class="mx-auto w-full max-w-md" />
       </section>

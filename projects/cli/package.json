@@ -1,6 +1,6 @@
 {
   "name": "ivorie",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Copy Ivorie into your app: Angular components with shadcn/ui's behavior, and looks of their own.",
   "type": "module",
   "license": "MIT",
@@ -25,7 +25,8 @@
     "registry",
     "schema",
     "migrate",
-    "README.md"
+    "README.md",
+    "THIRD-PARTY-LICENSES.txt"
   ],
   "repository": {
     "type": "git",

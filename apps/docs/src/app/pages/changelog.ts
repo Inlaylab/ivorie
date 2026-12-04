@@ -6,6 +6,10 @@ import { IvInput } from '@inlaylab/ivorie/input';
 import { IV_SELECT_IMPORTS } from '@inlaylab/ivorie/select';
 import { IvMeter } from '@inlaylab/ivorie/meter';
 import { IvSparkline } from '@inlaylab/ivorie/sparkline';
+import { IvCalendar } from '@inlaylab/ivorie/calendar';
+import { IvSwitch } from '@inlaylab/ivorie/switch';
+import { IvGauge } from '@inlaylab/ivorie/gauge';
+import { IvDelta } from '@inlaylab/ivorie/delta';
 import { IV_CHART_IMPORTS, type IvChartConfig } from '@inlaylab/ivorie/chart';
 import { IV_TABLE_IMPORTS } from '@inlaylab/ivorie/table';
 import { CHANGELOG, type ChangelogKind } from '../../generated/changelog';
@@ -18,7 +22,7 @@ import { Appearance } from '../shell/appearance';
 import { DEFAULT_THEME } from '../shell/appearance-options';
 import { TrustedHtmlPipe } from '../ui/trusted-html.pipe';
 
-/** 1.6.0's picture: the same button in four themes. */
+/** 1.6.0's picture: the same button and switch in four themes. */
 const THEMED: ThemeName[] = ['slate', 'clay', 'bento', 'mono'];
 
 type Kind = 'all' | ChangelogKind;
@@ -43,14 +47,13 @@ function markHtml(html: string, q: string): string {
 
 /** What comes after the latest release. Keep in step with ROADMAP.md. */
 const NEXT = [
-  { version: '1.7.0', title: 'Ready for AI tools: AGENTS.md, llms.txt and an MCP server', status: 'Planned' },
   { version: '2.0.0', title: 'New themes; legacy themes and 1.x names removed', status: 'Planned' },
 ];
 
 /** The changelog: every release from CHANGELOG.md, newest first. Version and date on the left, notes on the right. */
 @Component({
   selector: 'docs-changelog',
-  imports: [RouterLink, DatePipe, TrustedHtmlPipe, IvButton, IvInput, IV_SELECT_IMPORTS, CopyButton, IvMeter, IvSparkline, IV_CHART_IMPORTS, IV_TABLE_IMPORTS],
+  imports: [RouterLink, DatePipe, TrustedHtmlPipe, IvButton, IvInput, IV_SELECT_IMPORTS, CopyButton, IvMeter, IvSparkline, IvCalendar, IvSwitch, IvGauge, IvDelta, IV_CHART_IMPORTS, IV_TABLE_IMPORTS],
   providers: [PlaygroundLook],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -187,7 +190,7 @@ const NEXT = [
               ></span>
               <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <span class="text-foreground font-mono text-sm font-medium tabular-nums">v{{ r.version }}</span>
-                <time class="text-muted-foreground font-mono text-xs tracking-[0.08em] uppercase" [attr.datetime]="r.date">{{ r.date | date: 'MMMM d, y' : 'UTC' }}</time>
+                <time class="text-muted-foreground font-mono text-xs tracking-[0.08em] uppercase" [attr.datetime]="r.date">{{ r.date | date: 'MMMM d, y' }}</time>
               </div>
               <h2 class="group font-display text-foreground mt-3 scroll-mt-24 text-2xl font-medium tracking-[-0.03em] text-balance md:text-3xl" [id]="anchor(r.version)">
                 {{ r.title }}
@@ -201,43 +204,100 @@ const NEXT = [
                 >
               </h2>
               @if (kind() === 'all' && !query()) {
+                  @if (r.version === '1.7.0') {
+                    <!-- 1.7.0 is for AI tools: one request, the three MCP calls it takes, and the component that lands. Inert: a picture. -->
+                    <div data-testid="release-visual" class="mt-5 grid gap-px border bg-(--docs-line) text-sm md:grid-cols-[minmax(0,1fr)_auto]" inert>
+                      <div class="flex min-w-0 flex-col justify-center gap-5 bg-(--docs-pane-solid) p-5">
+                        <p class="bg-muted text-foreground w-fit max-w-full self-end rounded-2xl rounded-br-sm px-4 py-2">Add a calendar to the booking page</p>
+                        <ol class="flex flex-col">
+                          @for (c of mcpCalls; track c.tool) {
+                            <li [attr.data-tool]="c.tool" class="relative flex flex-col gap-0.5 pb-4 pl-7 before:absolute before:top-4 before:bottom-0 before:left-[5px] before:w-px before:bg-(--docs-line) last:pb-0 last:before:hidden">
+                              <span class="absolute top-1 left-0 size-[11px] rounded-full border-2 border-(--brand)" aria-hidden="true"></span>
+                              <code class="text-foreground font-mono text-[0.8125rem] break-words">{{ c.tool }}</code>
+                              <span class="text-muted-foreground">{{ c.text }}</span>
+                            </li>
+                          }
+                        </ol>
+                      </div>
+                      <div class="flex items-center justify-center bg-(--docs-pane-solid) p-5">
+                        <iv-calendar class="rounded-lg border" [selected]="releaseDay" [defaultMonth]="releaseDay" />
+                      </div>
+                      <dl class="grid gap-px sm:grid-cols-3 md:col-span-2">
+                        @for (f of aiFiles; track f.name) {
+                          <div class="min-w-0 bg-(--docs-pane-solid) px-5 py-4">
+                            <dt class="text-foreground font-mono text-[0.8125rem] break-words">{{ f.name }}</dt>
+                            <dd class="text-muted-foreground mt-1">{{ f.text }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </div>
+                  }
                   @if (r.version === '1.6.0') {
-                    <!-- Real parts from this release: themes and dials, then the rich parts. Inert: a picture, not controls. -->
-                    <div data-testid="release-visual" class="docs-pane mt-5 grid gap-5 p-5 sm:grid-cols-2" inert>
-                      <div class="docs-specimen flex flex-col gap-2">
+                    <!-- Real parts from this release: the same two controls in four themes, then the rich parts. Inert: a picture, not controls. -->
+                    <div data-testid="release-visual" class="mt-5 grid gap-px border bg-(--docs-line) text-sm" inert>
+                      <div class="grid grid-cols-2 gap-px lg:grid-cols-4">
                         @for (t of themed(); track t.name) {
                           <div
                             [attr.data-theme]="t.name"
-                            class="docs-preview flex items-center justify-between gap-3"
+                            class="docs-preview bg-background text-foreground flex min-w-0 flex-col items-center gap-4 px-3 py-5"
                             [class]="'theme-' + t.name + (t.name === siteTheme ? '' : ' docs-other')"
                             [style]="t.vars"
                           >
-                            <span class="text-(--docs-ink-muted) text-sm">{{ t.label }}</span>
-                            <button ivButton type="button" size="sm">Save changes</button>
+                            <div class="flex flex-wrap items-center justify-center gap-3">
+                              <button ivButton type="button" size="sm">Save</button>
+                              <iv-switch [checked]="true" [aria-label]="'Notifications, ' + t.label" />
+                            </div>
+                            <span class="text-muted-foreground text-xs">{{ t.label }}</span>
                           </div>
                         }
                       </div>
-                      <div class="flex flex-col justify-center gap-5">
-                        <iv-meter [value]="68" label="Storage" valueText="68 GB of 100 GB" />
-                        <div class="flex items-center justify-between gap-4 text-sm">
-                          <span class="text-foreground font-medium">Signups</span>
-                          <svg ivSparkline [data]="trend" type="area" class="h-8 w-32"></svg>
-                          <span class="text-muted-foreground tabular-nums">1,204</span>
+                      <div class="grid gap-px sm:grid-cols-3">
+                        <div class="flex flex-col justify-center bg-(--docs-pane-solid) p-5">
+                          <iv-meter [value]="68" label="Storage" valueText="68 of 100 GB" />
+                        </div>
+                        <div class="flex items-center justify-center bg-(--docs-pane-solid) p-5">
+                          <iv-gauge class="w-32" [value]="99.2" [min]="95" valueText="99.2%" caption="Uptime" label="Uptime" />
+                        </div>
+                        <div class="flex flex-col justify-center gap-2 bg-(--docs-pane-solid) p-5">
+                          <span class="text-muted-foreground">Signups</span>
+                          <span class="text-foreground flex items-center gap-2 text-2xl font-medium tabular-nums">1,204 <iv-delta [value]="12" /></span>
+                          <svg ivSparkline [data]="trend" type="area" class="h-8 w-full"></svg>
                         </div>
                       </div>
                     </div>
                   }
                   @if (r.version === '1.5.0') {
-                    <!-- Charts arrived in 1.5.0: a live bar chart in the site's colors. Inert: a picture, not controls. -->
-                    <div data-testid="release-visual" class="docs-pane mt-5 p-5" inert>
-                      <p class="text-foreground text-sm font-medium">Deploys per month</p>
-                      <iv-chart [config]="chartConfig" class="mt-3 h-40 w-full">
-                        <svg ivBarChart [data]="chartData">
-                          <g ivCartesianGrid [vertical]="false" />
-                          <g ivXAxis dataKey="month" [tickLine]="false" [axisLine]="false" [tickMargin]="8" />
-                          <g ivBar dataKey="deploys" [radius]="4" />
-                        </svg>
-                      </iv-chart>
+                    <!-- Charts arrived in 1.5.0: three live kinds in the site's colors. Inert: a picture, not controls. -->
+                    <div data-testid="release-visual" class="mt-5 grid gap-px border bg-(--docs-line) text-sm md:grid-cols-3" inert>
+                      <div class="min-w-0 bg-(--docs-pane-solid) p-5">
+                        <p class="text-foreground font-medium">Deploys</p>
+                        <iv-chart [config]="chartConfig" class="mt-3 h-40 w-full">
+                          <svg ivBarChart [data]="chartData">
+                            <g ivCartesianGrid [vertical]="false" />
+                            <g ivXAxis dataKey="month" [tickLine]="false" [axisLine]="false" [tickMargin]="8" />
+                            <g ivBar dataKey="deploys" [radius]="4" />
+                          </svg>
+                        </iv-chart>
+                      </div>
+                      <div class="min-w-0 bg-(--docs-pane-solid) p-5">
+                        <p class="text-foreground font-medium">Response time, ms</p>
+                        <iv-chart [config]="areaConfig" class="mt-3 h-40 w-full">
+                          <svg ivAreaChart [data]="areaData" [margin]="{ left: 12, right: 12 }">
+                            <g ivCartesianGrid [vertical]="false" />
+                            <g ivXAxis dataKey="month" [tickLine]="false" [axisLine]="false" [tickMargin]="8" />
+                            <g ivArea dataKey="ms" curve="natural" [fillOpacity]="0.25" />
+                          </svg>
+                        </iv-chart>
+                      </div>
+                      <div class="min-w-0 bg-(--docs-pane-solid) p-5">
+                        <p class="text-foreground font-medium">Traffic</p>
+                        <iv-chart [config]="pieConfig" class="mt-3 h-40 w-full">
+                          <svg ivPieChart>
+                            <g ivPie [data]="pieData" dataKey="visits" nameKey="source" [innerRadius]="36" />
+                          </svg>
+                          <iv-chart-legend nameKey="source" />
+                        </iv-chart>
+                      </div>
                     </div>
                   }
                   @if (r.version === '1.4.0') {
@@ -372,6 +432,38 @@ export default class ChangelogPage {
   });
   protected readonly pill =
     'has-checked:bg-primary has-checked:text-primary-foreground text-muted-foreground hover:text-foreground has-focus-visible:outline-ring relative shrink-0 cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors duration-(--docs-dur) has-focus-visible:outline-2';
+  protected readonly mcpCalls = [
+    { tool: 'list_components', text: 'Finds calendar in the list of components and blocks' },
+    { tool: 'get_component_docs', text: "Reads its docs with your app's imports and prefix" },
+    { tool: 'add_components', text: 'Copies it into your app and returns the install command' },
+  ];
+  protected readonly aiFiles = [
+    { name: 'npx -y ivorie@latest mcp', text: 'The MCP server for your AI tool' },
+    { name: 'AGENTS.md', text: 'ivorie init adds the rules for your app' },
+    { name: 'llms.txt', text: 'Every docs page as plain Markdown' },
+  ];
+  /** A fixed day, so the calendar reads the same on the server, the client and in the release image. */
+  protected readonly releaseDay = new Date(2026, 11, 4);
+  protected readonly areaConfig: IvChartConfig = { ms: { label: 'Response time', color: 'var(--chart-3)' } };
+  protected readonly areaData = [
+    { month: 'Jun', ms: 240 },
+    { month: 'Jul', ms: 226 },
+    { month: 'Aug', ms: 231 },
+    { month: 'Sep', ms: 205 },
+    { month: 'Oct', ms: 192 },
+    { month: 'Nov', ms: 182 },
+  ];
+  protected readonly pieConfig: IvChartConfig = {
+    visits: { label: 'Visits' },
+    search: { label: 'Search', color: 'var(--chart-1)' },
+    direct: { label: 'Direct', color: 'var(--chart-2)' },
+    referral: { label: 'Referral', color: 'var(--chart-3)' },
+  };
+  protected readonly pieData = [
+    { source: 'search', visits: 540, fill: 'var(--color-search)' },
+    { source: 'direct', visits: 310, fill: 'var(--color-direct)' },
+    { source: 'referral', visits: 190, fill: 'var(--color-referral)' },
+  ];
   protected readonly trend = [12, 18, 15, 22, 28, 26, 34];
   protected readonly chartConfig: IvChartConfig = { deploys: { label: 'Deploys', color: 'var(--chart-2)' } };
   protected readonly chartData = [

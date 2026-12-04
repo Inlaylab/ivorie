@@ -77,6 +77,7 @@ No `readme.md` in the library. Docs live in `apps/docs`.
 - One page per component: `apps/docs/content/<name>.md` (start from `_template.md`). Frontmatter: `title`, `description`, `section: component`, `entry`.
 - Main demo `apps/docs/src/app/demos/<name>/<name>.ts` is required. It shows at the top, then install, then `## Examples`.
 - Each example: a `### Title` and a `<!-- demo: <name>-<example> -->` marker. It renders as preview on top, code below.
+- Each page is also published as plain Markdown with its demo code, for AI tools: `docs/<name>.md` on the site and in the CLI package (`tools/docs/plain.ts`). So keep examples complete, and link other pages as `docs/<name>`. A page stays under 60,000 characters with its demos.
 
 ## Own themes
 

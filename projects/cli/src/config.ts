@@ -28,8 +28,7 @@ export interface ComponentsJson {
 }
 
 export const CONFIG_FILE = 'components.json';
-// Placeholder until the docs domain is set.
-export const SCHEMA_URL = 'https://ivorie.dev/schema/components.json';
+export const SCHEMA_URL = 'https://inlaylab.github.io/ivorie/schema/components.json';
 const PREFIX = /^[a-z][a-z0-9]*$/;
 
 export function readConfig(root: string): ComponentsJson {

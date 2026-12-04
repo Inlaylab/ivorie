@@ -74,7 +74,7 @@ describe('HomePage', () => {
   it('the hero has the install command, the wall section has the theme picker, and no iframe', async () => {
     const { el } = await render();
     const hero = el.querySelector('section[aria-labelledby="hero-title"]')!;
-    expect(hero.querySelector('[data-testid="hero-command"]')!.textContent).toContain('npx ivorie@1.6 init');
+    expect(hero.querySelector('[data-testid="hero-command"]')!.textContent).toContain('npx ivorie@1.7 init');
     expect(el.querySelector('section[aria-labelledby="wall-title"] docs-theme-picker')).not.toBeNull();
     expect(el.querySelectorAll('docs-theme-picker').length).toBe(1);
     expect(el.querySelector('iframe')).toBeNull();
@@ -167,12 +167,12 @@ describe('HomePage', () => {
     }
   });
 
-  it('the next section points to 1.7 agents', async () => {
+  it('the AI section points to the MCP page', async () => {
     const { el } = await render();
     const next = el.querySelector('section[aria-labelledby="next-title"]')!;
-    expect(next.textContent).toContain('1.7');
+    expect(next.textContent).not.toContain('Next');
     expect(next.querySelector('docs-line-agents')).not.toBeNull();
-    expect(next.querySelector('a[href="/changelog"]')).not.toBeNull();
+    expect(next.querySelector('a[href="/docs/mcp"]')).not.toBeNull();
   });
 
   it('the hero has the release line, one action and the wall links, and no decoration: no beam, glow, blur or gradient', async () => {

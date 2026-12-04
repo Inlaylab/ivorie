@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readConfig, validateConfig, type ComponentsJson } from '../src/config.ts';
+import { SCHEMA_URL, readConfig, validateConfig, type ComponentsJson } from '../src/config.ts';
 
 const valid: ComponentsJson = {
-  $schema: 'https://ivorie.dev/schema/components.json',
+  $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
   path: 'src/app/ui',
   prefix: 'iv',
   theme: 'maia',
@@ -42,4 +42,9 @@ test('"preset" (the saved look with its dials) must be a string when present', (
   const base = { $schema: 'x', path: 'src/app/ui', prefix: 'iv', theme: 'slate', tailwind: { css: 'src/styles.css', baseColor: 'zinc' }, font: 'geist', radius: 'small', iconLibrary: 'lucide' };
   assert.equal(validateConfig({ ...base, preset: 'ivp1_x' }).preset, 'ivp1_x');
   assert.throws(() => validateConfig({ ...base, preset: 3 }), /"preset" must be a non-empty string/);
+});
+
+test('the schema URL is the one the docs site serves', () => {
+  assert.equal(SCHEMA_URL, 'https://inlaylab.github.io/ivorie/schema/components.json');
+  assert.equal(JSON.parse(readFileSync('projects/cli/schema/components.schema.json', 'utf8')).$id, SCHEMA_URL);
 });

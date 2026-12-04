@@ -130,6 +130,8 @@ export class PlaygroundLook {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly _preset = signal<Preset>({ ...DOCS_PRESET });
   private readonly targets = signal<HTMLElement[]>([]);
+  /** Themes asked for by loadThemes (theme tiles, changelog): their sheets stay on. */
+  private readonly shown = new Set<string>();
 
   readonly preset = this._preset.asReadonly();
   readonly code = computed(() => encodePreset(this._preset()));
@@ -147,6 +149,7 @@ export class PlaygroundLook {
       const vars = previewVars(p, this.appearance.dark());
       const targets = this.targets();
       const apply = () => {
+        this.syncSheets();
         for (const el of targets) {
           const keys = applied.get(el) ?? new Set<string>();
           applied.set(el, keys);
@@ -190,9 +193,12 @@ export class PlaygroundLook {
     });
   }
 
-  /** Links these themes' sheets now, for previews that show them on first paint. Browser only. */
+  /** Links these themes' sheets now and keeps them on, for previews that show them on first paint. Browser only. */
   loadThemes(names: readonly string[]): void {
-    if (this.browser) names.forEach((n) => this.loadThemeSheet(n));
+    if (!this.browser) return;
+    names.forEach((n) => this.shown.add(n));
+    names.forEach((n) => this.loadThemeSheet(n));
+    this.syncSheets();
   }
 
   /** Shows the look on this element too. */
@@ -238,7 +244,17 @@ export class PlaygroundLook {
 
   /** The default theme is in the main CSS; the others are separate bundles (angular.json, inject: false). */
   private loadThemeSheet(theme: string): void {
-    if (theme !== DEFAULT_THEME) this.link(`docs-theme-${theme}`, `theme-${theme}.css`);
+    if (theme !== DEFAULT_THEME) this.link(`docs-theme-${theme}`, `theme-${theme}.css`).onload = () => this.syncSheets();
+  }
+
+  /** Only the sheets of themes on show stay on. Each active sheet adds its rules to every restyle, so with all
+   *  of them on a dark/light switch took seconds. A sheet turned back on applies at once: it is already parsed. */
+  private syncSheets(): void {
+    const theme = this._preset().theme;
+    for (const link of this.doc.head.querySelectorAll<HTMLLinkElement>('link[id^="docs-theme-"]')) {
+      const name = link.id.slice('docs-theme-'.length);
+      if (link.sheet) link.sheet.disabled = name !== theme && !this.shown.has(name);
+    }
   }
 
   private setMotionOff(on: boolean): void {

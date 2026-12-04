@@ -45,10 +45,24 @@ export interface RegistryItem {
   meta: { ivorie: { kind: ItemKind } };
 }
 
+export interface RegistryEntry {
+  name: string;
+  kind: ItemKind;
+  title: string;
+  description: string;
+}
+
 export interface Registry {
   index(): Promise<RegistryIndex>;
   item(name: string): Promise<RegistryItem>;
+  /** The components and blocks. */
+  list(): Promise<RegistryEntry[]>;
+  /** A docs page as Markdown (from 1.7.0; older registries have none). */
+  doc(name: string): Promise<string>;
 }
+
+/** The registry has no such file. Other read errors (network, HTTP 500) are plain errors. */
+class NotFound extends Error {}
 
 const TIMEOUT_MS = 10_000;
 
@@ -79,7 +93,7 @@ export function upgradeIndex(raw: RegistryIndex & { styles?: string[] }): Regist
 export function openRegistry(source: string): Registry {
   const remote = /^https?:\/\//.test(source);
   const base = remote ? source.replace(/\/+$/, '') : source;
-  const read = async (rel: string): Promise<any> => {
+  const readText = async (rel: string): Promise<string> => {
     if (remote) {
       const url = `${base}/${rel}`;
       let res: Response;
@@ -88,13 +102,15 @@ export function openRegistry(source: string): Registry {
       } catch (err) {
         throw new Error(`${url}: ${(err as Error).message}`);
       }
+      if (res.status === 404) throw new NotFound(`${url}: HTTP 404`);
       if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-      return res.json();
+      return res.text();
     }
     const file = join(base, rel);
-    if (!existsSync(file)) throw new Error(`registry file not found: ${file}`);
-    return JSON.parse(readFileSync(file, 'utf8'));
+    if (!existsSync(file)) throw new NotFound(`registry file not found: ${file}`);
+    return readFileSync(file, 'utf8');
   };
+  const read = async (rel: string): Promise<any> => JSON.parse(await readText(rel));
   let index: Promise<RegistryIndex> | undefined;
   const items = new Map<string, Promise<RegistryItem>>();
   return {
@@ -102,6 +118,19 @@ export function openRegistry(source: string): Registry {
     item: (name) => {
       if (!items.has(name)) items.set(name, read(`r/${name}.json`));
       return items.get(name)!;
+    },
+    list: async () => {
+      const { items } = (await read('registry.json')) as { items: RegistryItem[] };
+      return items
+        .map((i) => ({ name: i.name, kind: i.meta.ivorie.kind, title: i.title, description: i.description }))
+        .filter((i) => i.kind === 'component' || i.kind === 'block');
+    },
+    doc: async (name) => {
+      const none = `no docs for "${name}": check the name, or the registry was built before 1.7`;
+      if (!/^[a-z0-9-]+$/.test(name)) throw new Error(none);
+      return readText(`docs/${name}.md`).catch((err) => {
+        throw err instanceof NotFound ? new Error(none) : err;
+      });
     },
   };
 }

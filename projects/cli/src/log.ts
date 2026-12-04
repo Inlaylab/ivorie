@@ -8,11 +8,17 @@ export const yellow = paint(33);
 export const red = paint(31);
 export const dim = paint(2);
 
-export function printReport(r: Report, dryRun = false): void {
+export function reportLines(r: Report, dryRun = false): string[] {
   const verb = dryRun ? 'would write' : 'wrote';
-  for (const f of r.written) console.log(`${green(verb)}  ${f}`);
-  for (const f of r.unchanged) console.log(`${dim('unchanged')}  ${f}`);
-  for (const s of r.skipped) console.log(`${yellow('skipped')}  ${s.file}: ${s.reason}`);
-  for (const d of r.installed) console.log(`${green('installed')}  ${d}`);
-  for (const n of r.notes) console.log(`${yellow('note')}  ${n}`);
+  return [
+    ...r.written.map((f) => `${green(verb)}  ${f}`),
+    ...r.unchanged.map((f) => `${dim('unchanged')}  ${f}`),
+    ...r.skipped.map((s) => `${yellow('skipped')}  ${s.file}: ${s.reason}`),
+    ...r.installed.map((d) => `${green('installed')}  ${d}`),
+    ...r.notes.map((n) => `${yellow('note')}  ${n}`),
+  ];
+}
+
+export function printReport(r: Report, dryRun = false): void {
+  for (const line of reportLines(r, dryRun)) console.log(line);
 }

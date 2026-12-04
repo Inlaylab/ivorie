@@ -14,7 +14,8 @@ projects/ui/               npm "@inlaylab/ivorie" (built with ng-packagr)
 projects/blocks/           login, signup, sidebar, dashboard, stats, usage, status pages for `ivorie add`
 projects/cli/              npm "ivorie" CLI
 apps/docs/                 docs and playground, SSR and prerender
-apps/docs/public/r/        generated registry JSON, for the CLI
+apps/docs/public/r/        generated registry JSON and docs Markdown, for the CLI and `ivorie mcp`
+apps/docs/public/llms.txt  generated, with docs/<page>.md: the docs as plain Markdown, for AI tools
 apps/module-smoke/         NgModule test app
 tools/                     gates, docs build, registry, style sync and derive, smoke tests
 ```
