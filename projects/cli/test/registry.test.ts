@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from '../../../tools/registry/build.ts';
@@ -58,4 +59,45 @@ test('a 1.5 registry that has graphite and no slate: graphite by name and by cod
   const index = await openRegistry(old).index();
   assert.equal(resolvePreset('graphite', index).theme, 'graphite');
   assert.equal(resolvePreset(encodePreset({ ...resolvePreset('graphite', index) }), index).theme, 'graphite');
+});
+
+test('doc returns a page as Markdown; names cannot leave the docs folder', async () => {
+  assert.match(await openRegistry(dir).doc('button'), /^# Button\n/);
+  await assert.rejects(openRegistry(dir).doc('../index'), /no docs for "\.\.\/index"/);
+});
+
+test('list has components and blocks with title and description, nothing else', async () => {
+  const list = await openRegistry(dir).list();
+  assert.deepEqual(list.find((i) => i.name === 'button'), {
+    name: 'button', kind: 'component', title: 'Button', description: 'A styled button or link with variants and sizes.',
+  });
+  assert.equal(list.find((i) => i.name === 'login-01')?.kind, 'block');
+  assert.deepEqual([...new Set(list.map((i) => i.kind))].sort(), ['block', 'component']);
+});
+
+// components.json can point at a registry built by 1.6.
+test('a registry without docs says so; list still works', async () => {
+  const old = mkdtempSync(join(tmpdir(), 'ivorie-reg16-'));
+  process.on('exit', () => rmSync(old, { recursive: true, force: true }));
+  cpSync(dir, old, { recursive: true });
+  rmSync(join(old, 'docs'), { recursive: true, force: true });
+  await assert.rejects(openRegistry(old).doc('button'), /no docs for "button".*before 1\.7/);
+  assert.ok((await openRegistry(old).list()).length > 80);
+});
+
+test('remote docs: served as text; only a 404 means no docs', async () => {
+  const server = createServer((req, res) => {
+    if (req.url === '/docs/button.md') return void res.end('# Button\n');
+    res.statusCode = req.url === '/docs/card.md' ? 500 : 404;
+    res.end();
+  });
+  await new Promise<void>((r) => server.listen(0, r));
+  try {
+    const reg = openRegistry(`http://localhost:${(server.address() as { port: number }).port}/`);
+    assert.equal(await reg.doc('button'), '# Button\n');
+    await assert.rejects(reg.doc('card'), /HTTP 500/);
+    await assert.rejects(reg.doc('tabs'), /no docs for "tabs"/);
+  } finally {
+    server.close();
+  }
 });

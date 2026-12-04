@@ -6,7 +6,7 @@ import { ICON_PACKAGES } from '../icons.ts';
 import { installCommand, runInstall } from '../install.ts';
 import { createIconMigrator } from './migrate-icons.ts';
 import { rewritePrefix } from '../prefix.ts';
-import { detectProject } from '../project.ts';
+import { detectWorkspace } from '../project.ts';
 import { bundledRegistry, openRegistry, packageName, resolveTree, type RegistryIndex } from '../registry.ts';
 import { emptyReport, type CommonOptions, type Report } from './report.ts';
 
@@ -55,6 +55,18 @@ export function writeFile(r: Report, cwd: string, file: string, content: string,
   writeFileSync(file, content);
 }
 
+/** Changes a user's file. A file that is not UTF-8 is left alone: writing it back would damage it. */
+export function editFile(r: Report, o: CommonOptions, file: string, change: (text: string) => string): void {
+  const full = join(o.cwd, file);
+  const raw = existsSync(full) ? readFileSync(full) : Buffer.alloc(0);
+  const text = raw.toString('utf8');
+  if (!Buffer.from(text).equals(raw)) return void r.notes.push(`${file} is not UTF-8: not updated`);
+  const next = change(text);
+  if (next === text) return void r.unchanged.push(file);
+  r.written.push(file);
+  if (!o.dryRun) writeFileSync(full, next);
+}
+
 /** `@inlaylab/ivorie/x` → the relative path from this block file to the app's copy of x. */
 function blockImports(content: string, file: string, uiDir: string): string {
   return content.replace(/'@inlaylab\/ivorie\/(?:extras\/)?([a-z-]+)'/g, (_m, name: string) => {
@@ -91,32 +103,37 @@ export async function runAdd(names: string[], o: AddOptions, report: Report = em
   const wanted = o.all ? index.items.filter((i) => i.kind === 'component').map((i) => i.name) : names;
   if (!wanted.length) throw new Error('name at least one component, e.g. "ivorie add button", or use --all');
   checkNames(wanted, index);
+  // Before any file is written, so a refused workspace stays as it was.
+  const workspace = o.deps === false ? null : detectWorkspace(o.cwd);
 
   const items = await resolveTree(reg, wanted);
   const blocksPath = config.blocksPath ?? posix.join(posix.dirname(config.path), 'blocks');
   const icons = config.iconLibrary !== 'lucide' ? createIconMigrator('lucide', config.iconLibrary) : null;
-  for (const item of items) {
+  // Every target first: a registry is someone else's data, and its paths must stay in the app's folders.
+  const targets = items.flatMap((item) => {
     const block = item.meta?.ivorie.kind === 'block';
-    for (const f of item.files ?? []) {
-      const target = block
-        ? join(o.cwd, blocksPath, f.path.replace(/^blocks\//, ''))
-        : join(o.cwd, config.path, f.path.replace(/^ui\//, ''));
-      let content = f.content;
-      if (block) {
-        content = blockImports(content, target, join(o.cwd, config.path));
-        if (icons) content = icons(content);
-      }
-      writeFile(report, o.cwd, target, rewritePrefix(content, config.prefix), o);
+    const base = join(o.cwd, block ? blocksPath : config.path);
+    return (item.files ?? []).map((f) => {
+      const target = join(base, f.path.replace(block ? /^blocks\// : /^ui\//, ''));
+      if (relative(base, target).startsWith('..')) throw new Error(`${item.name}: ${f.path} is outside ${block ? blocksPath : config.path}`);
+      return { f, block, target };
+    });
+  });
+  for (const { f, block, target } of targets) {
+    let content = f.content;
+    if (block) {
+      content = blockImports(content, target, join(o.cwd, config.path));
+      if (icons) content = icons(content);
     }
+    writeFile(report, o.cwd, target, rewritePrefix(content, config.prefix), o);
   }
 
   checkThemedParts(items.map((i) => i.name), o.cwd, config, report);
 
-  if (o.deps === false) return report;
-  const project = detectProject(o.cwd);
+  if (!workspace) return report;
   // Blocks draw icons with @ng-icons/lucide; another library swaps in its package.
   const iconPkg = ICON_PACKAGES[config.iconLibrary].split('/').slice(0, 2).join('/');
-  const missing = (deps: string[]) => [...new Set(deps)].filter((d) => !project.deps.has(packageName(d))).sort();
+  const missing = (deps: string[]) => [...new Set(deps)].filter((d) => !workspace.deps.has(packageName(d))).sort();
   const deps = missing(items.flatMap((i) => i.dependencies ?? []).map((d) => d.replace(/^@ng-icons\/lucide@/, `${iconPkg}@`)));
   // Types for untyped packages (d3), so copied files compile in a strict app.
   const devDeps = missing(items.flatMap((i) => i.devDependencies ?? []));
@@ -125,9 +142,9 @@ export async function runAdd(names: string[], o: AddOptions, report: Report = em
     [devDeps, true],
   ] as const) {
     if (!list.length) continue;
-    if (o.skipInstall || o.dryRun) report.notes.push(installCommand(project.pm, list, dev).join(' '));
+    if (o.skipInstall || o.dryRun) report.notes.push(installCommand(workspace.pm, list, dev).join(' '));
     else {
-      await runInstall(project, list, dev);
+      await runInstall(workspace, list, dev);
       report.installed.push(...list);
     }
   }

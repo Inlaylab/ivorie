@@ -5,6 +5,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { basename, join, resolve } from 'node:path';
 import { buildPage, createHighlighter, createRenderer, parseFrontmatter } from './content.ts';
 import type { DocPage } from '../../apps/docs/src/app/content/types.ts';
+import { llmsTxt } from './llms.ts';
+import { SITE, plainPages, readDemos } from './plain.ts';
 import { build as buildRegistry } from '../registry/build.ts';
 import { blockMeta, listBlocks } from '../registry/items.ts';
 import { looksModule } from './looks.ts';
@@ -13,27 +15,9 @@ import { changelogRss, parseChangelog, splitItems } from './changelog.ts';
 import { DEFAULT_PRESET } from '../../projects/cli/src/preset.ts';
 
 const CONTENT = 'apps/docs/content';
-const DEMOS = 'apps/docs/src/app/demos';
 const OUT = 'apps/docs/src/generated';
 
-const errors: string[] = [];
-
-// Demo name = file name without extension.
-const demos = new Map<string, string>();
-const demoPaths = new Map<string, string>();
-const demoFiles = (existsSync(DEMOS) ? readdirSync(DEMOS, { recursive: true, encoding: 'utf8' }) : [])
-  .filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'))
-  .map((f) => f.replaceAll('\\', '/'))
-  .sort();
-for (const file of demoFiles) {
-  const name = basename(file, '.ts');
-  if (demoPaths.has(name)) {
-    errors.push(`duplicate demo "${name}": ${demoPaths.get(name)} and ${file}`);
-    continue;
-  }
-  demoPaths.set(name, file);
-  demos.set(name, readFileSync(join(DEMOS, file), 'utf8').replaceAll('\r\n', '\n'));
-}
+const { demos, paths: demoPaths, errors } = readDemos();
 
 const render = createRenderer(await createHighlighter());
 const pages: DocPage[] = [];
@@ -136,7 +120,7 @@ export const CHANGELOG: ChangelogRelease[] = ${JSON.stringify(pageReleases, null
 `,
 );
 // The same releases as a feed, served at /changelog.xml (gitignored, like /r/).
-write('apps/docs/public/changelog.xml', changelogRss(releases, 'https://inlaylab.github.io/ivorie/'));
+write('apps/docs/public/changelog.xml', changelogRss(releases, SITE));
 // The site theme is the one on <body> in index.html (DEFAULT_THEME in appearance-options.ts names the same).
 const siteStyleName = /<body class="theme-([a-z]+)"/.exec(readFileSync('apps/docs/src/index.html', 'utf8'))?.[1];
 if (!siteStyleName) throw new Error('docs: no theme-<name> class on <body> in apps/docs/src/index.html');
@@ -162,6 +146,13 @@ for (const b of blocks) {
   });
   writeFileSync(join(OUT, 'blocks', `${b.name}.ts`), `${HEADER}export default ${JSON.stringify(files, null, 2)};\n`);
 }
+// The same pages for AI tools: llms.txt and one Markdown file per page (gitignored, like /r/).
+const plain = plainPages(demos).filter((p) => !p.soon);
+rmSync('apps/docs/public/docs', { recursive: true, force: true });
+mkdirSync('apps/docs/public/docs', { recursive: true });
+for (const p of plain) write(`apps/docs/public/docs/${p.slug}.md`, p.md);
+write('apps/docs/public/llms.txt', llmsTxt(plain, blocks.map((b) => ({ name: b.name, ...blockMeta(b) }))));
+
 const blockEntries = blocks.map((b) => {
   const { title, description } = blockMeta(b);
   return (

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ivorie: copy Ivorie Angular components into your app.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parseArgs, type ParseArgsConfig } from 'node:util';
 import { runAdd } from './commands/add.ts';
 import { runApply } from './commands/apply.ts';
@@ -18,6 +18,7 @@ Commands:
   migrate [paths...] Update code written for the old ui-* components (default: src)
   migrate icons --from <lib> --to <lib> [paths...]
                      Rename your @ng-icons icons to another library (default: src)
+  mcp                Start the MCP server for AI tools (Claude Code, Cursor, VS Code)
 
 Common options:
   --registry <dir|url>  Use another registry (default: the bundled one)
@@ -93,13 +94,17 @@ const OPTIONS = {
     to: { type: 'string' },
     help: { type: 'boolean', short: 'h' },
   },
+  mcp: { registry: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
 } as const satisfies Record<string, ParseArgsConfig['options']>;
 
 function version(): string {
-  return JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+  // Built: next to this file. Source: one folder up.
+  const built = new URL('./package.json', import.meta.url);
+  return JSON.parse(readFileSync(existsSync(built) ? built : new URL('../package.json', import.meta.url), 'utf8')).version;
 }
 
-async function main(argv: string[]): Promise<number> {
+/** The exit code, or null to keep running until there is nothing left to do (mcp). */
+async function main(argv: string[]): Promise<number | null> {
   const [command, ...rest] = argv;
   if (command === '--version' || command === '-v') {
     console.log(version());
@@ -125,6 +130,12 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const cwd = process.cwd();
+  if (command === 'mcp') {
+    // Loaded only here: it brings the MCP SDK.
+    const { runMcp } = await import('./mcp.ts');
+    runMcp(cwd, version(), v['registry'] as string | undefined);
+    return null;
+  }
   const dryRun = v['dry-run'] === true;
   const common = { cwd, dryRun, registry: v['registry'] as string | undefined, skipInstall: v['skip-install'] === true };
 
@@ -166,7 +177,9 @@ async function main(argv: string[]): Promise<number> {
 }
 
 main(process.argv.slice(2)).then(
-  (code) => process.exit(code),
+  (code) => {
+    if (code !== null) process.exit(code);
+  },
   (err: Error) => {
     console.error(`${red('error:')} ${err.message}`);
     if (process.env['DEBUG'] === 'ivorie') console.error(err.stack);

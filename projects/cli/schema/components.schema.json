@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ivorie.dev/schema/components.json",
+  "$id": "https://inlaylab.github.io/ivorie/schema/components.json",
   "title": "Ivorie components.json",
   "type": "object",
   "required": ["path", "prefix", "theme", "tailwind", "font", "radius", "iconLibrary"],

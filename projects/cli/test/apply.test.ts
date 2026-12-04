@@ -188,3 +188,12 @@ test('a broken components.json "preset" does not stop apply: one note, the dials
   assert.ok(report.notes.includes('components.json "preset" is not a valid ivp1_ code: saved dials were not kept'), report.notes.join('\n'));
   assert.equal(JSON.parse(read(cwd, 'components.json')).theme, 'glass');
 });
+
+test('apply leaves a styles file that is not UTF-8 alone, with a note', async () => {
+  const cwd = await initApp();
+  const bytes = Buffer.from('\uFEFFbody { color: red; }\n', 'utf16le');
+  writeFileSync(join(cwd, 'src/styles.css'), bytes);
+  const r = await runApply('nova', { cwd, registry, skipInstall: true });
+  assert.ok(readFileSync(join(cwd, 'src/styles.css')).equals(bytes));
+  assert.ok(r.notes.includes('src/styles.css is not UTF-8: not updated'));
+});

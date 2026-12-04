@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/ivorie",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Angular components with shadcn/ui's behavior, and looks of their own.",
   "license": "MIT",
   "homepage": "https://github.com/Inlaylab/ivorie#readme",

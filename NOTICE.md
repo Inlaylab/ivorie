@@ -11,5 +11,6 @@ Ivorie is built on the work of these open-source projects:
 - **Hugeicons** — free icon set (`icons/hugeicons`). MIT License (`@ng-icons/huge-icons` lists CC0-1.0). https://github.com/hugeicons/hugeicons-react
 - **Remix Icon** — icons (`icons/remix`, line style). Apache License 2.0. https://github.com/Remix-Design/RemixIcon
 - **ng-icons** — source of the copied icon shapes; apps draw their own icons with it. MIT License. https://github.com/ng-icons/ng-icons
+- **MCP TypeScript SDK** and the packages it uses — bundled in the CLI's MCP server. Apache License 2.0 and MIT; full texts in `THIRD-PARTY-LICENSES.txt` in the `ivorie` package. https://github.com/modelcontextprotocol/typescript-sdk
 
 Thank you to their authors and contributors.
