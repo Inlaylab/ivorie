@@ -7,6 +7,8 @@ import { AppSidebar } from './components/app-sidebar'
 export const meta = {
   title: 'Sidebar 06',
   description: 'A sidebar whose sections open as menus, with a newsletter card in the footer.',
+  category: 'sidebar',
+  tags: ['navigation', 'layout'],
 }
 
 /** The app shell: the sidebar, then the page with a header and your content. */

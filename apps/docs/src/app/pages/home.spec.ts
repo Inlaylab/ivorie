@@ -26,6 +26,16 @@ describe('HomePage', () => {
     document.documentElement.removeAttribute('style');
   });
 
+  it('uses the shared segmented control, its picked item never brand filled', async () => {
+    const { el } = await render();
+    const group = el.querySelector('[role=radiogroup][aria-label=Example]')!;
+    expect(group.classList).toContain('docs-seg');
+    // Native radios with one name: the browser gives them arrow keys and one tab stop.
+    const radios = [...group.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+    expect(new Set(radios.map((r) => r.name)).size).toBe(1);
+    expect(group.innerHTML).not.toMatch(/bg-primary/);
+  });
+
   it('a theme choice changes only the stages: the wall and the code example', async () => {
     const { el, fixture } = await render();
     el.querySelector<HTMLInputElement>('input[name="home-theme"][value="midnight"]')!.click();
@@ -40,20 +50,19 @@ describe('HomePage', () => {
     expect(document.documentElement.style.getPropertyValue('--primary')).toBe('');
   });
 
-  it('each theme is a light chip: its name and three dots in its own colors, no live parts; no preset command', async () => {
+  it('each theme is a light tile, the same as the playground: a frame in its own colors and radius, its name; no live parts; no preset command', async () => {
     const { el } = await render();
     expect([...el.querySelectorAll<HTMLInputElement>('input[name="home-theme"]')].map((i) => i.value)).toEqual([...THEME_ORDER]);
-    const chips = [...el.querySelectorAll<HTMLElement>('[data-testid="theme-chip"]')];
-    expect(chips.map((c) => c.dataset['theme'])).toEqual([...THEME_ORDER]);
-    for (const chip of chips) {
-      const dots = chip.querySelector<HTMLElement>('[data-testid="theme-dots"]')!;
-      expect(dots.style.getPropertyValue('--primary')).not.toBe('');
-      expect(dots.querySelectorAll('.docs-theme-dot').length).toBe(3);
-      expect(chip.querySelector('button, [role="switch"]')).toBeNull();
-      const name = chip.dataset['theme']!;
-      expect(chip.textContent!.trim()).toBe(name[0].toUpperCase() + name.slice(1));
+    const frames = [...el.querySelectorAll<HTMLElement>('[data-testid="theme-preview"]')];
+    expect(frames.map((f) => f.dataset['theme'])).toEqual([...THEME_ORDER]);
+    for (const frame of frames) {
+      expect(frame.style.getPropertyValue('--primary')).not.toBe('');
+      expect(frame.style.getPropertyValue('--radius')).not.toBe('');
+      expect(frame.querySelector('button, [role="switch"]')).toBeNull();
+      const name = frame.dataset['theme']!;
+      expect(frame.closest('label')!.querySelector('.docs-theme-name')!.textContent!.trim()).toBe(name[0].toUpperCase() + name.slice(1));
     }
-    expect(el.querySelector('[data-testid="theme-preview"]')).toBeNull();
+    expect(el.querySelector('[data-testid="theme-chip"]')).toBeNull();
     const midnight = el.querySelector<HTMLInputElement>('input[name="home-theme"][value="midnight"]')!;
     expect(midnight.getAttribute('aria-description')).toBe('Deep panes and hairlines; the accent shows as light.');
     expect(el.querySelector('[data-testid="home-command"]')).toBeNull();
@@ -74,7 +83,7 @@ describe('HomePage', () => {
   it('the hero has the install command, the wall section has the theme picker, and no iframe', async () => {
     const { el } = await render();
     const hero = el.querySelector('section[aria-labelledby="hero-title"]')!;
-    expect(hero.querySelector('[data-testid="hero-command"]')!.textContent).toContain('npx ivorie@1.7 init');
+    expect(hero.querySelector('[data-testid="hero-command"]')!.textContent).toContain('npx ivorie@1.8 init');
     expect(el.querySelector('section[aria-labelledby="wall-title"] docs-theme-picker')).not.toBeNull();
     expect(el.querySelectorAll('docs-theme-picker').length).toBe(1);
     expect(el.querySelector('iframe')).toBeNull();
@@ -104,16 +113,6 @@ describe('HomePage', () => {
     expect(section.querySelector('[data-testid="code-command"]')!.textContent).toContain('add dialog');
   });
 
-  it('the keyboard section lights the key you press in its live command menu', async () => {
-    const { el, fixture } = await render();
-    const band = el.querySelector('section[aria-labelledby="keys-title"]')!;
-    const input = band.querySelector('iv-command input')!;
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    await fixture.whenStable();
-    expect(band.querySelector('kbd[data-key="ArrowDown"]')!.hasAttribute('data-pressed')).toBe(true);
-    expect(band.querySelector('kbd[data-key="Enter"]')!.hasAttribute('data-pressed')).toBe(false);
-  });
-
   it('the line over the hero is the latest release, linked to its notes', async () => {
     const { el } = await render();
     const release = el.querySelector<HTMLAnchorElement>('[data-testid="release"]')!;
@@ -141,17 +140,35 @@ describe('HomePage', () => {
     expect(sub).toContain(`${THEME_ORDER.length} themes`);
   });
 
-  it('has nine sections in order: hero, wall, how it works, keyboard, numbers, code, families, next, close', async () => {
+  it('has eight sections in order: hero, wall, AI app, how it works, code, families, next, close', async () => {
     const { el } = await render();
     const ids = [...el.querySelectorAll('section[aria-labelledby]')].map((s) => s.getAttribute('aria-labelledby'));
-    expect(ids).toEqual(['hero-title', 'wall-title', 'how-title', 'keys-title', 'numbers-title', 'code-title', 'families-title', 'next-title', 'close-title']);
+    expect(ids).toEqual(['hero-title', 'wall-title', 'app-title', 'how-title', 'code-title', 'families-title', 'next-title', 'close-title']);
+    expect(el.querySelector('[data-testid="number"]')).toBeNull();
+    // The heading speaks for itself: no label above it.
+    expect(el.querySelector('.docs-eyebrow')).toBeNull();
+    expect(el.querySelector('section[aria-labelledby="hero-title"]')!.className).not.toContain('min-h-[36rem]');
+  });
+
+  it('the AI app section: the create command, the agent parts and the template in light and dark', async () => {
+    const { el } = await render();
+    const app = el.querySelector('section[aria-labelledby="app-title"]')!;
+    expect(app.querySelector('[data-testid="create-command"]')!.textContent).toContain('create my-chat --template ai-chat');
+    const hrefs = [...app.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    for (const slug of ['ai-chat-template', 'reasoning', 'plan', 'tool', 'sources']) expect(hrefs).toContain(`/docs/${slug}`);
+    const shots = [...app.querySelectorAll('img')];
+    expect(shots.map((i) => i.getAttribute('src'))).toEqual(['template/ai-chat-light.svg', 'template/ai-chat-dark.svg']);
+    for (const img of shots) {
+      expect(img.getAttribute('loading')).toBe('lazy');
+      expect(img.getAttribute('alt')).toBeTruthy();
+    }
   });
 
   it('how it works has four drawn ideas', async () => {
     const { el } = await render();
     const cells = [...el.querySelectorAll('section[aria-labelledby="how-title"] .docs-cells > *')];
     expect(cells.length).toBe(4);
-    expect(cells.map((c) => c.querySelector('h3')!.textContent!.trim())).toEqual(['Signals in, signals out', 'Install it, or own it', 'One markup, eleven looks', 'Keyboard first, axe checked']);
+    expect(cells.map((c) => c.querySelector('h3')!.textContent!.trim())).toEqual(['Signals in, signals out', 'Install it, or own it', 'One markup, twelve looks', 'Keyboard first, axe checked']);
     for (const c of cells) expect(c.querySelectorAll('svg[role="img"]').length).toBe(1);
   });
 
@@ -184,13 +201,6 @@ describe('HomePage', () => {
     expect(el.querySelector(':is([class*="beam"], [class*="glow"], [class*="blur"], [class*="gradient"]):not(.docs-stage *)')).toBeNull();
   });
 
-  it('the numbers strip comes from the data: components, themes, blocks, zone.js', async () => {
-    const { el } = await render();
-    const cells = [...el.querySelectorAll('section[aria-labelledby="numbers-title"] [data-testid="number"]')];
-    expect(cells.map((c) => c.querySelector('dt')!.textContent!.trim())).toEqual(['Components', 'Themes', 'Blocks', 'zone.js']);
-    expect(cells.map((c) => c.querySelector('dd')!.textContent!.trim())).toEqual([String(componentCount), String(THEME_ORDER.length), String(BLOCKS.length), '0']);
-  });
-
   it('the close links Buy Me a Coffee', async () => {
     const { el } = await render();
     const coffee = el.querySelector('section[aria-labelledby="close-title"] [data-testid="coffee"]')!;
@@ -208,7 +218,7 @@ describe('HomePage', () => {
     }
   }, 60_000);
 
-  // The whole wall plus eleven themed tiles: axe needs longer than the default, as on the preview page.
+  // The whole wall plus twelve themed tiles: axe needs longer than the default, as on the preview page.
   it('has no axe violations', async () => {
     const { el } = await render();
     await expect(el).toHaveNoViolations();

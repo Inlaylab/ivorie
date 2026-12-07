@@ -48,7 +48,9 @@ export interface BlockEntry {
   name: string;
   title: string;
   description: string;
-  group: 'Login' | 'Sign up' | 'Sidebar' | 'Dashboard' | 'Data';
+  /** meta.category: the `?category=` of /blocks. */
+  category: string;
+  group: 'Login' | 'Sign up' | 'Sidebar' | 'Dashboard' | 'Data' | 'AI' | 'Onboarding' | 'Settings';
   load: () => Promise<Type<unknown>>;
   files: () => Promise<{ path: string; code: string; html: string }[]>;
 }

@@ -42,7 +42,7 @@ export interface RegistryItem {
   files?: RegistryFile[];
   cssVars?: { light: Record<string, string>; dark: Record<string, string> };
   font?: { family: string; dependency: string };
-  meta: { ivorie: { kind: ItemKind } };
+  meta: { ivorie: { kind: ItemKind; category?: string; tags?: string[] } };
 }
 
 export interface RegistryEntry {
@@ -50,6 +50,9 @@ export interface RegistryEntry {
   kind: ItemKind;
   title: string;
   description: string;
+  /** Blocks only. */
+  category?: string;
+  tags?: string[];
 }
 
 export interface Registry {
@@ -122,7 +125,7 @@ export function openRegistry(source: string): Registry {
     list: async () => {
       const { items } = (await read('registry.json')) as { items: RegistryItem[] };
       return items
-        .map((i) => ({ name: i.name, kind: i.meta.ivorie.kind, title: i.title, description: i.description }))
+        .map((i) => ({ ...i.meta.ivorie, name: i.name, title: i.title, description: i.description }))
         .filter((i) => i.kind === 'component' || i.kind === 'block');
     },
     doc: async (name) => {

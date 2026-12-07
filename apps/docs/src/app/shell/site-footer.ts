@@ -34,7 +34,7 @@ interface FooterLink {
         <nav aria-label="Footer" class="grid grid-cols-2 gap-8 sm:grid-cols-4">
           @for (col of columns; track col.title) {
             <div class="flex flex-col gap-2">
-              <h2 class="docs-eyebrow">{{ col.title }}</h2>
+              <h2 class="text-foreground text-sm font-medium">{{ col.title }}</h2>
               <ul>
                 @for (l of col.links; track l.label) {
                   <li>

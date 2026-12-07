@@ -68,7 +68,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
           }
           <fieldset class="flex min-w-0 flex-col gap-1">
             <legend class="text-foreground mb-1 text-xs font-medium">Menu highlight</legend>
-            <div role="radiogroup" class="docs-seg" aria-label="Menu highlight">
+            <div role="radiogroup" class="docs-seg flex *:flex-1" aria-label="Menu highlight">
               @for (m of menuOptions; track m.name) {
                 <label>
                   <input type="radio" class="sr-only" [name]="name() + '-menu'" [value]="m.name" [checked]="preset().menuAccent === m.name" (change)="set({ menuAccent: m.name })" />
@@ -105,7 +105,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
           }
           <fieldset class="flex min-w-0 flex-col gap-1">
             <legend class="text-foreground mb-1 text-xs font-medium">Radius</legend>
-            <div role="radiogroup" class="docs-seg" aria-label="Radius">
+            <div role="radiogroup" class="docs-seg flex *:flex-1" aria-label="Radius">
               @for (r of radii; track r.name) {
                 <label [title]="r.title">
                   <input type="radio" class="sr-only" [name]="name() + '-radius'" [value]="r.name" [attr.aria-label]="r.title" [checked]="preset().radius === r.name" (change)="set({ radius: r.name })" />
@@ -137,7 +137,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
                 <span class="text-foreground font-medium">{{ d.label }}</span>
                 <span class="text-muted-foreground">{{ d.hint }}</span>
               </legend>
-              <div role="radiogroup" class="docs-seg" [attr.aria-label]="d.label">
+              <div role="radiogroup" class="docs-seg flex *:flex-1" [attr.aria-label]="d.label">
                 @for (v of d.values; track v.name) {
                   <label>
                     <input type="radio" class="sr-only" [name]="name() + '-' + d.key" [value]="v.name" [checked]="preset()[d.key] === v.name" (change)="pick(d.key, v.name)" />

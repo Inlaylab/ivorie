@@ -135,7 +135,7 @@ writeFileSync(join(OUT, 'cli.ts'), `${HEADER}export const IVORIE = '${cliPin(JSO
 
 // Blocks: meta and a lazy page loader in blocks.ts; the highlighted files per block in blocks/<name>.ts,
 // so the code loads only on its block page.
-const GROUPS: Record<string, string> = { login: 'Login', signup: 'Sign up', sidebar: 'Sidebar', dashboard: 'Dashboard', stats: 'Data', usage: 'Data', status: 'Data' };
+const GROUPS: Record<string, string> = { login: 'Login', signup: 'Sign up', sidebar: 'Sidebar', dashboard: 'Dashboard', data: 'Data', ai: 'AI', onboarding: 'Onboarding', settings: 'Settings' };
 const pascal = (name: string) => name.split('-').map((p) => p[0].toUpperCase() + p.slice(1)).join('');
 const blocks = listBlocks();
 mkdirSync(join(OUT, 'blocks'), { recursive: true });
@@ -154,10 +154,11 @@ for (const p of plain) write(`apps/docs/public/docs/${p.slug}.md`, p.md);
 write('apps/docs/public/llms.txt', llmsTxt(plain, blocks.map((b) => ({ name: b.name, ...blockMeta(b) }))));
 
 const blockEntries = blocks.map((b) => {
-  const { title, description } = blockMeta(b);
+  const { title, description, category } = blockMeta(b);
+  if (!GROUPS[category]) throw new Error(`docs: block ${b.name} has category "${category}": add its label to GROUPS in tools/docs/build.ts`);
   return (
     `  {\n    name: '${b.name}',\n    title: ${JSON.stringify(title)},\n    description: ${JSON.stringify(description)},\n` +
-    `    group: '${GROUPS[b.name.split('-')[0]]}',\n` +
+    `    category: '${category}',\n    group: '${GROUPS[category]}',\n` +
     `    load: () => import('../../../../projects/blocks/${b.name}/${b.name}').then((m) => m.${pascal(b.name)}),\n` +
     `    files: () => import('./blocks/${b.name}').then((m) => m.default),\n  },`
   );
@@ -165,7 +166,35 @@ const blockEntries = blocks.map((b) => {
 writeFileSync(
   join(OUT, 'blocks.ts'),
   `${HEADER}import type { BlockEntry } from '../app/content/types';\n\n` +
-    `export const BLOCKS: BlockEntry[] = [\n${blockEntries.join('\n')}\n];\n`,
+    `export const BLOCKS: BlockEntry[] = [\n${blockEntries.join('\n')}\n];\n\n` +
+    `/** The categories that have blocks, in GROUPS order: the tabs of /blocks. */\n` +
+    `export const BLOCK_CATEGORIES = ${JSON.stringify(
+      Object.entries(GROUPS)
+        .filter(([value]) => blocks.some((b) => blockMeta(b).category === value))
+        .map(([value, label]) => ({ value, label })),
+    )};\n`,
+);
+
+// The header's search: every page and block, with its headings and tags as extra words. Loaded on first open.
+const search = [
+  ...pages
+    .filter((p) => !soon.has(p.slug))
+    .map((p) => ({
+      title: p.title,
+      url: `/docs/${p.slug}`,
+      group: p.section === 'component' ? 'Components' : 'Guides',
+      description: p.description,
+      keywords: [p.slug, ...p.toc.map((t) => t.text)],
+    })),
+  ...blocks.map((b) => {
+    const { title, description, category, tags } = blockMeta(b);
+    return { title, url: `/blocks?category=${category}`, group: 'Blocks', description, keywords: [b.name, ...tags] };
+  }),
+];
+writeFileSync(
+  join(OUT, 'search.ts'),
+  `${HEADER}export const SEARCH: { title: string; url: string; group: string; description: string; keywords: string[] }[] = ${JSON.stringify(search)};
+`,
 );
 
 buildRegistry('apps/docs/public/r');

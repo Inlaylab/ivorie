@@ -64,7 +64,7 @@ In `src/styles.css`:
 @import "@inlaylab/ivorie/styles/theme-slate.css";
 ```
 
-`theme.css` already imports `tailwindcss` and `tw-animate-css`. Do not import them again.
+`theme.css` already imports `tailwindcss` and `tw-animate-css`. Do not import them again. Keep it first: its first line puts `@ng-icons` colors below Tailwind classes, so `text-*` works on `<ng-icon>`.
 
 ### 4. Set the theme class
 

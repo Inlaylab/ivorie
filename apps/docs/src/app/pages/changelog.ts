@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, signal } from '@angular/core';
+import { PageHeader } from '../ui/page-header';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { IvButton } from '@inlaylab/ivorie/button';
+import { IV_BUBBLE_IMPORTS } from '@inlaylab/ivorie/bubble';
+import { IV_PROMPT_INPUT_IMPORTS } from '@inlaylab/ivorie/prompt-input';
+import { IvReasoning } from '@inlaylab/ivorie/reasoning';
+import { IvPlan, type IvPlanStep } from '@inlaylab/ivorie/plan';
+import { IvTool } from '@inlaylab/ivorie/tool';
 import { IvInput } from '@inlaylab/ivorie/input';
 import { IV_SELECT_IMPORTS } from '@inlaylab/ivorie/select';
 import { IvMeter } from '@inlaylab/ivorie/meter';
@@ -47,39 +53,31 @@ function markHtml(html: string, q: string): string {
 
 /** What comes after the latest release. Keep in step with ROADMAP.md. */
 const NEXT = [
-  { version: '2.0.0', title: 'New themes; legacy themes and 1.x names removed', status: 'Planned' },
+  { version: '1.9.0', title: 'Form controls, and sign-in, onboarding and settings blocks', status: 'Planned' },
+  { version: '2.0.0', title: 'Angular 23; legacy themes and 1.5 names removed', status: 'Planned' },
 ];
 
 /** The changelog: every release from CHANGELOG.md, newest first. Version and date on the left, notes on the right. */
+
 @Component({
   selector: 'docs-changelog',
-  imports: [RouterLink, DatePipe, TrustedHtmlPipe, IvButton, IvInput, IV_SELECT_IMPORTS, CopyButton, IvMeter, IvSparkline, IvCalendar, IvSwitch, IvGauge, IvDelta, IV_CHART_IMPORTS, IV_TABLE_IMPORTS],
+  imports: [PageHeader, RouterLink, DatePipe, TrustedHtmlPipe, IV_BUBBLE_IMPORTS, IvReasoning, IvPlan, IvTool, IV_PROMPT_INPUT_IMPORTS, IvButton, IvInput, IV_SELECT_IMPORTS, CopyButton, IvMeter, IvSparkline, IvCalendar, IvSwitch, IvGauge, IvDelta, IV_CHART_IMPORTS, IV_TABLE_IMPORTS],
   providers: [PlaygroundLook],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
     <div class="docs-rail px-4 py-16 sm:px-8 lg:py-24">
-      <header class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-2xl">
-          <!-- Two tones: the page's job in muted ink, the product in full ink. -->
-          <h1 class="font-display text-muted-foreground text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-medium tracking-[-0.035em]">
-            Product updates. <br class="max-sm:hidden" />What's new in <span class="text-foreground">Ivorie.</span>
-          </h1>
-          <p class="text-muted-foreground mt-5 text-lg text-pretty">
-            What changed in each release of <code class="text-foreground font-mono text-base">&#64;inlaylab/ivorie</code> and the
-            <code class="text-foreground font-mono text-base">ivorie</code> CLI. Both share one version.
-          </p>
-        </div>
+      <docs-page-header heading="Changelog" lead="What changed in each release of @inlaylab/ivorie and the ivorie CLI. Both share one version.">
         <!-- A plain link, not the router: the feed is a file next to the pages. -->
-        <a ivButton variant="outline" size="sm" href="changelog.xml" class="self-start lg:self-auto">RSS feed</a>
-      </header>
+        <a actions ivButton variant="outline" href="changelog.xml" class="max-md:h-11 max-md:px-4">RSS feed</a>
+      </docs-page-header>
 
       <!-- The overview: three numbers from the data, in hairline cells. -->
-      <dl class="mt-12 grid gap-px border bg-(--docs-line) sm:grid-cols-3">
+      <dl class="mt-12 grid grid-cols-3 gap-px border bg-(--docs-line)">
         @for (st of stats; track st.label) {
-          <div data-testid="overview-stat" class="flex flex-col gap-1 bg-(--docs-ground) px-6 py-5">
+          <div data-testid="overview-stat" class="flex min-w-0 flex-col gap-1 bg-(--docs-ground) px-3 py-4 sm:px-6 sm:py-5">
             <dt class="text-muted-foreground font-mono text-xs">{{ st.label }}</dt>
-            <dd class="font-display text-foreground order-first text-3xl font-medium tracking-[-0.03em] tabular-nums">{{ st.value }}</dd>
+            <dd class="font-display text-foreground order-first text-2xl font-medium tracking-[-0.03em] tabular-nums sm:text-3xl">{{ st.value }}</dd>
           </div>
         }
       </dl>
@@ -108,17 +106,17 @@ const NEXT = [
         <div class="min-w-0">
           <!-- Kinds, a search and your version: three ways to read only what you need. -->
           <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
-            <div role="radiogroup" aria-label="Show" class="docs-pane no-scrollbar flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full p-1">
+            <div role="radiogroup" aria-label="Show" class="docs-seg flex w-fit max-sm:w-full max-sm:justify-between">
               @for (k of kinds; track k.value) {
-                <label [class]="pill">
+                <label>
                   <input type="radio" class="sr-only" name="changelog-kind" [value]="k.value" [checked]="kind() === k.value" (change)="kind.set(k.value)" />
                   {{ k.label }}
                 </label>
               }
             </div>
-            <input ivInput type="search" class="md:w-56" placeholder="Search notes" aria-label="Search notes" [value]="query()" (input)="query.set($any($event.target).value)" />
+            <input ivInput type="search" class="max-md:h-11 md:w-56" placeholder="Search notes" aria-label="Search notes" [value]="query()" (input)="query.set($any($event.target).value)" />
             <iv-select data-testid="since" [(value)]="since" placeholder="I'm on…">
-              <iv-select-trigger class="w-full md:w-36" aria-label="The version you use" />
+              <iv-select-trigger class="w-full max-md:!h-11 md:w-36" aria-label="The version you use" />
               <iv-select-content>
                 @for (v of older; track v) {
                   <iv-select-item [value]="v">{{ v }}</iv-select-item>
@@ -204,6 +202,29 @@ const NEXT = [
                 >
               </h2>
               @if (kind() === 'all' && !query()) {
+                  @if (r.version === '1.8.0') {
+                    <!-- 1.8.0 is agents: one turn built from the new parts, and what else shipped. Inert: a picture. -->
+                    <div data-testid="release-visual" class="mt-5 grid gap-px border bg-(--docs-line) text-sm md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]" inert>
+                      <div class="flex min-w-0 flex-col gap-4 bg-(--docs-pane-solid) p-5">
+                        <iv-bubble align="end"><iv-bubble-content>Why does the build fail only on Windows?</iv-bubble-content></iv-bubble>
+                        <iv-reasoning [duration]="6" />
+                        <iv-plan [steps]="planSteps" />
+                        <iv-tool name="run_command" kind="terminal" status="approval" args="npm test" />
+                        <form ivPromptInput>
+                          <textarea ivPromptInputTextarea placeholder="Reply to Acme Assistant"></textarea>
+                          <iv-prompt-input-toolbar><iv-prompt-input-tools><button ivPromptInputAttach></button></iv-prompt-input-tools><button ivPromptInputSubmit></button></iv-prompt-input-toolbar>
+                        </form>
+                      </div>
+                      <dl class="flex flex-col gap-px">
+                        @for (f of chatParts; track f.name) {
+                          <div class="min-w-0 bg-(--docs-pane-solid) px-5 py-4 last:flex-1">
+                            <dt class="text-foreground font-mono text-[0.8125rem] break-words">{{ f.name }}</dt>
+                            <dd class="text-muted-foreground mt-1">{{ f.text }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </div>
+                  }
                   @if (r.version === '1.7.0') {
                     <!-- 1.7.0 is for AI tools: one request, the three MCP calls it takes, and the component that lands. Inert: a picture. -->
                     <div data-testid="release-visual" class="mt-5 grid gap-px border bg-(--docs-line) text-sm md:grid-cols-[minmax(0,1fr)_auto]" inert>
@@ -327,12 +348,18 @@ const NEXT = [
               <!-- Changed first, boxed: what to do before upgrading. Then New, Improvements, Fixes; the mark's color says the kind. -->
               <div data-testid="groups" class="mt-8 grid gap-8 sm:grid-cols-2">
                 @for (s of r.sections; track s.kind) {
-                  <div [attr.data-kind]="s.kind" [class]="s.kind === 'changed' ? 'border border-amber-500/40 bg-amber-500/[0.06] p-4 sm:col-span-2' : 'min-w-0'">
+                  <div
+                    [attr.data-kind]="s.kind"
+                    [class]="s.kind === 'changed' ? 'border border-amber-500/40 bg-amber-500/[0.06] p-4 sm:col-span-2' : s.items.length > 6 ? 'min-w-0 sm:col-span-2' : 'min-w-0'"
+                  >
                     <h3 [id]="sectionId(r.version, s.kind)" class="text-foreground flex items-center gap-2 text-sm font-medium">
                       <span class="size-2 shrink-0 rounded-[2px]" [class]="marks[s.kind]" aria-hidden="true"></span>
                       {{ s.kind === 'changed' ? 'Before you upgrade' : s.label }}
                     </h3>
-                    <ul class="docs-prose docs-changelog-notes prose dark:prose-invert mt-2">
+                    <ul
+                      class="docs-prose docs-changelog-notes prose dark:prose-invert mt-2"
+                      [class]="s.kind !== 'changed' && s.items.length > 6 ? 'max-w-none gap-x-10 md:columns-2 *:break-inside-avoid' : ''"
+                    >
                       @for (item of s.items; track $index) {
                         <li [innerHTML]="item | trustedHtml"></li>
                       }
@@ -430,8 +457,17 @@ export default class ChangelogPage {
       notes: newer.flatMap((r) => r.sections.filter((s) => s.kind === kind).flatMap((s) => s.items.map((html) => ({ version: r.version, html })))),
     })).filter((g) => g.notes.length);
   });
-  protected readonly pill =
-    'has-checked:bg-primary has-checked:text-primary-foreground text-muted-foreground hover:text-foreground has-focus-visible:outline-ring relative shrink-0 cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors duration-(--docs-dur) has-focus-visible:outline-2';
+  protected readonly planSteps: IvPlanStep[] = [
+    { title: 'Read the path helpers', status: 'done' },
+    { title: 'Join paths with path.join', status: 'done' },
+    { title: 'Run the tests', status: 'running' },
+  ];
+  protected readonly chatParts = [
+    { name: 'ivorie create my-chat', text: 'With --template ai-chat: a whole chat app.' },
+    { name: 'reasoning, plan, tool', text: 'What the agent thinks, plans and runs.' },
+    { name: 'prompt-input, response', text: 'Attachments, Stop and streamed Markdown.' },
+    { name: 'theme-pearl.css', text: 'A new theme of borderless sheets.' },
+  ];
   protected readonly mcpCalls = [
     { tool: 'list_components', text: 'Finds calendar in the list of components and blocks' },
     { tool: 'get_component_docs', text: "Reads its docs with your app's imports and prefix" },
@@ -497,7 +533,9 @@ export default class ChangelogPage {
         (entries) => {
           const hit = entries.find((e) => e.isIntersecting);
           const version = hit?.target.getAttribute('data-version');
-          if (version) this.active.set(version);
+          if (version) return this.active.set(version);
+          // A jump to the top leaves nothing in the band: the first release is still below it.
+          if ((host.querySelector('article')?.getBoundingClientRect().top ?? 0) > window.innerHeight * 0.3) this.active.set(this.latest);
         },
         { rootMargin: '-20% 0px -70% 0px' },
       );

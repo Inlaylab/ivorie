@@ -76,6 +76,36 @@ npx ivorie add login-01
 - Icons are renamed to your `iconLibrary`. Blocks draw app icons with `@ng-icons/core`, which is installed.
 - `--all` adds components only, never blocks.
 
+## list
+
+Lists the components and blocks in the registry. It needs no `components.json`.
+
+```bash
+npx ivorie list
+npx ivorie list --type block --category ai
+```
+
+| Flag | Description |
+|---|---|
+| `--type <type>` | `component` or `block`. |
+| `--category <name>` | Blocks of one category: `ai`, `dashboard`, `data`, `login`, `sidebar` or `signup`. |
+| `--tag <tag>` | Blocks with this tag, for example `chat` or `form`. |
+| `--json` | Print JSON: name, kind, title, description, and for blocks the category and tags. |
+
+## diff
+
+Shows how the copies in your app differ from the registry:
+
+```bash
+npx ivorie diff
+npx ivorie diff button
+```
+
+- With no name, it lists each component and block in your app that differs, with its files.
+- With a name, it prints a unified diff: your copy is `a/`, the registry version is `b/`. A file your copy lacks shows as new.
+- It compares with what `add` would write: your path, prefix and icon library. Line endings do not count.
+- It changes nothing. To take the registry version, run `npx ivorie add <name> --overwrite`. That replaces your edits too.
+
 ## migrate
 
 Updates code written for the old `ui-*` components:

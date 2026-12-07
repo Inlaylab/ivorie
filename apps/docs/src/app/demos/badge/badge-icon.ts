@@ -1,16 +1,19 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { IvBadge } from '@inlaylab/ivorie/badge';
-import { LucideCheck } from '@lucide/angular';
+import { NgIcon } from '@ng-icons/core';
+import { lucideCheck } from '@ng-icons/lucide';
 
 @Component({
   selector: 'demo-badge-icon',
-  imports: [IvBadge, LucideCheck],
+  imports: [IvBadge, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <iv-badge variant="secondary">
-      <svg lucideCheck></svg>
+      <ng-icon [svg]="check" size="16" />
       Verified
     </iv-badge>
   `,
 })
-export default class BadgeIconDemo {}
+export default class BadgeIconDemo {
+  protected readonly check = lucideCheck;
+}

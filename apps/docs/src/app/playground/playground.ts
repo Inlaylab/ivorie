@@ -30,6 +30,7 @@ import { encodePreset, type Preset } from './preset-code';
 import { ACCENTS, BASE_COLORS, FONTS, RADII, THEMES, THEME_INFO, THEME_ORDER, type ThemeName } from '../../generated/looks';
 import { THEME_LIST } from '../shell/appearance-options';
 import { IVORIE } from '../../generated/cli';
+import { Command } from '../ui/command';
 
 // Where the playground starts: the glass theme, also what `ivorie init` does on its own. No ?preset=, no --theme.
 const START_CODE = encodePreset(DOCS_PRESET);
@@ -61,6 +62,7 @@ const CHANGE_FIELDS: [keyof Preset, string][] = [
 @Component({
   selector: 'docs-playground',
   imports: [
+    Command,
     NgTemplateOutlet,
     IvButton,
     IV_DIALOG_IMPORTS,
@@ -114,10 +116,7 @@ const CHANGE_FIELDS: [keyof Preset, string][] = [
       </div>
 
       <div class="flex flex-col gap-2 border-t p-3">
-        <div class="bg-foreground/[0.04] flex items-center gap-1 rounded-lg border py-0.5 pr-0.5 pl-2.5 font-mono text-xs">
-          <span class="min-w-0 flex-1 truncate" data-testid="panel-command" [title]="command()">{{ command() }}</span>
-          <docs-copy-button [text]="command()" label="Copy command" />
-        </div>
+        <docs-command data-testid="panel-command" [title]="command()" [command]="command()" label="Copy command" />
         <button ivButton class="w-full" (click)="copyCommand()" data-testid="copy-init">{{ commandCopied() ? 'Copied' : 'Copy init command' }}</button>
         <div class="grid grid-cols-2 gap-2">
           <button ivButton variant="outline" [ivDialogTrigger]="codeDialog">Get code</button>
@@ -134,29 +133,29 @@ const CHANGE_FIELDS: [keyof Preset, string][] = [
       <!-- The biggest choice gets one click: every theme as a live tile. -->
       <div class="flex min-w-0 flex-col gap-1.5">
         <docs-theme-picker [look]="look" name="pg" />
-        <p class="text-muted-foreground truncate text-xs" data-testid="theme-note">{{ themeNote() }}</p>
+        <p class="text-muted-foreground line-clamp-2 text-xs" data-testid="theme-note">{{ themeNote() }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <!-- The screen to judge the look on: the component wall or a whole page. -->
-        <div role="radiogroup" aria-label="Screen" class="docs-pane no-scrollbar flex max-w-full gap-0.5 overflow-x-auto rounded-full p-1">
+        <div role="radiogroup" aria-label="Screen" class="docs-seg flex">
           @for (v of screens; track v.value) {
-            <label [class]="pill + ' relative shrink-0 px-3 py-1 text-sm'">
+            <label>
               <input type="radio" class="sr-only" name="pg-screen" [value]="v.value" [checked]="screen() === v.value" (change)="screen.set(v.value)" />
               {{ v.label }}
             </label>
           }
         </div>
-        <div role="radiogroup" aria-label="Preview width" class="docs-pane hidden gap-0.5 rounded-full p-1 md:flex">
+        <div role="radiogroup" aria-label="Preview width" class="docs-seg hidden md:flex">
           @for (w of widths; track w.value) {
-            <label [class]="pill + ' relative px-3 py-1 text-sm'">
+            <label>
               <input type="radio" class="sr-only" name="pg-width" [value]="w.value" [checked]="width() === w.value" (change)="width.set(w.value)" />
               {{ w.label }}
             </label>
           }
         </div>
-        <div role="radiogroup" aria-label="Mode" class="docs-pane flex gap-0.5 rounded-full p-1">
+        <div role="radiogroup" aria-label="Mode" class="docs-seg flex">
           @for (m of modes; track m.value) {
-            <label [class]="pill + ' relative px-3 py-1 text-sm'">
+            <label>
               <input type="radio" class="sr-only" name="pg-mode" [value]="m.value" [checked]="(appearance.dark() ? 'dark' : 'light') === m.value" (change)="appearance.setMode(m.value)" />
               {{ m.label }}
             </label>
@@ -284,24 +283,18 @@ const CHANGE_FIELDS: [keyof Preset, string][] = [
         }}</iv-dialog-description>
       </iv-dialog-header>
       <div class="flex min-w-0 flex-col gap-4">
-        <div role="radiogroup" aria-label="Install into" class="docs-pane flex gap-0.5 self-start rounded-full p-0.5">
+        <div role="radiogroup" aria-label="Install into" class="docs-seg flex self-start">
           @for (t of targets; track t.value) {
-            <label [class]="pillMuted + ' px-3 py-1 text-sm whitespace-nowrap'">
+            <label>
               <input type="radio" class="sr-only" name="code-target" [value]="t.value" [checked]="target() === t.value" (change)="target.set(t.value)" />
               {{ t.label }}
             </label>
           }
         </div>
-        <div data-testid="code-box" class="docs-pane flex items-center gap-2 py-0.5 pr-0.5 pl-3 font-mono text-xs">
-          <span class="min-w-0 flex-1 truncate" data-testid="command" [title]="command()">{{ command() }}</span>
-          <docs-copy-button [text]="command()" label="Copy command" />
-        </div>
+        <docs-command data-testid="command" [title]="command()" [command]="command()" label="Copy command" />
         <div class="flex flex-col gap-1.5">
           <span class="text-sm font-medium">Preset code</span>
-          <div data-testid="code-box" class="docs-pane flex items-center gap-2 py-0.5 pr-0.5 pl-3 font-mono text-xs">
-            <span class="min-w-0 flex-1 truncate" data-testid="preset-code">{{ look.code() }}</span>
-            <docs-copy-button [text]="look.code()" label="Copy preset code" />
-          </div>
+          <docs-command data-testid="preset-code" [command]="look.code()" [prompt]="false" label="Copy preset code" />
         </div>
         <div class="flex min-w-0 flex-col gap-1.5">
           <span class="text-sm font-medium">theme.css variables</span>
@@ -347,12 +340,6 @@ export default class PlaygroundPage {
   protected readonly target = signal<Target>('new');
   protected readonly widths = PREVIEW_WIDTHS;
   protected readonly width = signal<PreviewWidth>('desktop');
-  /** A segment on a pane: the picked one is filled. */
-  protected readonly pill =
-    'has-checked:bg-primary has-checked:text-primary-foreground text-muted-foreground hover:text-foreground has-focus-visible:outline-ring cursor-pointer rounded-full font-medium transition-colors duration-(--docs-dur) has-focus-visible:outline-2';
-  /** The same inside a dialog, on a muted track. */
-  protected readonly pillMuted =
-    'has-checked:bg-foreground has-checked:text-background text-muted-foreground hover:text-foreground has-focus-visible:outline-ring cursor-pointer rounded-full font-medium transition-colors has-focus-visible:outline-2';
   protected readonly linkCopied = signal(false);
   protected readonly isDefault = computed(() => this.look.code() === START_CODE);
   protected readonly command = computed(() => {

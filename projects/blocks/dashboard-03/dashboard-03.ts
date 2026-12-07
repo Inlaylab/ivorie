@@ -13,6 +13,8 @@ import { goal, recentSales, revenueByChannel, topProducts } from './data'
 export const meta = {
   title: 'Dashboard 03',
   description: 'A sales dashboard with stat cards, a donut with the total, a target ring, top products and recent sales.',
+  category: 'dashboard',
+  tags: ['layout', 'metrics', 'chart'],
 }
 
 /** The sales page. */

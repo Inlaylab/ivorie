@@ -2,10 +2,11 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFIG_FILE, readConfig, type ComponentsJson } from '../config.ts';
-import { ensureCssImports, relativeImport, setBodyThemeClass, setIconProvider } from '../edit.ts';
+import { ensureCssImports, ensureFirstLine, relativeImport, setBodyThemeClass, setIconProvider } from '../edit.ts';
 import { ICON_PACKAGES, type IconLibrary } from '../icons.ts';
 import { installCommand, runInstall } from '../install.ts';
 import { renderLook } from '../look.ts';
+import { LAYER_FIRST } from '../theme.ts';
 import { knownThemes, resolvePreset, savedLook, withSavedDials } from '../preset.ts';
 import { detectProject, type Project } from '../project.ts';
 import { bundledRegistry, openRegistry, packageName } from '../registry.ts';
@@ -112,7 +113,7 @@ export async function runApply(input: string | undefined, o: ApplyOptions): Prom
     if (!css.split(/\r?\n/).some((l) => themeRe.test(importTarget(l) ?? ''))) {
       report.notes.push(`no theme import found in ${config.tailwind.css}; added ${themeImport}`);
     }
-    return ensureCssImports(dropLookImports(css, look.imports, themeRe), look.imports);
+    return ensureFirstLine(ensureCssImports(dropLookImports(css, look.imports, themeRe), look.imports), LAYER_FIRST);
   });
   if (existsSync(join(o.cwd, project.indexHtml))) edit(project.indexHtml, (html) => setBodyThemeClass(html, preset.theme, knownThemes(index)));
   else report.notes.push(`set class="theme-${preset.theme}" on <body> (no ${project.indexHtml})`);

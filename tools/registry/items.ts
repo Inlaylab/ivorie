@@ -87,13 +87,17 @@ export function listBlocks(root = BLOCKS): Entry[] {
     .map((d) => ({ name: d, dir: join(root, d), files: read(join(root, d)) }));
 }
 
-/** `export const meta = { title: '…', description: '…' }` from a block's page file. */
-export function blockMeta(e: Entry): { title: string; description: string } {
+/** `export const meta = { title, description, category, tags }` from a block's page file. */
+export function blockMeta(e: Entry): { title: string; description: string; category: string; tags: string[] } {
   const page = e.files.find((f) => f.name === `${e.name}.ts`)!.content;
   const title = /title: '([^']+)'/.exec(page)?.[1];
   const description = /description: '([^']+)'/.exec(page)?.[1];
-  if (!title || !description) throw new Error(`registry: ${e.name}.ts needs export const meta = { title, description }`);
-  return { title, description };
+  const category = /category: '([^']+)'/.exec(page)?.[1];
+  const tags = [...(/tags: \[([^\]]*)\]/.exec(page)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  if (!title || !description || !category || !tags.length) {
+    throw new Error(`registry: ${e.name}.ts needs export const meta = { title, description, category, tags }`);
+  }
+  return { title, description, category, tags };
 }
 
 /** npm deps as `pkg@range`, sorted. */

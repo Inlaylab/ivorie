@@ -7,7 +7,7 @@ import { installCommand, runInstall } from '../install.ts';
 import { createIconMigrator } from './migrate-icons.ts';
 import { rewritePrefix } from '../prefix.ts';
 import { detectWorkspace } from '../project.ts';
-import { bundledRegistry, openRegistry, packageName, resolveTree, type RegistryIndex } from '../registry.ts';
+import { bundledRegistry, openRegistry, packageName, resolveTree, type RegistryIndex, type RegistryItem } from '../registry.ts';
 import { emptyReport, type CommonOptions, type Report } from './report.ts';
 
 export interface AddOptions extends CommonOptions {
@@ -30,7 +30,7 @@ function distance(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
-function checkNames(names: string[], index: RegistryIndex): void {
+export function checkNames(names: string[], index: RegistryIndex): void {
   const copyable = index.items.filter((i) => i.kind === 'component' || i.kind === 'lib' || i.kind === 'block');
   for (const name of names) {
     const item = index.items.find((i) => i.name === name);
@@ -67,8 +67,8 @@ export function editFile(r: Report, o: CommonOptions, file: string, change: (tex
   if (!o.dryRun) writeFileSync(full, next);
 }
 
-/** `@inlaylab/ivorie/x` → the relative path from this block file to the app's copy of x. */
-function blockImports(content: string, file: string, uiDir: string): string {
+/** `@inlaylab/ivorie/x` → the relative path from this block or template file to the app's copy of x. */
+export function blockImports(content: string, file: string, uiDir: string): string {
   return content.replace(/'@inlaylab\/ivorie\/(?:extras\/)?([a-z-]+)'/g, (_m, name: string) => {
     const rel = relative(dirname(file), join(uiDir, name, 'public-api')).split('\\').join('/');
     return `'${rel.startsWith('.') ? rel : `./${rel}`}'`;
@@ -96,6 +96,36 @@ function checkThemedParts(names: string[], cwd: string, config: ComponentsJson, 
   if (missing.length) report.notes.push(`styles/${file} has no rules for ${missing.join(', ')}: ${apply} first`);
 }
 
+/**
+ * Where each file of these items goes in the app, and the content add writes there: imports, icons and prefix
+ * in the app's terms. Throws before anything is written if a registry path leaves the app's folders.
+ */
+export function copyPlan(items: RegistryItem[], config: ComponentsJson, cwd: string): { item: string; target: string; content: string }[] {
+  const blocksPath = blocksDir(config);
+  const icons = config.iconLibrary !== 'lucide' ? createIconMigrator('lucide', config.iconLibrary) : null;
+  // Every target first: a registry is someone else's data, and its paths must stay in the app's folders.
+  const targets = items.flatMap((item) => {
+    const block = item.meta?.ivorie.kind === 'block';
+    const base = join(cwd, block ? blocksPath : config.path);
+    return (item.files ?? []).map((f) => {
+      const target = join(base, f.path.replace(block ? /^blocks\// : /^ui\//, ''));
+      if (relative(base, target).startsWith('..')) throw new Error(`${item.name}: ${f.path} is outside ${block ? blocksPath : config.path}`);
+      return { item: item.name, f, block, target };
+    });
+  });
+  return targets.map(({ item, f, block, target }) => {
+    let content = f.content;
+    if (block) {
+      content = blockImports(content, target, join(cwd, config.path));
+      if (icons) content = icons(content);
+    }
+    return { item, target, content: rewritePrefix(content, config.prefix) };
+  });
+}
+
+/** Where blocks go. Default: next to `path`. */
+export const blocksDir = (config: ComponentsJson) => config.blocksPath ?? posix.join(posix.dirname(config.path), 'blocks');
+
 export async function runAdd(names: string[], o: AddOptions, report: Report = emptyReport()): Promise<Report> {
   const config = o.config ?? readConfig(o.cwd);
   const reg = openRegistry(o.registry ?? config.registry ?? bundledRegistry());
@@ -107,26 +137,7 @@ export async function runAdd(names: string[], o: AddOptions, report: Report = em
   const workspace = o.deps === false ? null : detectWorkspace(o.cwd);
 
   const items = await resolveTree(reg, wanted);
-  const blocksPath = config.blocksPath ?? posix.join(posix.dirname(config.path), 'blocks');
-  const icons = config.iconLibrary !== 'lucide' ? createIconMigrator('lucide', config.iconLibrary) : null;
-  // Every target first: a registry is someone else's data, and its paths must stay in the app's folders.
-  const targets = items.flatMap((item) => {
-    const block = item.meta?.ivorie.kind === 'block';
-    const base = join(o.cwd, block ? blocksPath : config.path);
-    return (item.files ?? []).map((f) => {
-      const target = join(base, f.path.replace(block ? /^blocks\// : /^ui\//, ''));
-      if (relative(base, target).startsWith('..')) throw new Error(`${item.name}: ${f.path} is outside ${block ? blocksPath : config.path}`);
-      return { f, block, target };
-    });
-  });
-  for (const { f, block, target } of targets) {
-    let content = f.content;
-    if (block) {
-      content = blockImports(content, target, join(o.cwd, config.path));
-      if (icons) content = icons(content);
-    }
-    writeFile(report, o.cwd, target, rewritePrefix(content, config.prefix), o);
-  }
+  for (const { target, content } of copyPlan(items, config, o.cwd)) writeFile(report, o.cwd, target, content, o);
 
   checkThemedParts(items.map((i) => i.name), o.cwd, config, report);
 

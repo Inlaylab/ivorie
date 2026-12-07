@@ -1,5 +1,31 @@
 # ivorie
 
+## 1.8.0
+
+### New command
+
+- `ivorie list` shows the components and blocks you can add, by type, category or tag. `ivorie diff` compares your copies with the registry.
+- New blocks: `forgot-password-01`, `verify-01`, `two-factor-01`, `magic-link-01`, `onboarding-01`, `onboarding-02` and `settings-01` to `settings-07`.
+- `ivorie create <dir> --template ai-chat` writes a standalone Angular 22 app with the Pearl theme, copies the parts it uses and installs it. `--skip-install` leaves `npm install` to you. It refuses a folder that is not empty.
+
+### Agent support
+
+- `ivorie init` writes an Ivorie skill for coding agents. `ivorie mcp` searches blocks by category and tag.
+
+### Minor Changes
+
+- Chat parts, ported from shadcn/ui: `message`, `bubble`, `attachment`, `marker`, `message-scroller`, `questionnaire`, `trace` and `code-block`. The message scroller follows new messages, holds a new question at the top while its answer streams, and keeps your place when older messages load. The questionnaire asks one question at a time on a native form. Code blocks take your highlighter through `provideIvHighlighter`, which returns tokens, not HTML.
+
+  New `prompt-input`: a field that grows, attachments by paste, drop or picker, a slot for a model or mode picker, and Send that turns into Stop while a reply streams. Enter sends; Shift+Enter starts a new line. The icon sets gain `arrow-up` and `paperclip`.
+
+  New `response`: a model's Markdown reply. Bring a parser with `provideIvMarkdown`; Angular sanitizes its HTML. While streaming, `closeMarkdown` closes open fences and marks so the reply does not jump. Without a parser it shows plain text.
+
+  New blocks: `chat-01`, a new chat with starter prompts, and `chat-02`, a chat thread that streams a reply. A new guide, "Connect a model", streams replies with `fetch` or the AI SDK.
+
+  A horizontal attachment now gets its theme's minimum width; a base `min-w-0` used to override it.
+
+- `text-*` classes now color `<ng-icon>`. `theme.css`, and the styles file `ivorie init` and `ivorie apply` write, start with `@layer ng-icon;`, so ng-icon's own color layer sits below Tailwind's utilities. Muted icons in the blocks (sidebar, dashboard) now show muted.
+
 ## 1.7.0
 
 ### Minor Changes

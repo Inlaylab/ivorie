@@ -8,7 +8,7 @@ import { BLOCKS } from '../../generated/blocks';
 import { ThemeControls } from '../playground/theme-controls';
 import { PREVIEW_ICONS, PlaygroundLook } from '../playground/playground-look';
 import { PREVIEW_WIDTHS, PreviewFrame, type PreviewWidth } from '../preview/preview-frame';
-import { CopyButton } from '../ui/copy-button';
+import { Command } from '../ui/command';
 import { BlockCode } from './block-code';
 import { IVORIE } from '../../generated/cli';
 
@@ -23,7 +23,7 @@ const AUTH_API = [
 /** `/blocks/:name`: the block live in a frame, in the look you pick, its files and the install command. */
 @Component({
   selector: 'docs-block',
-  imports: [RouterLink, IV_TABS_IMPORTS, ThemeControls, PreviewFrame, CopyButton, BlockCode],
+  imports: [RouterLink, IV_TABS_IMPORTS, ThemeControls, PreviewFrame, Command, BlockCode],
   providers: [PlaygroundLook, PREVIEW_ICONS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -36,10 +36,7 @@ const AUTH_API = [
             <h1 class="font-display text-foreground text-3xl font-medium tracking-[-0.03em] sm:text-4xl">{{ b.title }}</h1>
             <p class="text-muted-foreground mt-2 text-pretty">{{ b.description }}</p>
           </div>
-          <div class="docs-pane flex min-w-0 items-center gap-3 rounded-full py-1 pr-1 pl-5 font-mono text-[0.8125rem]">
-            <span class="truncate"><span class="text-muted-foreground select-none">$ </span><span data-testid="command">{{ command() }}</span></span>
-            <docs-copy-button [text]="command()" [label]="'Copy ' + command()" />
-          </div>
+          <docs-command data-testid="command" class="w-full sm:w-auto sm:max-w-sm" [command]="command()" />
         </header>
 
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
@@ -49,11 +46,9 @@ const AUTH_API = [
                 <iv-tabs-trigger value="preview">Preview</iv-tabs-trigger>
                 <iv-tabs-trigger value="code">Code</iv-tabs-trigger>
               </iv-tabs-list>
-              <div role="radiogroup" aria-label="Preview width" class="docs-pane hidden gap-0.5 rounded-full p-1 md:flex">
+              <div role="radiogroup" aria-label="Preview width" class="docs-seg hidden md:flex">
                 @for (w of widths; track w.value) {
-                  <label
-                    class="has-checked:bg-primary has-checked:text-primary-foreground text-muted-foreground hover:text-foreground has-focus-visible:outline-ring cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors has-focus-visible:outline-2"
-                  >
+                  <label>
                     <input type="radio" class="sr-only" name="block-width" [value]="w.value" [checked]="width() === w.value" (change)="width.set(w.value)" />
                     {{ w.label }}
                   </label>

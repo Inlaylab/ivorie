@@ -8,7 +8,7 @@ export const SITE = 'https://inlaylab.github.io/ivorie/';
 const CONTENT = 'apps/docs/content';
 const DEMOS = 'apps/docs/src/app/demos';
 const SECTIONS = ['guide', 'component', 'charts'];
-const ICON_NOTE = "Demos draw icons with `@lucide/angular`. Use your app's icon library instead.";
+const ICON_NOTE = "Demos draw icons with `@ng-icons/lucide`. Use your app's icon library instead.";
 
 export interface PlainPage {
   slug: string;
@@ -71,7 +71,7 @@ export function plainPage(slug: string, md: string, demos: Map<string, string>):
   if (data.entry) head.push(`Import: \`${data.entry}\``, `Add to your app: \`npx ivorie add ${slug}\``);
   const main = data.section === 'component' ? [`## Example\n\n${code(slug)}`] : [];
   const parts = splitDemos(body).map((p) => (p.kind === 'demo' ? code(p.name) : absoluteLinks(p.md).trim()));
-  const note = used.some((s) => s.includes("'@lucide/angular'")) ? [ICON_NOTE] : [];
+  const note = used.some((s) => s.includes("'@ng-icons/lucide'")) ? [ICON_NOTE] : [];
   return {
     slug,
     title: data.title,

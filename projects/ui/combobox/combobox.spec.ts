@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { ActiveDescendantKeyManager } from '@angular/cdk/a11y'
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { Overlay } from '@angular/cdk/overlay'
+import { Overlay, OverlayRef } from '@angular/cdk/overlay'
 import { describe, expect, it, vi } from 'vitest'
 import { IV_COMBOBOX_IMPORTS } from '@inlaylab/ivorie/combobox'
 
@@ -284,6 +284,27 @@ describe('IvCombobox', () => {
     expect(host.fruit()).toBe('cherry')
     expect(host.changes).toEqual(['cherry'])
     expect(panel()).toBeNull()
+  })
+
+  it('opening with a selection lists every item, not only the selected one', async () => {
+    const { fixture, open, item, host } = await render(SingleModelHost)
+    host.fruit.set('cherry')
+    await fixture.whenStable()
+    await open()
+    expect(item('apple').hidden).toBe(false)
+    expect(item('cherry').hidden).toBe(false)
+  })
+
+  it('a close detaches the panel, so its leave animation can run; destroy disposes it', async () => {
+    const { open, key, create, fixture } = await render(SingleModelHost)
+    await open()
+    const ref = create.mock.results[0].value as OverlayRef
+    const dispose = vi.spyOn(ref, 'dispose')
+    await key('Escape')
+    expect(ref.hasAttached()).toBe(false)
+    expect(dispose).not.toHaveBeenCalled()
+    fixture.destroy()
+    expect(dispose).toHaveBeenCalled()
   })
 
   it('Escape closes and marks touched', async () => {

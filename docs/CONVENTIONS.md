@@ -61,7 +61,7 @@ Form controls (input, checkbox, switch, radio, select, combobox, calendar) imple
 
 Use `IvIcon` from `@inlaylab/ivorie/icon`: `<svg ivIcon="chevron-down" class="size-4">`. Never import `@lucide/angular` in the library: it is one 10 MB file that dev servers load whole.
 
-To add an icon, add a row to `tools/icons/names.json` (one name per library), then run `node tools/icons/build.ts`. Never hand-edit generated icon files.
+To add an icon, add its Lucide shape to `projects/ui/icon/icons.ts`, and the same icon from each set to `projects/ui/icons/<set>/icons.ts`, copied from that set's `@ng-icons` package. `icons.spec.ts` checks that every set draws every name.
 
 ## Versions
 
@@ -87,11 +87,30 @@ No `readme.md` in the library. Docs live in `apps/docs`.
 - A new own theme also goes in `THEME_INFO` and `THEMES` (`tools/registry/themes.ts`), the `package.json` exports (theme and alias), `tools/check.ts` (attw), `OWN_STYLES` (`tools/structure/theme.test.ts`), `apps/docs/src/styles/theme-<name>.css` and `angular.json`. `contrast.test.ts` must pass.
 - Muted text: an own theme mixes `--muted-foreground` from foreground and background and must scale the mix by `var(--iv-muted-keep, 1)`, so the contrast dial reaches it.
 
+## Design an Ivorie-only part
+
+For a part, block or theme that shadcn does not have. shadcn's own parts are ported closely, as above.
+
+1. Start from at least three references: open source UI kits and real products that do the same job.
+2. Write down the job they share and the best detail of each. Then design our own part, in our tokens and our words.
+3. Never copy markup, class lists, copy text, illustrations or layouts from paid or closed-license sources. Ported MIT code is credited in `NOTICE.md`.
+4. The plain look goes in `tools/styles/parts.css`. A theme overrides only what makes it distinct.
+
+Calm rules: every part, block and theme follows them.
+
+- Every tone is mixed from tokens: base color, accent, radius and the dials still apply. No fixed hues.
+- No gradient on text or across a surface. No glow halos, colored shadows, ink borders or offset shadows. Blur only in Glass.
+- The accent is for actions, focus and selection. It does not wash the page.
+- One idea per theme, said in four rules or fewer at the top of its file.
+- Motion is small and quick: 120 to 240 ms, `transform` and `opacity` only. Effects never loop near reading text unless the user starts them. `prefers-reduced-motion` stops them.
+- Block copy is plain and specific, about one made-up product. No hype lines, emoji headings or real brand names.
+- Illustrations use the line-art system (`apps/docs/src/app/ui/line-art/`): theme tokens, 1 to 1.25 strokes.
+
 ## Add a component
 
 1. `projects/ui/<name>/`: `ng-package.json` (copy from `badge`), `public-api.ts`, `<name>.ts`, `<name>.spec.ts` (Vitest + axe).
 2. Theme hooks: `node tools/styles/sync.ts <theme>` for vega, nova, maia, luma, rhea, lyra, mira, sera, then `node tools/styles/derive.ts --all`. `tools/styles/coverage.test.ts` must pass.
-3. Update the counts: the entry count in `tools/registry/items.test.ts`, and `tools/smoke/module-imports.test.ts` when there is an `IV_<NAME>_IMPORTS`.
+3. Update the counts: the entry count in `tools/registry/items.test.ts`, and `tools/smoke/module-imports.test.ts` when there is an `IV_<NAME>_IMPORTS`. Add the entry's budget to `tools/size/budgets.json` (`node tools/size/entries.ts` prints its size).
 4. Module smoke: `apps/module-smoke/src/app/app.module.ts`, `app.html`, and the `data-slot` in `app.spec.ts`.
 5. Docs: page + main demo + example demos (see Docs). `npm run docs:content` regenerates `apps/docs/src/generated/`.
 6. Check: `npx ng test ui --watch=false`, then `npm run check`.

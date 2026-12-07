@@ -7,7 +7,7 @@ import { CopyButton } from './copy-button';
 import { TrustedHtmlPipe } from './trusted-html.pipe';
 
 /** Lines shown before the code needs Expand. */
-const COLLAPSED_LINES = 10;
+const COLLAPSED_LINES = 14;
 
 /** A live demo with its source below, in one card. Long code starts collapsed. */
 @Component({
@@ -19,7 +19,7 @@ const COLLAPSED_LINES = 10;
   template: `
     <!-- The demo host fills the frame and centers its children, so a w-full child gets real width and wide ones shrink on phones. -->
     <div
-      class="docs-preview docs-demo bg-background flex min-h-[320px] w-full items-center justify-center overflow-x-auto p-4 sm:p-8 *:grid *:w-full *:grid-cols-1 *:justify-items-center"
+      class="docs-preview docs-demo bg-background flex min-h-56 w-full items-center justify-center overflow-x-auto p-4 sm:p-8 *:grid *:w-full *:grid-cols-1 *:justify-items-center"
     >
       <ng-container [ngComponentOutlet]="demo()" />
     </div>

@@ -166,6 +166,7 @@ export class IvNavigationMenuTrigger {
 @Component({
   selector: 'iv-navigation-menu-content',
   imports: [OverlayModule],
+  host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-template

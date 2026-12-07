@@ -45,7 +45,7 @@ interface Item {
   files?: File[];
   cssVars?: { light: Record<string, string>; dark: Record<string, string> };
   font?: { family: string; provider: 'google'; variable: '--font-sans'; subsets: string[]; import: string; dependency: string };
-  meta: { ivorie: { kind: Kind } };
+  meta: { ivorie: { kind: Kind; category?: string; tags?: string[] } };
 }
 
 const file = (path: string, content: string): File => ({
@@ -106,6 +106,7 @@ export function buildItems(): Item[] {
 
   // Blocks keep their @inlaylab/ivorie imports: add rewrites them per file, to the app's copied components.
   for (const b of listBlocks()) {
+    const { category, tags, ...about } = blockMeta(b);
     const all = [b, ...reached(registryDeps(b))];
     const deps = [...new Set(all.flatMap(collectDeps))].sort();
     const devDeps = [...new Set(all.flatMap(collectDevDeps))].sort();
@@ -113,12 +114,12 @@ export function buildItems(): Item[] {
       $schema: ITEM_SCHEMA,
       name: b.name,
       type: 'registry:item',
-      ...blockMeta(b),
+      ...about,
       ...(deps.length && { dependencies: deps }),
       ...(devDeps.length && { devDependencies: devDeps }),
       registryDependencies: registryDeps(b),
       files: b.files.map((f) => file(`blocks/${b.name}/${f.name}`, f.content)),
-      meta: { ivorie: { kind: 'block' } },
+      meta: { ivorie: { kind: 'block', category, tags } },
     });
   }
 

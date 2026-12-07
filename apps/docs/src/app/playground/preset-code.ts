@@ -109,7 +109,7 @@ const DIAL_VARS: Partial<Record<DialKey, Record<string, Vars>>> = {
   // Own themes re-declare --muted-foreground on every descendant; they keep this share of it (CONTRAST_MIX.high.muted).
   contrast: { high: { '--iv-muted-keep': String(CONTRAST_MIX['high'].muted! / 100) } },
   motion: {
-    snappy: { '--default-transition-duration': '120ms', '--default-transition-timing-function': 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+    snappy: { '--iv-duration-fast': '90ms', '--iv-duration': '120ms', '--default-transition-duration': '120ms', '--default-transition-timing-function': 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
   },
   panels: { solid: { '--iv-panel-solid': '1' }, translucent: { '--iv-panel-solid': '0' } },
   rim: { none: { '--iv-rim': '0' }, subtle: { '--iv-rim': '0.5' }, strong: { '--iv-rim': '2.2' } },

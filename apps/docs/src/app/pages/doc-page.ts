@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
+import { NgIcon } from '@ng-icons/core';
+import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
 import { PAGES } from '../../generated/pages';
 import { Toc } from '../shell/toc';
 import { CopyButton } from '../ui/copy-button';
@@ -9,31 +10,30 @@ import { InstallTabs } from '../ui/install-tabs';
 import { TrustedHtmlPipe } from '../ui/trusted-html.pipe';
 import NotFoundPage from './not-found';
 import type { DocPageData } from './doc-page.resolver';
+import { PageHeader } from '../ui/page-header';
+import { Command } from '../ui/command';
 
 @Component({
   selector: 'docs-doc-page',
-  imports: [RouterLink, Toc, CopyButton, DemoFrame, InstallTabs, TrustedHtmlPipe, NotFoundPage, LucideChevronLeft, LucideChevronRight],
+  imports: [PageHeader, Command, RouterLink, Toc, CopyButton, DemoFrame, InstallTabs, TrustedHtmlPipe, NotFoundPage, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (page(); as resolved) {
     @let p = resolved.page;
     <div class="flex gap-12">
       <article class="min-w-0 max-w-3xl flex-1">
-        <header class="mb-8">
-          <h1 class="font-display text-foreground scroll-m-24 text-4xl font-medium tracking-[-0.03em] text-balance">{{ p.title }}</h1>
-          <p class="text-muted-foreground mt-2 max-w-[65ch] text-base text-pretty">{{ p.description }}</p>
+        <docs-page-header class="mb-8" [heading]="p.title" [lead]="p.description">
           @if (p.entry) {
-            <div data-entry class="docs-pane mt-6 inline-flex max-w-full items-center gap-1 rounded-lg py-1 pr-1 pl-3">
-              <code class="text-foreground truncate font-mono text-sm">import {{ '{' }} … {{ '}' }} from '{{ p.entry }}'</code>
-              <docs-copy-button [text]="p.entry" label="Copy import path" />
-            </div>
+            <docs-command actions data-entry class="max-w-full" [command]="importLine(p.entry)" [prompt]="false" label="Copy import line" />
           }
-        </header>
+          <!-- The page as plain Markdown (built to docs/<slug>.md), for pasting into an AI chat. -->
+          <docs-copy-button actions data-copy-page [text]="markdown" label="Copy as Markdown" [showLabel]="true" />
+        </docs-page-header>
 
         <!-- Below xl the side table of contents is hidden: the same links fold up here. -->
         @if (p.toc.length) {
-          <details data-toc class="mb-8 rounded-lg border px-4 xl:hidden">
-            <summary class="text-foreground flex min-h-11 cursor-pointer items-center text-sm font-medium">On this page</summary>
+          <details data-toc class="mb-8 border-y xl:hidden">
+            <summary class="text-foreground flex min-h-10 cursor-pointer items-center text-sm font-medium max-md:min-h-11">On this page</summary>
             <div class="pb-3"><docs-toc [items]="p.toc" [titled]="false" /></div>
           </details>
         }
@@ -42,7 +42,7 @@ import type { DocPageData } from './doc-page.resolver';
         @for (r of [resolved]; track r.page.slug) {
           @for (seg of r.page.segments; track $index) {
             @if (seg.kind === 'html') {
-              <div class="docs-prose prose dark:prose-invert max-w-[70ch]" [innerHTML]="seg.html | trustedHtml"></div>
+              <div class="docs-prose prose dark:prose-invert max-w-none" [innerHTML]="seg.html | trustedHtml"></div>
             } @else if (seg.kind === 'install') {
               <docs-install [slug]="seg.slug" [entry]="seg.entry" />
             } @else {
@@ -55,7 +55,7 @@ import type { DocPageData } from './doc-page.resolver';
         <nav aria-label="Pages" class="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-(--docs-line) text-sm">
           @if (prev(); as prev) {
             <a [routerLink]="['/docs', prev.slug]" class="hover:bg-muted focus-visible:ring-ring flex flex-col gap-1 bg-(--docs-ground) p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset">
-              <span class="text-muted-foreground inline-flex items-center gap-1"><svg lucideChevronLeft class="size-4" aria-hidden="true"></svg>Previous</span>
+              <span class="text-muted-foreground inline-flex items-center gap-1"><ng-icon [svg]="chevronLeft" size="16" />Previous</span>
               <span class="text-foreground font-medium">{{ prev.title }}</span>
             </a>
           } @else {
@@ -63,7 +63,7 @@ import type { DocPageData } from './doc-page.resolver';
           }
           @if (next(); as next) {
             <a [routerLink]="['/docs', next.slug]" class="hover:bg-muted focus-visible:ring-ring flex flex-col items-end gap-1 bg-(--docs-ground) p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset">
-              <span class="text-muted-foreground inline-flex items-center gap-1">Next<svg lucideChevronRight class="size-4" aria-hidden="true"></svg></span>
+              <span class="text-muted-foreground inline-flex items-center gap-1">Next<ng-icon [svg]="chevronRight" size="16" /></span>
               <span class="text-foreground font-medium">{{ next.title }}</span>
             </a>
           } @else {
@@ -84,9 +84,21 @@ import type { DocPageData } from './doc-page.resolver';
   `,
 })
 export default class DocPageView {
+  protected readonly chevronLeft = lucideChevronLeft;
+  protected readonly chevronRight = lucideChevronRight;
+  protected readonly importLine = (entry: string) => `import { … } from '${entry}'`;
+
   readonly page = input.required<DocPageData | null>();
 
   private readonly index = computed(() => PAGES.findIndex((e) => e.slug === this.page()?.page.slug));
   protected readonly prev = computed(() => PAGES[this.index() - 1] ?? null);
   protected readonly next = computed(() => PAGES[this.index() + 1] ?? null);
+
+  private readonly doc = inject(DOCUMENT);
+  /** Fetched on click, so the Markdown never adds to the page's own load. */
+  protected readonly markdown = async (): Promise<string> => {
+    const res = await fetch(new URL(`docs/${this.page()?.page.slug}.md`, this.doc.baseURI));
+    if (!res.ok) throw new Error(`${res.status} ${res.url}`);
+    return res.text();
+  };
 }

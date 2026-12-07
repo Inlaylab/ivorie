@@ -28,7 +28,7 @@ test('the warm palette applies only inside the site shell (preview pages have no
 });
 
 test('stages start in the default palette until the picked theme attaches', () => {
-  assert.match(block(':where(.docs-stage)'), /--background: var\(--docs-default-background\)/);
+  assert.match(block(':where(.docs-stage, .docs-preview)'), /--background: var\(--docs-default-background\)/);
   assert.match(block(':root'), /--docs-default-background: var\(--background\)/);
 });
 
@@ -47,7 +47,7 @@ test('the docs sidebar is warm too, and stages reset it to the default preset', 
       assert.match(block(sel), new RegExp(`\\n  ${t}:`), `${sel} sets ${t}`);
     }
   }
-  assert.match(block(':where(.docs-stage)'), /--sidebar: var\(--docs-default-sidebar\)/);
+  assert.match(block(':where(.docs-stage, .docs-preview)'), /--sidebar: var\(--docs-default-sidebar\)/);
 });
 
 test('docs pages sit on the rails', () => {
@@ -57,7 +57,7 @@ test('docs pages sit on the rails', () => {
   assert.match(html, /docs\(\) \? '[^']*md:border-l-0/);
   assert.match(html, /docs\(\) \? '[^']*flex-1/);
   // In the components layer, so a utility like md:border-l-0 can override it (unlayered CSS beats every layer).
-  assert.match(css, /@layer components \{\s*\/\*[^*]*\*\/\s*\.docs-rail \{/);
+  assert.match(css.slice(css.indexOf('@layer components {')), /\n {2}\.docs-rail \{/);
 });
 
 test('the docs sidebar hydrates eagerly; only its nav is deferred', () => {

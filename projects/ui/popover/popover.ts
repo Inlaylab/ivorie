@@ -98,6 +98,7 @@ export class IvPopoverAnchor implements OnInit {
 @Component({
   selector: 'iv-popover-content',
   imports: [OverlayModule, CdkTrapFocus],
+  host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (origin()) {
@@ -116,6 +117,7 @@ export class IvPopoverAnchor implements OnInit {
         <div
           role="dialog"
           tabindex="-1"
+          animate.leave="iv-leave"
           data-slot="popover-content"
           data-state="open"
           #panel

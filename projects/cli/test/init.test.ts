@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { build } from '../../../tools/registry/build.ts';
 import { runInit } from '../src/commands/init.ts';
 import { DEFAULT_PRESET, FILL_PRESET, encodePreset } from '../src/preset.ts';
-import { renderTheme } from '../src/theme.ts';
+import { LAYER_FIRST, renderTheme } from '../src/theme.ts';
 
 const temps: string[] = [];
 let registry: string;
@@ -52,7 +52,7 @@ test('fresh ng-app: config, theme, style, imports, body class, postcss, core', a
   const vars = item('theme-neutral').cssVars;
   assert.equal(read(cwd, 'src/app/ui/styles/theme.css'), renderTheme({ base, ...vars }, { imports: false }));
   assert.equal(read(cwd, 'src/app/ui/styles/theme-nova.css'), item('style-nova').files[0].content);
-  assert.equal(read(cwd, 'src/styles.css'), IMPORTS.join('\n') + '\n' + userCss);
+  assert.equal(read(cwd, 'src/styles.css'), [LAYER_FIRST, ...IMPORTS].join('\n') + '\n' + userCss);
   assert.match(read(cwd, 'src/index.html'), /<body class="theme-nova">/);
   assert.deepEqual(JSON.parse(read(cwd, '.postcssrc.json')), { plugins: { '@tailwindcss/postcss': {} } });
   assert.ok(existsSync(join(cwd, 'src/app/ui/core/public-api.ts')));
@@ -117,7 +117,7 @@ test('--prefix acme --path src/lib/ui', async () => {
 test('ng-objstyles: imports land in the object styles entry', async () => {
   const cwd = app('ng-objstyles');
   await runInit({ cwd, registry, skipInstall: true, yes: true });
-  assert.ok(read(cwd, 'src/global.css').startsWith('@import "tailwindcss";'));
+  assert.ok(read(cwd, 'src/global.css').startsWith(`${LAYER_FIRST}\n@import "tailwindcss";`));
   assert.match(read(cwd, 'src/main.html'), /<body class="theme-slate">/);
 });
 
@@ -274,6 +274,16 @@ test('init --dry-run leaves AGENTS.md alone', async () => {
   const r = await runInit({ cwd, registry, skipInstall: true, yes: true, dryRun: true });
   assert.ok(!existsSync(join(cwd, 'AGENTS.md')));
   assert.ok(r.written.includes('AGENTS.md'));
+});
+
+test('init writes the Ivorie agent skill with the app prefix and path', async () => {
+  const cwd = app();
+  const r = await runInit({ cwd, registry, skipInstall: true, yes: true, prefix: 'acme', path: 'src/kit' });
+  const skill = read(cwd, '.claude/skills/ivorie/SKILL.md');
+  assert.match(skill, /^---\nname: ivorie\n/);
+  assert.match(skill, /src\/kit\/<name>\/public-api/);
+  assert.match(skill, /<button acmeButton>/);
+  assert.ok(r.written.includes('.claude/skills/ivorie/SKILL.md'));
 });
 
 // Claude Code reads AGENTS.md only when there is no CLAUDE.md, or when CLAUDE.md imports it.

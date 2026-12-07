@@ -79,6 +79,7 @@ No inputs besides `class`. Muted helper text in an addon.
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native `type`. |
 | `disabled` | `boolean` | `false` | Disables the inner button. |
 | `aria-label` | `string \| null` | `null` | Accessible name, set on the inner button. |
+| `aria-pressed` | `boolean \| null` | `null` | Pressed state of a toggle button, set on the inner button. |
 
 ## Accessibility
 

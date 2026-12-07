@@ -2,6 +2,44 @@
 
 One entry per release: a `## X.Y.Z — YYYY-MM-DD` heading, a one-line title, then the notes. The docs changelog page parses this file, so keep that heading format.
 
+## 1.8.0 — 2026-12-10
+
+AI chat, agent parts, form controls and a chat app template.
+
+Both packages: `@inlaylab/ivorie` and `ivorie` 1.8.0. Per-package notes: `projects/ui/CHANGELOG.md`, `projects/cli/CHANGELOG.md`.
+
+### New
+
+- Template: `ivorie create <dir> --template ai-chat` makes a whole chat app, with threads, attachments, a model picker, streamed answers and a file panel. A mock replies until you connect your model: add one route to `server.ts` and switch to `HttpChatClient`.
+- Chat parts, ported from shadcn/ui: `message`, `bubble`, `attachment`, `marker`, `message-scroller`, `questionnaire`, `trace` and `code-block`. The scroller follows a streaming reply and stops when you scroll up. Code blocks take your highlighter through `provideIvHighlighter`.
+- `prompt-input`: a field that grows, attachments by paste, drop or picker, and Send that turns into Stop while a reply streams.
+- `response`: a model's Markdown reply, with your parser through `provideIvMarkdown`. Angular sanitizes the HTML. Open code fences are closed while it streams, so the reply does not jump.
+- Agent parts: `reasoning` for a model's thinking, `plan` for a task list, `tool` for tool calls with approval, `sources` for citations and `model-picker` for choosing a model.
+- Small parts: `shimmer` for thinking text, `relative-time` for "3 min ago", `suggestions` for starter prompts, `context-meter` for the tokens used and `theme-switcher` for light, dark and theme.
+- Blocks: `chat-01`, `chat-02`, `chat-03`, `prompt-01`, `answer-01`, `agent-01` and `ai-settings-01`.
+- Form controls: `date-picker` (single and range, with presets), `time-field`, `number-field`, `tags-input`, `password-input`, `file-upload`, `color-picker`, `rating`, `editable`, `stepper` and `mention`. The controls with a value work with reactive forms, `ngModel` and signal forms.
+- More blocks: `forgot-password-01`, `verify-01`, `two-factor-01`, `magic-link-01`, `onboarding-01`, `onboarding-02` and `settings-01` to `settings-07`. 45 blocks in total, each with a category and tags.
+- CLI: `ivorie list` shows what you can add, and `ivorie diff` compares your copies with the registry.
+- Theme Pearl: borderless sheets on soft shadows, with lighter panes in dark. 12 themes in total.
+- Coding agents: `ivorie init` writes an Ivorie skill in `.claude/skills/ivorie/`, and the MCP server searches blocks by category and tag.
+- Docs: search with Ctrl+K or ⌘K, a "Connect a model" guide, an "AI chat template" guide with a live demo, and "Copy as Markdown" on every page.
+
+### Improvements
+
+- Popovers, hover cards, tooltips, menus, select, combobox and toasts fade out as they close. `--iv-duration-*` and `--iv-ease-*` set the timing, and the motion dial changes it.
+- `text-*` classes now color `<ng-icon>`: `theme.css` and the styles `ivorie init` writes start with `@layer ng-icon;`.
+- The icon sets gain `arrow-up`, `paperclip`, `calendar`, `eye`, `eye-off`, `pipette`, `plus`, `star` and `upload`.
+- `iv-input-group-button` takes `aria-pressed`.
+- The blocks page takes its tabs from the block categories.
+- Docs: more examples for the chat parts, an AI group in the nav and on the blocks page, wider code blocks and colored demo code.
+- New checks: a `size` budget for each entry point and the docs first load, and `vr` screenshots of every preview page.
+
+### Fixes
+
+- Muted icons in the sidebar and dashboard blocks show muted.
+- A horizontal attachment gets its theme's minimum width; a base `min-w-0` used to override it.
+- Block previews on the site load once. Hydration used to load each one again.
+
 ## 1.7.0 — 2026-12-04
 
 Ready for AI tools.

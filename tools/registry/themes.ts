@@ -4,7 +4,7 @@
 import { DEFAULT_PRESET, FILL_PRESET, type Preset } from '../../projects/cli/src/preset.ts';
 
 // Ivorie's own first, then Classic (shadcn/ui). Neighbours differ in surface, light or dark, and hue.
-export const THEME_ORDER = ['slate', 'glass', 'bento', 'midnight', 'clay', 'mono', 'tint', 'nova', 'luma', 'mira', 'sera'] as const;
+export const THEME_ORDER = ['slate', 'glass', 'bento', 'midnight', 'clay', 'mono', 'tint', 'pearl', 'nova', 'luma', 'mira', 'sera'] as const;
 export type ThemeName = (typeof THEME_ORDER)[number];
 
 const theme = (fields: Partial<Preset>): Preset => ({ ...FILL_PRESET, ...fields });
@@ -17,6 +17,7 @@ export const THEMES: Record<ThemeName, Preset> = {
   clay: theme({ theme: 'clay', baseColor: 'taupe', accent: 'rose', font: 'figtree', radius: 'medium', menuAccent: 'bold' }),
   mono: theme({ theme: 'mono', baseColor: 'neutral', accent: 'amber', font: 'geist-mono', radius: 'none', motion: 'snappy' }),
   tint: theme({ theme: 'tint', baseColor: 'mauve', accent: 'fuchsia', font: 'figtree', radius: 'default' }),
+  pearl: theme({ theme: 'pearl', baseColor: 'zinc', accent: 'indigo', font: 'manrope', radius: 'large' }),
   nova: theme({ theme: 'nova', baseColor: 'zinc', accent: 'indigo', font: 'dm-sans', radius: 'default' }),
   luma: theme({ theme: 'luma', baseColor: 'mist', accent: 'cyan', font: 'nunito-sans', radius: 'large' }),
   mira: theme({ theme: 'mira', baseColor: 'neutral', accent: 'emerald', font: 'ibm-plex-sans', radius: 'small', density: 'compact' }),
@@ -42,6 +43,7 @@ export const THEME_INFO: Record<string, ThemeInfo> = {
   clay: { label: 'Clay', group: 'own', tag: 'Warm', note: 'Warm tiles with a fine rim; the chosen item takes the accent.' },
   mono: { label: 'Mono', group: 'own', tag: 'Terminal', note: 'A terminal: square, flat and dense.' },
   tint: { label: 'Tint', group: 'own', tag: 'Washed', note: 'Every surface carries a wash of the accent.' },
+  pearl: { label: 'Pearl', group: 'own', tag: 'Floating', note: 'Clean sheets that float on soft shadows.' },
   nova: { label: 'Nova', group: 'classic', tag: 'Compact', note: 'Less padding and margin.' },
   luma: { label: 'Luma', group: 'classic', tag: 'Soft', note: 'Fluid, luminous and soft.' },
   mira: { label: 'Mira', group: 'classic', tag: 'Dense', note: 'Made for compact interfaces.' },

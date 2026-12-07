@@ -84,11 +84,15 @@ test('list_components filters by text and kind', async () => {
   const all = await c.call('list_components', {});
   assert.match(all.text, /^button \(component\): A styled button/m);
   assert.match(all.text, /^login-01 \(block\): /m);
-  assert.doesNotMatch(all.text, /^theme-|^font-/m);
+  assert.doesNotMatch(all.text, /^theme-(?!switcher)|^font-/m);
   const some = await c.call('list_components', { query: 'BUTTON', kind: 'component' });
   assert.match(some.text, /^button \(component\)/m);
   assert.doesNotMatch(some.text, /^accordion|\(block\)/m);
   assert.match((await c.call('list_components', { query: 'zzz' })).text, /no match/i);
+  const ai = await c.call('list_components', { category: 'ai' });
+  assert.match(ai.text, /^chat-02 \(block\)/m);
+  assert.doesNotMatch(ai.text, /^login-01|\(component\)/m);
+  assert.match((await c.call('list_components', { query: 'approval' })).text, /^agent-01 \(block\)/m);
   await c.close();
 });
 

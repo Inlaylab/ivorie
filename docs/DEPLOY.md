@@ -32,6 +32,8 @@ PORT=4000 NG_ALLOWED_HOSTS=docs.example.com node dist/docs/server/server.mjs
 
 Publishing is public and cannot be undone. Ask before every publish.
 
+No prereleases: every publish goes to `latest`. Before it, test the release with `npm run smoke:pack` and a fresh `ng new` app that installs the packed tarballs. Merge the release PR on the day you publish, so the site (deployed from `main`) and npm match. After 2.0.0, 1.x fixes publish from `release/1.x`.
+
 ### Release workflow (default)
 
 1. Versions: `npx changeset version`. Both packages share one version.

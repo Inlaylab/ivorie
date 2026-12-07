@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-labelledby="t">
+  <title id="t">The AI chat app: a thread list, an answer with a plan and a tool call waiting for approval, and an SQL file beside it</title>
+  <!-- Drawn by hand from the template (templates/ai-chat). One palette line per scheme: ai-chat-dark.svg differs only there. -->
+  <style>
+    svg { --bg: #ffffff; --side: #f8f8fa; --surf: #ffffff; --muted: #f2f2f5; --line: #e4e4ea; --ink: #18181b; --mute: #71717a; --faint: #d4d4da; --acc: #2563eb; --acc-soft: #dbe6fd; --ok: #16a34a; --warn: #a16207; --warn-soft: #fdf3d3; --kw: #2563eb; --fn: #0f766e; --str: #b45309; --com: #a1a1aa; }
+    text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; fill: var(--ink); white-space: pre; }
+    .mono, .mono text { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+    .sm { font-size: 13px; }
+    .xs { font-size: 12px; }
+    .b { font-weight: 600; }
+    .m { fill: var(--mute); }
+    .bg { fill: var(--bg); }
+    .side { fill: var(--side); }
+    .surf { fill: var(--surf); stroke: var(--line); }
+    .muted { fill: var(--muted); }
+    .ink { fill: var(--ink); }
+    .rule { stroke: var(--line); }
+    .icon { fill: none; stroke: var(--mute); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .kw { fill: var(--kw); }
+    .fn { fill: var(--fn); }
+    .str { fill: var(--str); }
+    .com { fill: var(--com); font-style: italic; }
+    .num { fill: var(--com); }
+  </style>
+
+  <rect width="1280" height="800" class="bg" />
+
+  <!-- Thread list -->
+  <rect width="264" height="800" class="side" />
+  <line x1="264.5" y1="0" x2="264.5" y2="800" class="rule" />
+  <rect x="20" y="20" width="26" height="26" rx="7" class="ink" />
+  <path d="M28 27h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-4 3.5V39a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z" fill="var(--bg)" />
+  <text x="56" y="38.5" class="b">Chat</text>
+  <rect x="20.5" y="64.5" width="223" height="36" rx="9" class="surf" />
+  <path d="M38 76.5v12M32 82.5h12" class="icon" />
+  <text x="54" y="87.5" class="sm">New chat</text>
+  <text x="24" y="134" class="xs m">Today</text>
+  <rect x="12" y="144" width="240" height="34" rx="8" class="muted" />
+  <text x="24" y="166" class="sm b">Revenue by region</text>
+  <text x="24" y="200" class="sm m">Fix the login redirect</text>
+  <text x="24" y="234" class="sm m">Plan a team offsite</text>
+  <text x="24" y="282" class="xs m">Previous 7 days</text>
+  <text x="24" y="314" class="sm m">Pricing page copy</text>
+  <text x="24" y="348" class="sm m">Postgres index tips</text>
+  <text x="24" y="382" class="sm m">Onboarding emails</text>
+  <text x="24" y="416" class="sm m">Weekly standup notes</text>
+  <line x1="0" y1="740.5" x2="264" y2="740.5" class="rule" />
+  <circle cx="36" cy="770" r="14" class="muted" />
+  <text x="36" y="774.5" class="xs b" text-anchor="middle">JD</text>
+  <text x="60" y="774.5" class="sm">Jamie Doe</text>
+
+  <!-- Chat header -->
+  <text x="292" y="35" class="b">Revenue by region</text>
+  <rect x="716.5" y="14.5" width="124" height="28" rx="14" class="surf" />
+  <circle cx="734" cy="28.5" r="4" fill="var(--acc)" />
+  <text x="746" y="33" class="sm">Sonnet 5.5</text>
+  <path d="M820 26l4 4 4-4" class="icon" />
+  <line x1="264" y1="56.5" x2="860" y2="56.5" class="rule" />
+
+  <!-- The thread, scrolled to its end -->
+  <g transform="translate(0 150)">
+  <!-- The question -->
+  <rect x="490" y="84" width="338" height="42" rx="21" class="muted" />
+  <text x="510" y="110">Which regions grew fastest last quarter?</text>
+
+  <!-- The answer: reasoning, a line of text, a plan -->
+  <path d="M308 150l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill="var(--mute)" />
+  <text x="322" y="161" class="sm m">Thought for 4 seconds</text>
+  <path d="M466 153l4 4 4-4" class="icon" />
+  <text x="300" y="194">I'll find the sales table, then compare each region's Q3 with Q2.</text>
+
+  <rect x="300.5" y="212.5" width="527" height="128" rx="12" class="surf" />
+  <text x="320" y="240" class="sm b">Plan</text>
+  <text x="808" y="240" class="xs m" text-anchor="end">2 of 3</text>
+  <circle cx="327" cy="266" r="7" fill="var(--ok)" />
+  <path d="M323.5 266l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="344" y="271" class="sm m">Find the sales table</text>
+  <circle cx="327" cy="294" r="7" fill="var(--ok)" />
+  <path d="M323.5 294l2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="344" y="299" class="sm m">Sum revenue by region for Q2 and Q3</text>
+  <circle cx="327" cy="322" r="6.5" fill="none" stroke="var(--faint)" stroke-width="2" />
+  <path d="M327 315.5a6.5 6.5 0 0 1 6.5 6.5" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" />
+  <text x="344" y="327" class="sm">Rank the regions by growth</text>
+
+  <!-- The tool call, waiting for approval -->
+  <rect x="300.5" y="356.5" width="527" height="132" rx="12" class="surf" />
+  <path d="M320 376.5l5 4.5-5 4.5M329 386h7" class="icon" />
+  <text x="344" y="386" class="mono">run_sql</text>
+  <rect x="676" y="370" width="136" height="24" rx="12" fill="var(--warn-soft)" />
+  <text x="744" y="386" class="xs b" text-anchor="middle" style="fill: var(--warn)">Waiting for approval</text>
+  <line x1="300" y1="406.5" x2="828" y2="406.5" class="rule" />
+  <text x="320" y="434" class="mono"><tspan class="kw">SELECT</tspan> region, <tspan class="fn">SUM</tspan>(amount) <tspan class="kw">FROM</tspan> sales …</text>
+  <text x="320" y="464" class="xs m">Reads the sales table. Changes nothing.</text>
+  <rect x="640.5" y="446.5" width="80" height="30" rx="8" class="surf" />
+  <text x="680.5" y="466" class="sm b" text-anchor="middle">Deny</text>
+  <rect x="728" y="446" width="84" height="31" rx="8" class="ink" />
+  <text x="770" y="466" class="sm b bg" text-anchor="middle" style="fill: var(--bg)">Approve</text>
+
+  </g>
+
+  <!-- Composer -->
+  <rect x="300.5" y="672.5" width="527" height="100" rx="18" class="surf" />
+  <text x="322" y="706" class="m">Ask a follow-up</text>
+  <path d="M327 745l7.5-7.5a3.5 3.5 0 0 1 5 5L330 752.5a5.5 5.5 0 0 1-7.8-7.8l8.3-8.3" class="icon" transform="translate(-1 -1)" />
+  <rect x="348.5" y="732.5" width="104" height="26" rx="13" class="muted" />
+  <text x="400.5" y="750" class="xs" text-anchor="middle">revenue.sql</text>
+  <circle cx="796" cy="745.5" r="16" class="ink" />
+  <path d="M796 753v-15M789.5 744.5l6.5-6.5 6.5 6.5" stroke="var(--bg)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- File panel: the SQL file and its result -->
+  <rect x="860" width="420" height="800" class="side" />
+  <line x1="860.5" y1="0" x2="860.5" y2="800" class="rule" />
+  <path d="M886 21h8l5 5v13h-13z M894 21v5h5" class="icon" />
+  <text x="910" y="35" class="sm b">revenue.sql</text>
+  <path d="M1244 23l11 11M1255 23l-11 11" class="icon" />
+  <line x1="860" y1="56.5" x2="1280" y2="56.5" class="rule" />
+  <g class="mono">
+    <text x="900" y="92" class="num" text-anchor="end">1</text><text x="914" y="92" class="com">-- Revenue by region, Q2 and Q3</text>
+    <text x="900" y="116" class="num" text-anchor="end">2</text><text x="914" y="116"><tspan class="kw">SELECT</tspan></text>
+    <text x="900" y="140" class="num" text-anchor="end">3</text><text x="914" y="140">  region,</text>
+    <text x="900" y="164" class="num" text-anchor="end">4</text><text x="914" y="164">  <tspan class="fn">SUM</tspan>(amount) <tspan class="kw">FILTER</tspan> (<tspan class="kw">WHERE</tspan> q = <tspan class="str">2</tspan>) <tspan class="kw">AS</tspan> q2,</text>
+    <text x="900" y="188" class="num" text-anchor="end">5</text><text x="914" y="188">  <tspan class="fn">SUM</tspan>(amount) <tspan class="kw">FILTER</tspan> (<tspan class="kw">WHERE</tspan> q = <tspan class="str">3</tspan>) <tspan class="kw">AS</tspan> q3</text>
+    <text x="900" y="212" class="num" text-anchor="end">6</text><text x="914" y="212"><tspan class="kw">FROM</tspan> sales</text>
+    <text x="900" y="236" class="num" text-anchor="end">7</text><text x="914" y="236"><tspan class="kw">WHERE</tspan> year = <tspan class="str">2026</tspan></text>
+    <text x="900" y="260" class="num" text-anchor="end">8</text><text x="914" y="260"><tspan class="kw">GROUP BY</tspan> region</text>
+    <text x="900" y="284" class="num" text-anchor="end">9</text><text x="914" y="284"><tspan class="kw">ORDER BY</tspan> q3 / q2 <tspan class="kw">DESC</tspan>;</text>
+  </g>
+  <line x1="860" y1="316.5" x2="1280" y2="316.5" class="rule" />
+  <text x="886" y="350" class="sm b">Growth, Q3 over Q2 (last run)</text>
+  <text x="886" y="390" class="sm m">APAC</text>
+  <rect x="950" y="376" width="236" height="20" rx="5" fill="var(--acc)" />
+  <text x="1254" y="390" class="sm mono" text-anchor="end">+18%</text>
+  <text x="886" y="426" class="sm m">EMEA</text>
+  <rect x="950" y="412" width="158" height="20" rx="5" fill="var(--acc)" opacity="0.75" />
+  <text x="1254" y="426" class="sm mono" text-anchor="end">+12%</text>
+  <text x="886" y="462" class="sm m">LATAM</text>
+  <rect x="950" y="448" width="106" height="20" rx="5" fill="var(--acc)" opacity="0.55" />
+  <text x="1254" y="462" class="sm mono" text-anchor="end">+8%</text>
+  <text x="886" y="498" class="sm m">NA</text>
+  <rect x="950" y="484" width="66" height="20" rx="5" fill="var(--acc)" opacity="0.4" />
+  <text x="1254" y="498" class="sm mono" text-anchor="end">+5%</text>
+</svg>

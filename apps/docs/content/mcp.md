@@ -83,7 +83,7 @@ On Windows, if the tool cannot start `npx`, use the command `cmd` with the argum
 
 This app uses Ivorie: Angular components copied into `src/app/ui`. `components.json` holds the path, selector prefix, theme and icon library.
 
-- Before you write UI by hand, look for a component. List: https://inlaylab.github.io/ivorie/llms.txt, or the MCP server (`npx -y ivorie@latest mcp`).
+- Before you write UI by hand, look for a component. List: `npx ivorie list`, https://inlaylab.github.io/ivorie/llms.txt, or the MCP server (`npx -y ivorie@latest mcp`).
 - Add one with `npx ivorie add <name>`. Read its docs first, and do not guess selectors or inputs.
 - Import from the copy: `src/app/ui/<name>/public-api`, as a relative path.
 - Many parts are directives on native elements: `<button ivButton>`, not `<iv-button>`. Components with several parts export an array, for example `IV_CARD_IMPORTS`.

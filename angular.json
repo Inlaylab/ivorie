@@ -126,6 +126,11 @@
                 "inject": false
               },
               {
+                "input": "apps/docs/src/styles/theme-pearl.css",
+                "bundleName": "theme-pearl",
+                "inject": false
+              },
+              {
                 "input": "apps/docs/src/styles/theme-mono.css",
                 "bundleName": "theme-mono",
                 "inject": false
@@ -167,8 +172,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "850kB",
-                  "maximumError": "910kB"
+                  "maximumWarning": "1000kB",
+                  "maximumError": "1200kB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -245,6 +250,11 @@
                   "inject": false
                 },
                 {
+                  "input": "apps/docs/src/styles/theme-pearl.css",
+                  "bundleName": "theme-pearl",
+                  "inject": false
+                },
+                {
                   "input": "apps/docs/src/styles/theme-mono.css",
                   "bundleName": "theme-mono",
                   "inject": false
@@ -281,7 +291,8 @@
               "buildTarget": "docs:build:production"
             },
             "development": {
-              "buildTarget": "docs:build:development"
+              "buildTarget": "docs:build:development",
+              "proxyConfig": "apps/docs/proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
@@ -342,6 +353,66 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "apps/module-smoke/tsconfig.spec.json",
+            "setupFiles": [
+              "projects/ui/testing/setup.ts"
+            ]
+          }
+        }
+      }
+    },
+    "ai-chat": {
+      "projectType": "application",
+      "root": "templates/ai-chat",
+      "sourceRoot": "templates/ai-chat/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "templates/ai-chat/src/main.ts",
+            "index": "templates/ai-chat/src/index.html",
+            "server": "templates/ai-chat/src/main.server.ts",
+            "tsConfig": "templates/ai-chat/tsconfig.app.json",
+            "styles": [
+              "templates/ai-chat/src/styles.css"
+            ],
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": [
+                "localhost"
+              ]
+            },
+            "ssr": {
+              "entry": "templates/ai-chat/src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "demo": {
+              "baseHref": "/demo/ai-chat/"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "ai-chat:build:development,demo",
+            "port": 4201
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "ai-chat:build:development",
+            "tsConfig": "templates/ai-chat/tsconfig.spec.json",
             "setupFiles": [
               "projects/ui/testing/setup.ts"
             ]

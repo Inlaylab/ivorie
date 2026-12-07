@@ -10,6 +10,8 @@ npx ivorie add button dialog       # components land in src/app/ui/
 npx ivorie add login-01            # blocks land in src/app/blocks/
 npx ivorie apply ivp1_…            # change the theme: a name or a playground code
 npx ivorie migrate icons --from lucide --to tabler
+npx ivorie list --type block       # what you can add
+npx ivorie diff button             # your copy against the registry
 npx ivorie mcp                     # MCP server for AI tools
 ```
 

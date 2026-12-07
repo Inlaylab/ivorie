@@ -67,12 +67,11 @@ describe('ChangelogPage', () => {
     expect(el.querySelectorAll('article').length).toBe(CHANGELOG.length);
   });
 
-  it('opens with a two-tone title and three numbers: releases, components, latest version', async () => {
+  it('opens with the shared page header and three numbers: releases, components, latest version', async () => {
     const el = await render();
     expect(el.querySelector('.docs-rail')).not.toBeNull();
-    const h1 = el.querySelector('h1')!;
-    expect(h1.textContent!.replace(/\s+/g, ' ').trim()).toBe("Product updates. What's new in Ivorie.");
-    expect(h1.querySelector('span.text-foreground')!.textContent!.trim()).toBe('Ivorie.');
+    expect(el.querySelector('docs-page-header h1')!.textContent!.trim()).toBe('Changelog');
+    expect(el.querySelector('[data-slot=page-header-actions] a[href="changelog.xml"]')).not.toBeNull();
     const stats = [...el.querySelectorAll('[data-testid="overview-stat"]')].map((s) => s.querySelector('dd')!.textContent!.trim());
     expect(stats).toEqual([String(CHANGELOG.length), String(PAGES.filter((p) => p.section === 'component').length), `v${CHANGELOG[0].version}`]);
   });
@@ -95,6 +94,16 @@ describe('ChangelogPage', () => {
       const changed = groups.querySelector('[data-kind="changed"]');
       if (changed) expect(changed.className).toContain('sm:col-span-2');
     }
+  });
+
+  it('a long list of notes takes the full width, in two columns', async () => {
+    const el = await render();
+    for (const c of CHANGELOG)
+      for (const s of c.sections.filter((s) => s.kind !== 'changed')) {
+        const box = el.querySelector(`article[data-version="${c.version}"] [data-kind="${s.kind}"]`)!;
+        expect(box.classList.contains('sm:col-span-2'), c.version + ' ' + s.kind).toBe(s.items.length > 6);
+        expect(box.querySelector('ul')!.classList.contains('md:columns-2'), c.version + ' ' + s.kind).toBe(s.items.length > 6);
+      }
   });
 
   it('closes with what is next, as a hairline grid of cards', async () => {
@@ -162,6 +171,39 @@ describe('ChangelogPage', () => {
     }
   });
 
+  it('the rail goes back to the latest release when you jump to the top of the page', async () => {
+    let fire: (entries: Partial<IntersectionObserverEntry>[]) => void = () => {};
+    const real = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+      constructor(cb: (e: Partial<IntersectionObserverEntry>[]) => void) {
+        fire = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    try {
+      const { el, fixture } = await renderFixture();
+      const target = el.querySelector('article[data-version="1.5.0"]')!;
+      fire([{ isIntersecting: true, target }]);
+      // Now the first release starts below the band: the page is at its top.
+      el.querySelector('article')!.getBoundingClientRect = () => ({ top: 600 }) as DOMRect;
+      fire([{ isIntersecting: false, target }]);
+      await fixture.whenStable();
+      expect(el.querySelector('nav[aria-label="Releases"] [aria-current="true"]')!.textContent).toContain(CHANGELOG[0].version);
+    } finally {
+      globalThis.IntersectionObserver = real;
+    }
+  });
+
+  it('1.8.0 shows an agent turn built from the new parts, and the template command', async () => {
+    const el = await render();
+    const card = el.querySelector('article[data-version="1.8.0"] [data-testid="release-visual"]')!;
+    expect(card).not.toBeNull();
+    for (const slot of ['bubble', 'reasoning', 'plan', 'tool', 'prompt-input']) expect(card.querySelector(`[data-slot="${slot}"]`), slot).not.toBeNull();
+    expect(card.textContent).toContain('ivorie create my-chat');
+  });
+
   it('1.7.0 shows how an AI tool adds a component: the request, the MCP calls and the live result', async () => {
     const el = await render();
     const card = el.querySelector('article[data-version="1.7.0"] [data-testid="release-visual"]')!;
@@ -224,10 +266,10 @@ describe('ChangelogPage', () => {
     expect(el.querySelector('a[href="changelog.xml"]')!.textContent).toContain('RSS');
   });
 
-  it('shows what is next: 2.0.0', async () => {
+  it('shows what is next: 1.9.0, then 2.0.0', async () => {
     const el = await render();
     const next = [...el.querySelectorAll('[data-testid="next"] [data-version]')].map((n) => n.getAttribute('data-version'));
-    expect(next).toEqual(['2.0.0']);
+    expect(next).toEqual(['1.9.0', '2.0.0']);
   });
 
   it('/roadmap still works: it redirects to /changelog', () => {

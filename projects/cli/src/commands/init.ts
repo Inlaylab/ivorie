@@ -1,15 +1,16 @@
-// ivorie init: components.json, theme CSS, core, styles.css imports, body class, Tailwind PostCSS, AGENTS.md section.
+// ivorie init: components.json, theme CSS, core, styles.css imports, body class, Tailwind PostCSS, AGENTS.md section and agent skill.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { agentsSection } from '../agents.ts';
+import { SKILL_FILE, agentSkill, agentsSection } from '../agents.ts';
 import { CONFIG_FILE, SCHEMA_URL, validateConfig, type ComponentsJson } from '../config.ts';
-import { ensureCssImports, setBodyThemeClass, setMarkedSection } from '../edit.ts';
+import { ensureCssImports, ensureFirstLine, setBodyThemeClass, setMarkedSection } from '../edit.ts';
 import { installCommand, runInstall } from '../install.ts';
 import { THEME_ALIASES, checkPreset, knownThemes, resolvePreset, savedLook } from '../preset.ts';
 import { detectProject } from '../project.ts';
 import { bundledRegistry, openRegistry, packageName, type RegistryIndex } from '../registry.ts';
 import { renderLook } from '../look.ts';
+import { LAYER_FIRST } from '../theme.ts';
 import { editFile, runAdd, writeFile } from './add.ts';
 import { setIconLibrary } from './apply.ts';
 import type { IconLibrary } from '../icons.ts';
@@ -133,7 +134,7 @@ export async function runInit(o: InitOptions): Promise<Report> {
 
   // User files: the edits are idempotent, so they are always applied.
   const edit = (file: string, change: (text: string) => string) => editFile(report, o, file, change);
-  edit(project.stylesFile, (css) => ensureCssImports(css, look.imports));
+  edit(project.stylesFile, (css) => ensureFirstLine(ensureCssImports(css, look.imports), LAYER_FIRST));
   if (existsSync(join(o.cwd, project.indexHtml))) edit(project.indexHtml, (html) => setBodyThemeClass(html, preset.theme, knownThemes(index)));
   else report.notes.push(`add class="theme-${preset.theme}" to <body> (no ${project.indexHtml})`);
 
@@ -150,6 +151,8 @@ export async function runInit(o: InitOptions): Promise<Report> {
   if (existsSync(claude) && !readFileSync(claude, 'utf8').includes('AGENTS.md')) {
     report.notes.push('add "@AGENTS.md" to CLAUDE.md so Claude Code reads it');
   }
+
+  write(SKILL_FILE, agentSkill(config));
 
   const iconDeps = await setIconLibrary(config.iconLibrary, o, config, project, report, edit);
 

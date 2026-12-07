@@ -65,6 +65,37 @@ import { IV_TABS_IMPORTS } from '@inlaylab/ivorie/tabs';
 import { IvToast, IvToastContainer, provideIvToast } from '@inlaylab/ivorie/toast';
 import { IV_TOOLTIP_IMPORTS } from '@inlaylab/ivorie/tooltip';
 import { IV_SELECT_PICKER_IMPORTS } from '@inlaylab/ivorie/extras/select-picker';
+import { IV_ATTACHMENT_IMPORTS } from '@inlaylab/ivorie/attachment';
+import { IV_BUBBLE_IMPORTS } from '@inlaylab/ivorie/bubble';
+import { IV_CODE_BLOCK_IMPORTS } from '@inlaylab/ivorie/code-block';
+import { IV_MARKER_IMPORTS } from '@inlaylab/ivorie/marker';
+import { IV_MESSAGE_IMPORTS } from '@inlaylab/ivorie/message';
+import { IV_MESSAGE_SCROLLER_IMPORTS } from '@inlaylab/ivorie/message-scroller';
+import { IV_QUESTIONNAIRE_IMPORTS } from '@inlaylab/ivorie/questionnaire';
+import { IV_TRACE_IMPORTS } from '@inlaylab/ivorie/trace';
+import { IV_PROMPT_INPUT_IMPORTS } from '@inlaylab/ivorie/prompt-input';
+import { IvResponse } from '@inlaylab/ivorie/response';
+import { IvContextMeter } from '@inlaylab/ivorie/context-meter';
+import { IV_COLOR_PICKER_IMPORTS } from '@inlaylab/ivorie/color-picker';
+import { IV_DATE_PICKER_IMPORTS } from '@inlaylab/ivorie/date-picker';
+import { IV_EDITABLE_IMPORTS } from '@inlaylab/ivorie/editable';
+import { IV_FILE_UPLOAD_IMPORTS } from '@inlaylab/ivorie/file-upload';
+import { IV_MENTION_IMPORTS } from '@inlaylab/ivorie/mention';
+import { IV_NUMBER_FIELD_IMPORTS } from '@inlaylab/ivorie/number-field';
+import { IV_PASSWORD_INPUT_IMPORTS } from '@inlaylab/ivorie/password-input';
+import { IV_RATING_IMPORTS } from '@inlaylab/ivorie/rating';
+import { IV_STEPPER_IMPORTS } from '@inlaylab/ivorie/stepper';
+import { IV_TAGS_INPUT_IMPORTS } from '@inlaylab/ivorie/tags-input';
+import { IV_TIME_FIELD_IMPORTS } from '@inlaylab/ivorie/time-field';
+import { IvReasoning } from '@inlaylab/ivorie/reasoning';
+import { IvPlan } from '@inlaylab/ivorie/plan';
+import { IvTool } from '@inlaylab/ivorie/tool';
+import { IV_SOURCES_IMPORTS } from '@inlaylab/ivorie/sources';
+import { IvModelPicker } from '@inlaylab/ivorie/model-picker';
+import { IvThemeSwitcher } from '@inlaylab/ivorie/theme-switcher';
+import { IvShimmer } from '@inlaylab/ivorie/shimmer';
+import { IvRelativeTime } from '@inlaylab/ivorie/relative-time';
+import { IV_SUGGESTIONS_IMPORTS } from '@inlaylab/ivorie/suggestions';
 import { App } from './app';
 
 @NgModule({
@@ -117,6 +148,37 @@ import { App } from './app';
     ...IV_TABS_IMPORTS,
     ...IV_TOOLTIP_IMPORTS,
     ...IV_SELECT_PICKER_IMPORTS,
+    ...IV_ATTACHMENT_IMPORTS,
+    ...IV_BUBBLE_IMPORTS,
+    ...IV_CODE_BLOCK_IMPORTS,
+    ...IV_MARKER_IMPORTS,
+    ...IV_MESSAGE_IMPORTS,
+    ...IV_MESSAGE_SCROLLER_IMPORTS,
+    ...IV_QUESTIONNAIRE_IMPORTS,
+    ...IV_TRACE_IMPORTS,
+    ...IV_PROMPT_INPUT_IMPORTS,
+    IvResponse,
+    IvShimmer,
+    IvReasoning,
+    IvPlan,
+    IvTool,
+    ...IV_SOURCES_IMPORTS,
+    IvModelPicker,
+    IvThemeSwitcher,
+    IvContextMeter,
+    ...IV_COLOR_PICKER_IMPORTS,
+    ...IV_DATE_PICKER_IMPORTS,
+    ...IV_EDITABLE_IMPORTS,
+    ...IV_FILE_UPLOAD_IMPORTS,
+    ...IV_MENTION_IMPORTS,
+    ...IV_NUMBER_FIELD_IMPORTS,
+    ...IV_PASSWORD_INPUT_IMPORTS,
+    ...IV_RATING_IMPORTS,
+    ...IV_STEPPER_IMPORTS,
+    ...IV_TAGS_INPUT_IMPORTS,
+    ...IV_TIME_FIELD_IMPORTS,
+    IvRelativeTime,
+    ...IV_SUGGESTIONS_IMPORTS,
     IvAspectRatio,
     IvBadge,
     IvButton,

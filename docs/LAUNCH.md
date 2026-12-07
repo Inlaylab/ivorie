@@ -12,12 +12,14 @@ Drafts for the first public announcement. Copy, adjust the voice, post.
 
 ## Facts (keep every post in step with these)
 - Angular 22 and up. Tailwind CSS 4. Signals, zoneless, OnPush, server rendering.
-- 60 components and data parts, one import path each: `@inlaylab/ivorie/button`.
-- 25 blocks: login, sign-up, sidebar, dashboard, stats, usage and status pages.
-- 11 themes. Seven are ours (slate, glass, bento, midnight, clay, mono, tint); four are shadcn/ui's (nova, luma, mira, sera). Dials tune density, contrast, motion and more.
+- 92 components and data parts, one import path each: `@inlaylab/ivorie/button`.
+- 45 blocks: login, sign-up, sidebar, dashboard, stats, usage, status, chat, agent, onboarding and settings pages.
+- AI chat and agent parts: messages, bubbles, a prompt field with attachments, a scroller that follows a streaming reply, Markdown replies, code blocks, reasoning, plans, tool calls with approval and sources. Any model: a guide shows `fetch` with server-sent events and the AI SDK.
+- An AI chat app template: `npx ivorie create my-chat --template ai-chat`.
+- 12 themes. Eight are ours (slate, glass, bento, midnight, clay, mono, tint, pearl); four are shadcn/ui's (nova, luma, mira, sera). Dials tune density, contrast, motion and more.
 - 17 accent colors, 7 base colors, 5 icon libraries.
 - Charts: line, area, bar, pie, radar, radial. SVG, rendered on the server, keyboard support. About 41 kB gzipped with d3-scale and d3-shape.
-- Made for AI tools: an MCP server (`npx ivorie mcp`), an `AGENTS.md` section from `ivorie init`, and `llms.txt`.
+- Made for AI tools: an MCP server (`npx ivorie mcp`), an agent skill and an `AGENTS.md` section from `ivorie init`, and `llms.txt`.
 - Two ways to use it: the npm package, or the `ivorie` CLI that copies the source into your app.
 - MIT. The look and behavior come from shadcn/ui (MIT). Keyboard and ARIA patterns follow Radix UI.
 - Links: docs https://inlaylab.github.io/ivorie/ · code https://github.com/Inlaylab/ivorie · npm `@inlaylab/ivorie`
@@ -31,7 +33,7 @@ Say plainly what it is not: it needs Angular 22, it needs Tailwind 4, and it is 
 
 I have been building an Angular component library for a few months and it is ready for other people to try.
 
-**What it is.** 60 components with the shadcn/ui look and behavior, written for Angular 22: signal inputs and models, OnPush, zoneless, and server rendering without hydration warnings. Each component has its own import path, so you ship only what you use.
+**What it is.** 92 components with the shadcn/ui look and behavior, written for Angular 22: signal inputs and models, OnPush, zoneless, and server rendering without hydration warnings. Each component has its own import path, so you ship only what you use.
 
 **Two ways to use it.**
 
@@ -46,9 +48,9 @@ npx ivorie add dashboard-01
 ```
 
 **What else is in it.**
-- 25 blocks: login, sign-up, sidebar, dashboard, stats, usage and status pages, wired to forms and a data table.
+- 45 blocks: login, sign-up, sidebar, dashboard, stats, usage, status, chat, agent, onboarding and settings pages, wired to forms and a data table.
 - Charts (line, area, bar, pie, radar, radial) that follow your theme, render on the server and work with the keyboard.
-- 11 themes with dials, 17 accent colors and 5 icon libraries. A playground lets you pick a look and gives you the one command that installs it.
+- 12 themes with dials, 17 accent colors and 5 icon libraries. A playground lets you pick a look and gives you the one command that installs it.
 
 **What it is not.** It needs Angular 22 and Tailwind CSS 4, with no support for older versions. It is new, so expect rough edges and please tell me about them.
 
@@ -72,10 +74,10 @@ Angular changed a lot in a short time: signals, zoneless change detection, a new
 
 ### What you get
 
-- **60 components** with the shadcn/ui look and behavior: buttons, dialogs, selects, a data table, a command menu, a sidebar and more.
-- **25 blocks**: whole pages for login, sign-up, sidebars, dashboards, usage and status.
+- **92 components** with the shadcn/ui look and behavior: buttons, dialogs, selects, a data table, a command menu, a sidebar and more.
+- **45 blocks**: whole pages for login, sign-up, sidebars, dashboards, usage, status, chat and agents.
 - **Charts**: line, area, bar, pie, radar and radial. They are SVG, they render on the server, and you can move through them with the keyboard.
-- **11 themes** with dials, 17 accent colors and 5 icon libraries.
+- **12 themes** with dials, 17 accent colors and 5 icon libraries.
 
 ### Built for today's Angular
 
@@ -124,7 +126,7 @@ The themes are more than colors. Slate is matte and dense, like a pro tool. Glas
 
 ### Accessibility
 
-Keyboard and ARIA patterns follow Radix UI. Components are tested with axe. For our seven themes, a test checks text contrast against every base color, in light and dark.
+Keyboard and ARIA patterns follow Radix UI. Components are tested with axe. For our eight themes, a test checks text contrast against every base color, in light and dark.
 
 ### What it is not
 
@@ -154,9 +156,9 @@ Tell me what your app needs that is not here. That list decides what comes next.
 
 I built this because Angular's recent changes (signals, zoneless, the new control flow) made it worth starting a component library from scratch instead of adapting an older one.
 
-It is 60 components, 25 page blocks and a chart set, with the shadcn/ui look. You can install the npm package, or run a CLI that copies the source into your app so you own it. Both paths come from the same source, and a test builds an app each way and compares them.
+It is 92 components, 45 page blocks and a chart set, with the shadcn/ui look. You can install the npm package, or run a CLI that copies the source into your app so you own it. Both paths come from the same source, and a test builds an app each way and compares them.
 
-Styling took the most work. Components carry plain class hooks and a theme file gives them their look, so one set of components has 11 themes, each tunable with dials. The playground turns your picks into a short code you can install with one command.
+Styling took the most work. Components carry plain class hooks and a theme file gives them their look, so one set of components has 12 themes, each tunable with dials. The playground turns your picks into a short code you can install with one command.
 
 Limits: Angular 22 only, Tailwind CSS 4 only, and it is young. MIT. The design comes from shadcn/ui and the accessibility patterns from Radix UI.
 
@@ -167,14 +169,30 @@ I would value feedback on the API and on what is missing.
 
 Ivorie is out: shadcn/ui-style components for Angular 22.
 
-- 60 components, 25 blocks, charts
+- 92 components, 45 blocks, charts
 - signals, zoneless, server rendering
 - install the package, or copy the source and own it
-- 11 themes, and a playground that gives you one install command
+- 12 themes, and a playground that gives you one install command
 
 MIT. Angular 22 and Tailwind 4 only.
 
 https://inlaylab.github.io/ivorie/
+
+
+## 1.8.0: AI chat and agents (release post)
+
+For X, Bluesky, LinkedIn and the Angular Discord. Add a clip of the AI chat template answering a question.
+
+Ivorie 1.8: AI chat and agent parts for Angular 22.
+
+- a whole chat app: `npx ivorie create my-chat --template ai-chat`
+- a prompt field with attachments, Send and Stop
+- Markdown replies that render cleanly mid-stream, sanitized by Angular
+- reasoning, plans, tool calls with approval and sources
+
+Any model: the guide shows `fetch` with server-sent events and the AI SDK's `@ai-sdk/angular`.
+
+https://inlaylab.github.io/ivorie/docs/ai-chat-template
 
 
 ## Other places

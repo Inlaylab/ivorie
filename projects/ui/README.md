@@ -6,9 +6,9 @@ Docs: https://inlaylab.github.io/ivorie/ · Source: https://github.com/Inlaylab/
 
 ## What's in it
 
-- 60 components and data parts, plus SVG charts.
-- 11 themes. Pick one in the [playground](https://inlaylab.github.io/ivorie/playground).
-- 25 [blocks](https://inlaylab.github.io/ivorie/blocks) such as login, sidebar and dashboard. The [`ivorie`](https://www.npmjs.com/package/ivorie) CLI copies them into your app.
+- 92 components and data parts, chat and agent parts included, plus SVG charts.
+- 12 themes. Pick one in the [playground](https://inlaylab.github.io/ivorie/playground).
+- 45 [blocks](https://inlaylab.github.io/ivorie/blocks) such as login, sidebar, dashboard and chat. The [`ivorie`](https://www.npmjs.com/package/ivorie) CLI copies them into your app.
 - For AI tools: an MCP server (`npx ivorie mcp`) and [llms.txt](https://inlaylab.github.io/ivorie/llms.txt). Setup: [AI tools](https://inlaylab.github.io/ivorie/docs/mcp).
 
 ## Requirements

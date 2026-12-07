@@ -13,7 +13,6 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DomSanitizer } from '@angular/platform-browser';
 import type { LookMessage, ReadyMessage } from './preview';
 
 export type PreviewWidth = 'desktop' | 'tablet' | 'mobile';
@@ -38,7 +37,6 @@ export const PREVIEW_WIDTHS: { value: PreviewWidth; label: string; css: string }
     <iframe
       #frame
       class="bg-background h-full max-w-full border transition-[width] duration-200 motion-reduce:transition-none"
-      [src]="src()"
       [title]="label()"
       [style.width]="css()"
       (load)="send()"
@@ -55,16 +53,19 @@ export class PreviewFrame {
 
   private readonly frame = viewChild.required<ElementRef<HTMLIFrameElement>>('frame');
   private readonly win = isPlatformBrowser(inject(PLATFORM_ID)) ? inject(DOCUMENT).defaultView : null;
-  private readonly sanitizer = inject(DomSanitizer);
 
   protected readonly css = computed(() => PREVIEW_WIDTHS.find((w) => w.value === this.width())!.css);
   /** The code is read untracked: a look change must not reload the frame. */
-  protected readonly src = computed(() => {
-    const path = this.path();
-    return this.sanitizer.bypassSecurityTrustResourceUrl(`${path}?preset=${untracked(this.code)}`);
-  });
+  private readonly src = computed(() => `${this.path()}?preset=${untracked(this.code)}`);
 
   constructor() {
+    // Set by hand, not bound: hydration writes every binding again, and writing an iframe's src loads
+    // its page again, even the same URL. The server render has already put this src in place.
+    effect(() => {
+      const frame = this.frame().nativeElement;
+      const src = this.src();
+      if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+    });
     effect(() => {
       this.code();
       untracked(() => this.send());

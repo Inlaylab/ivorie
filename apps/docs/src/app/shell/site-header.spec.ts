@@ -34,13 +34,13 @@ describe('SiteHeader', () => {
     expect(changelog.className).not.toMatch(/(^|\s)hidden(\s|$)/);
   });
 
-  it('links Buy Me a Coffee in the bar and in the menu, from .github/funding.yml', async () => {
+  it('links Buy Me a Coffee in the menu, not as an unlabeled icon in the bar', async () => {
     const { el } = await render();
     const href = 'https://buymeacoffee.com/bhavikbhensajaliya';
-    const bar = el.querySelector<HTMLAnchorElement>(`:scope > div a[href="${href}"]`)!;
-    expect(bar.getAttribute('aria-label')).toBe('Buy me a coffee');
-    expect(bar.getAttribute('rel')).toBe('noreferrer');
-    expect(el.querySelector(`dialog#site-menu a[href="${href}"]`)!.textContent!.trim()).toBe('Buy me a coffee');
+    expect(el.querySelector(`:scope > div a[href="${href}"]`)).toBeNull();
+    const menu = el.querySelector<HTMLAnchorElement>(`dialog#site-menu a[href="${href}"]`)!;
+    expect(menu.textContent!.trim()).toBe('Buy me a coffee');
+    expect(menu.getAttribute('rel')).toBe('noreferrer');
   });
 
   it('the menu is a native dialog: no overlay code in the first load', async () => {

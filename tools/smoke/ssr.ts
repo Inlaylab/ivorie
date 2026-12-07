@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium, type Browser, type Page } from 'playwright-core';
-import { failureOf, serverFailure } from './ssr-rules.ts';
+import { failureOf, frameReload, serverFailure } from './ssr-rules.ts';
 
 const SERVER = `${process.argv[2] ?? 'dist/docs'}/server/server.mjs`;
 const PORT = process.env['SMOKE_PORT'] ?? '4310';
@@ -54,9 +54,18 @@ function listening(): Promise<void> {
   });
 }
 
+// The iframe pages one visit loads (playground and block previews).
+const frameLoads: string[] = [];
+
 async function visit(page: Page, path: string) {
-  const res = await page.goto(BASE + path, { waitUntil: 'networkidle' });
+  frameLoads.length = 0;
+  const res = await page.goto(BASE + path, { waitUntil: 'load' });
+  // Idle is a best effort: after dozens of visits in one tab, Playwright at times never reports
+  // network-idle, with no request open and every frame complete (seen on the 1.8.0 build too).
+  await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});
   if (res?.status() !== 200) failures.push(`${path}: status ${res?.status()}`);
+  const reload = frameReload(frameLoads);
+  if (reload) failures.push(`${path}: ${reload}`);
 }
 
 // What is being checked: every failure names it.
@@ -89,6 +98,9 @@ try {
     if (f) failures.push(`${at}: ${f}`);
   });
   page.on('pageerror', (err) => failures.push(`${at}: page error: ${err.message}`));
+  page.on('request', (req) => {
+    if (req.isNavigationRequest() && req.frame() !== page.mainFrame()) frameLoads.push(req.url());
+  });
 
   await visit(page, '/all');
   await page.waitForSelector('[data-hydrated="true"]', { timeout: 10_000 });

@@ -85,7 +85,7 @@ test('density compact writes --spacing', async () => {
 
 test('default dials write nothing', async () => {
   const { themeCss, notes } = await renderLook(FILL_PRESET, reg, 'src/app/ui', 'src/styles.css');
-  assert.doesNotMatch(themeCss, /--iv-|--spacing:|--default-transition|!important|--border: color-mix/);
+  assert.doesNotMatch(themeCss, /--iv-(?!duration|ease)|--spacing:|--default-transition|!important|--border: color-mix/);
   assert.deepEqual(notes, []);
 });
 

@@ -47,7 +47,7 @@ async function openCode(el: HTMLElement, fixture: { whenStable(): Promise<unknow
     await fixture.whenStable();
   }
 }
-const command = () => document.querySelector('[data-testid="command"]')!.textContent!.trim();
+const command = () => document.querySelector('[data-testid="command"] [data-slot=command-value]')!.textContent!.trim();
 const existing = () => document.querySelector<HTMLInputElement>('input[name="code-target"][value="existing"]')!;
 
 /** The theme tiles above the preview: pick by value. */
@@ -80,13 +80,16 @@ describe('PlaygroundPage', () => {
     expect(rail(el).querySelector('h1')!.textContent!.trim()).toBe('Customize');
     expect([...stage(el).querySelectorAll<HTMLInputElement>('input[name="pg-theme"]')].map((i) => i.value)).toEqual([...THEME_ORDER]);
     expect(rail(el).querySelector('[data-testid="theme-select"]')).toBeNull();
+    // The same light tile as Home: colors from vars, no live parts, so no theme sheet loads for them.
+    expect(stage(el).querySelectorAll('[data-testid="theme-preview"]').length).toBe(THEME_ORDER.length);
+    expect(stage(el).querySelector('[data-testid="theme-preview"] button')).toBeNull();
     const titles = [...rail(el).querySelectorAll('.docs-rail-title')].map((t) => t.textContent!.trim());
     expect(titles).toEqual(['Color', 'Type and shape', 'Dials']);
     expect([...rail(el).querySelectorAll('[data-dial]')].map((d) => d.getAttribute('data-dial'))).toEqual([
       'density', 'contrast', 'motion', 'panels', 'rim', 'shadow', 'blur', 'ambient',
     ]);
     expect(rail(el).textContent).not.toMatch(/\blooks?\b/i);
-    expect(rail(el).querySelector('[data-testid="panel-command"]')!.textContent!.trim()).toBe('npx ivorie@1.7 init');
+    expect(rail(el).querySelector('[data-testid="panel-command"] [data-slot=command-value]')!.textContent!.trim()).toBe('npx ivorie@1.8 init');
   });
 
   it('the control lists hold their sr-only inputs: positioned, so the page itself never scrolls', async () => {
@@ -118,26 +121,23 @@ describe('PlaygroundPage', () => {
     expect(frame(el).style.width).toBe('390px');
   });
 
-  it('the chrome is square and hairline: the panel and the code boxes, no shadows', async () => {
+  it('the code dialog uses the shared command box for the command and the preset code, and no shadows', async () => {
     const { el, fixture } = await render();
     expect(el.querySelector('aside[aria-labelledby="pg-title"]')!.className).not.toMatch(/rounded/);
     await openCode(el, fixture);
-    const boxes = [...document.querySelectorAll('[data-testid="code-box"]')];
-    expect(boxes.length).toBe(3);
-    for (const b of boxes) {
-      expect(b.classList).toContain('docs-pane');
-      expect(b.className).not.toMatch(/rounded|bg-muted/);
-    }
+    expect(document.querySelector('docs-command[data-testid="command"]')).not.toBeNull();
+    expect(document.querySelector('docs-command[data-testid="preset-code"]')).not.toBeNull();
+    expect(document.querySelector('pre[data-testid="code-box"]')!.classList).toContain('docs-pane');
     expect(el.querySelector('[class*="shadow-"]:not(.docs-stage *)')).toBeNull();
   });
 
   it('the start theme is slate: the plain commands', async () => {
     const { el, fixture } = await render();
     await openCode(el, fixture);
-    expect(command()).toBe('npx ivorie@1.7 init');
+    expect(command()).toBe('npx ivorie@1.8 init');
     existing().click();
     await fixture.whenStable();
-    expect(command()).toBe('npx ivorie@1.7 apply default');
+    expect(command()).toBe('npx ivorie@1.8 apply default');
   });
 
   it('picking the slate theme disables the dials slate keeps fixed', async () => {
@@ -165,11 +165,11 @@ describe('PlaygroundPage', () => {
     fixture.detectChanges();
     const code = encodePreset({ ...DOCS_PRESET, baseColor: 'olive' });
     await openCode(el, fixture);
-    expect(command()).toBe(`npx ivorie@1.7 init --theme ${code}`);
-    expect(document.querySelector('[data-testid="preset-code"]')!.textContent!.trim()).toBe(code);
+    expect(command()).toBe(`npx ivorie@1.8 init --theme ${code}`);
+    expect(document.querySelector('[data-testid="preset-code"] [data-slot=command-value]')!.textContent!.trim()).toBe(code);
     existing().click();
     await fixture.whenStable();
-    expect(command()).toBe(`npx ivorie@1.7 apply ${code}`);
+    expect(command()).toBe(`npx ivorie@1.8 apply ${code}`);
     expect(router.url).toBe(`/playground?preset=${code}`);
   });
 
@@ -320,7 +320,7 @@ describe('PlaygroundPage', () => {
     expect(button.textContent!.trim()).toBe('Copy init command');
     button.click();
     await fixture.whenStable();
-    expect(copied).toBe(`npx ivorie@1.7 init --theme ${look.code()}`);
+    expect(copied).toBe(`npx ivorie@1.8 init --theme ${look.code()}`);
   });
 
   it('Copy link copies the page URL', async () => {

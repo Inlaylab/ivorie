@@ -20,7 +20,7 @@ test('--version prints the package version', () => {
 test('--help lists the commands', () => {
   const r = run(['--help']);
   assert.equal(r.status, 0);
-  for (const c of ['init', 'add', 'apply', 'migrate', 'mcp']) assert.match(r.stdout, new RegExp(`^  ${c}\\b`, 'm'));
+  for (const c of ['init', 'add', 'list', 'diff', 'apply', 'migrate', 'mcp']) assert.match(r.stdout, new RegExp(`^  ${c}\\b`, 'm'));
 });
 
 test('an unknown command exits 1 with help', () => {

@@ -132,8 +132,11 @@ const LOOK_HOOKS = [
   // Data and small parts
   'table-head', 'table-row', 'badge', 'avatar', 'accordion-item', 'kbd', 'skeleton', 'field-separator-content',
 ];
-/** Styles that change little beyond nova (mono: flat hairlines, a caret); nova's rules fit them as they are. */
-const SHAPE_ONLY = ['mono'];
+/**
+ * Styles that change little beyond nova (mono: flat hairlines, a caret; pearl: surfaces and radii only, its
+ * fields keep nova's hairline); nova's rules fit them as they are.
+ */
+const SHAPE_ONLY = ['mono', 'pearl'];
 
 test('every own style covers every look-bearing hook', () => {
   for (const file of readdirSync(OWN).filter((f) => f.endsWith('.css'))) {

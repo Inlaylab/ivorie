@@ -1,0 +1,101 @@
+/* @base nova */
+/* @dials density contrast motion shadow */
+/*
+ * Pearl: depth by shadow. Panes are clean sheets with no border, floating on a contact and an ambient shadow
+ * mixed from the foreground. One scale: raised < overlay < modal. In dark, shadows vanish, so each step is a
+ * lighter pane. Fields keep a crisp hairline.
+ * Dials: --iv-shadow scales every shadow.
+ */
+
+& {
+  --pearl-ink: color-mix(in oklab, var(--foreground), transparent calc(100% - min(100%, 7% * var(--iv-shadow, 1))));
+  --pearl-air: color-mix(in oklab, var(--foreground), transparent calc(100% - min(100%, 10% * var(--iv-shadow, 1))));
+  --pearl-raised: var(--card);
+  --pearl-overlay: var(--popover);
+  --pearl-modal: var(--popover);
+  --pearl-shadow-raised: 0 1px 2px var(--pearl-ink), 0 4px 16px -4px var(--pearl-ink);
+  --pearl-shadow-overlay: 0 2px 4px var(--pearl-ink), 0 12px 32px -8px var(--pearl-air);
+  --pearl-shadow-modal: 0 4px 8px var(--pearl-ink), 0 32px 64px -16px var(--pearl-air);
+  --pearl-muted-mix: 0.64;
+}
+
+/* The page ground, a step behind the sheets. Not on the CDK overlay container: it covers the whole screen. */
+&:not(.cdk-overlay-container) {
+  background-color: color-mix(in oklab, var(--muted) 55%, var(--background));
+}
+
+.dark & {
+  --pearl-ink: transparent;
+  --pearl-air: transparent;
+  --pearl-raised: color-mix(in oklab, var(--card), var(--foreground) 3%);
+  --pearl-overlay: color-mix(in oklab, var(--popover), var(--foreground) 7%);
+  --pearl-modal: color-mix(in oklab, var(--popover), var(--foreground) 10%);
+  --pearl-muted-mix: 0.7;
+}
+
+.dark &:not(.cdk-overlay-container) {
+  background-color: var(--background);
+}
+
+& :where(*) {
+  --muted-foreground: color-mix(in oklab, var(--foreground) calc((1 - var(--iv-muted-keep, 1) * (1 - var(--pearl-muted-mix))) * 100%), var(--background));
+}
+
+/* Raised */
+.cn-card,
+.cn-stat,
+.cn-alert,
+.cn-item-variant-outline,
+.cn-plan,
+.cn-tool,
+.cn-prompt-input {
+  @apply rounded-2xl border-0 bg-(--pearl-raised) ring-0 shadow-(--pearl-shadow-raised);
+}
+
+& .cn-prompt-input {
+  @apply has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-3 has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-ring/40;
+}
+
+/* Overlay */
+.cn-popover-content,
+.cn-hover-card-content,
+.cn-dropdown-menu-content,
+.cn-select-content,
+.cn-combobox-content,
+.cn-navigation-menu-viewport,
+.cn-chart-tooltip,
+.cn-toast {
+  @apply rounded-2xl border-0 bg-(--pearl-overlay) ring-0 shadow-(--pearl-shadow-overlay);
+}
+
+/* Modal */
+.cn-dialog-content,
+.cn-alert-dialog-content {
+  @apply rounded-3xl border-0 bg-(--pearl-modal) ring-0 shadow-(--pearl-shadow-modal);
+}
+
+.cn-sheet-content,
+.cn-drawer-content {
+  @apply border-0 bg-(--pearl-modal) shadow-(--pearl-shadow-modal);
+}
+
+.cn-input,
+.cn-textarea,
+.cn-select-trigger,
+.cn-native-select,
+.cn-input-group {
+  @apply rounded-xl;
+}
+
+.cn-button,
+.cn-button-size-sm,
+.cn-button-size-icon-sm,
+.cn-tabs-list,
+.cn-tabs-trigger {
+  @apply rounded-xl;
+}
+
+/* The secondary tone sits too close to a raised pane in dark: lift the badge. */
+.dark & .cn-badge-variant-secondary {
+  @apply bg-foreground/10;
+}

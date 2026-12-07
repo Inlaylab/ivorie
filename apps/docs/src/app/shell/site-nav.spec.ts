@@ -13,7 +13,7 @@ async function render() {
 }
 
 describe('SiteNav', () => {
-  it('the open page shows in ink with the accent dot, not a filled pill', async () => {
+  it('the open page shows as a raised surface in ink: no brand fill, no dot', async () => {
     @Component({ template: '' })
     class Blank {}
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'docs/:slug', component: Blank }])] });
@@ -23,15 +23,23 @@ describe('SiteNav', () => {
     const el = fixture.nativeElement as HTMLElement;
     const active = el.querySelector('a[aria-current="page"]')!;
     expect(active.getAttribute('href')).toBe('/docs/badge');
-    expect(active.className).not.toMatch(/bg-foreground/);
-    expect(active.querySelector('[data-testid="nav-mark"]')).not.toBeNull();
+    expect(active.className).not.toMatch(/bg-foreground|bg-primary/);
+    expect(active.classList).toContain('docs-nav-active');
+    expect(el.querySelector('[data-testid="nav-mark"]')).toBeNull();
   });
 
-  it('labels each group in small mono type', async () => {
+  it('labels groups in sentence case, not mono caps', async () => {
     const el = await render();
     const labels = [...el.querySelectorAll('iv-sidebar-group-label')];
     expect(labels.length).toBeGreaterThan(0);
-    for (const l of labels) expect(l.className).toMatch(/font-mono/);
+    for (const l of labels) {
+      expect(l.className).not.toMatch(/\buppercase\b/);
+      expect(l.className).not.toMatch(/font-mono/);
+    }
+  });
+  it('has no All components entry: the header links Components', async () => {
+    const el = await render();
+    expect([...el.querySelectorAll('a')].some((a) => a.textContent!.trim() === 'All components')).toBe(false);
   });
   it('links every page', async () => {
     const el = await render();
@@ -47,7 +55,7 @@ describe('SiteNav', () => {
 
   it('groups guides under Get started and Guides', () => {
     const slugs = (label: string) => GROUPS.find((g) => g.label === label)?.pages.map((p) => p.slug) ?? [];
-    expect(slugs('Get started')).toEqual(expect.arrayContaining(['installation', 'cli', 'components']));
+    expect(slugs('Get started')).toEqual(expect.arrayContaining(['installation', 'cli']));
     expect(slugs('Guides')).toEqual(expect.arrayContaining(['theming']));
     expect(slugs('Guides')).not.toContain('installation');
   });

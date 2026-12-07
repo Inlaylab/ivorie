@@ -4,7 +4,7 @@ import { IvButton } from '@inlaylab/ivorie/button';
 import { IvSkeleton } from '@inlaylab/ivorie/skeleton';
 import type { BlockEntry } from '../content/types';
 import { PREVIEW_WIDTHS, PreviewFrame, type PreviewWidth } from '../preview/preview-frame';
-import { CopyButton } from '../ui/copy-button';
+import { Command } from '../ui/command';
 import { BlockCode } from './block-code';
 import { IVORIE } from '../../generated/cli';
 
@@ -13,7 +13,7 @@ type View = 'preview' | 'code';
 /** One block on /blocks: a toolbar, then the live block (loaded when it scrolls near) or its files. */
 @Component({
   selector: 'docs-block-showcase',
-  imports: [RouterLink, IvButton, IvSkeleton, PreviewFrame, CopyButton, BlockCode],
+  imports: [RouterLink, IvButton, IvSkeleton, PreviewFrame, Command, BlockCode],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Each block opens with the rails' divider and + marks.
   host: { class: 'docs-sec flex flex-col gap-3 pt-8 pb-16' },
@@ -27,20 +27,19 @@ type View = 'preview' | 'code';
     </div>
     <!-- Two groups: how you look at it on the left, what you do with it on the right. -->
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="docs-pane flex items-center gap-0.5 rounded-full p-1">
-        <div role="radiogroup" aria-label="View" class="flex gap-0.5">
+      <div class="flex items-center gap-2">
+        <div role="radiogroup" aria-label="View" class="docs-seg flex">
           @for (v of views; track v.value) {
-            <label [class]="pill">
+            <label>
               <input type="radio" class="sr-only" [name]="b.name + '-view'" [value]="v.value" [checked]="view() === v.value" (change)="view.set(v.value)" />
               {{ v.label }}
             </label>
           }
         </div>
         @if (view() === 'preview') {
-          <span class="bg-border mx-1 hidden h-5 w-px md:block" aria-hidden="true"></span>
-          <div role="radiogroup" aria-label="Preview width" class="hidden gap-0.5 md:flex">
+          <div role="radiogroup" aria-label="Preview width" class="docs-seg hidden md:flex">
             @for (w of widths; track w.value) {
-              <label [class]="pill">
+              <label>
                 <input type="radio" class="sr-only" [name]="b.name + '-width'" [value]="w.value" [checked]="width() === w.value" (change)="width.set(w.value)" />
                 {{ w.label }}
               </label>
@@ -48,7 +47,7 @@ type View = 'preview' | 'code';
           </div>
         }
       </div>
-      <div class="flex items-center gap-1">
+      <div class="flex min-w-0 flex-1 items-center justify-end gap-1">
         @if (view() === 'preview') {
           <a ivButton variant="ghost" size="icon-sm" class="rounded-full" [href]="openHref()" target="_blank" rel="noopener" [attr.aria-label]="'Open ' + b.title + ' in a new tab'" [title]="'Open in a new tab'" data-testid="open">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -61,10 +60,7 @@ type View = 'preview' | 'code';
             </svg>
           </button>
         }
-        <div class="docs-pane flex items-center gap-1 rounded-full py-1 pr-1 pl-4">
-          <span class="text-muted-foreground hidden font-mono text-xs sm:inline" data-testid="command">{{ command() }}</span>
-          <docs-copy-button [text]="command()" [label]="'Copy ' + command()" />
-        </div>
+        <docs-command data-testid="command" class="min-w-0 max-w-xs" [command]="command()" />
       </div>
     </div>
 
@@ -98,6 +94,4 @@ export class BlockShowcase {
   protected readonly height = computed(() => (['Login', 'Sign up'].includes(this.entry().group) ? 'h-[36rem]' : 'h-[42rem]'));
   protected readonly command = computed(() => `${IVORIE} add ${this.entry().name}`);
   protected readonly openHref = computed(() => `preview/block/${this.entry().name}?preset=${this.code()}`);
-  protected readonly pill =
-    'has-checked:bg-primary has-checked:text-primary-foreground text-muted-foreground hover:text-foreground has-focus-visible:outline-ring cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors duration-(--docs-dur) has-focus-visible:outline-2';
 }

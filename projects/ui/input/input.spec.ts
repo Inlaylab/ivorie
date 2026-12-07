@@ -15,7 +15,7 @@ import { IV_INPUT_IMPORTS } from '@inlaylab/ivorie/input'
       <input ivInputGroupInput id="q" aria-label="Search" />
       <iv-input-group-addon id="addon" align="inline-end">
         <iv-input-group-text id="t">⌘K</iv-input-group-text>
-        <iv-input-group-button id="btn" size="icon-xs" aria-label="Clear">x</iv-input-group-button>
+        <iv-input-group-button id="btn" size="icon-xs" aria-label="Clear" [aria-pressed]="false">x</iv-input-group-button>
       </iv-input-group-addon>
     </iv-input-group>
   `,
@@ -73,6 +73,7 @@ describe('IvInput family', () => {
     expect(button.classList).toContain('cn-input-group-button-size-icon-xs')
     expect(button.classList).toContain('cn-button-variant-ghost')
     expect(button.getAttribute('type')).toBe('button')
+    expect(button.getAttribute('aria-pressed')).toBe('false')
   })
 
   it('clicking the addon focuses the input', async () => {

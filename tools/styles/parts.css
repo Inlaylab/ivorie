@@ -1,7 +1,9 @@
 /*
  * Ivorie's own parts: hooks shadcn/ui has no rule for. Their plain look lives here, not in the component,
  * so a theme can change it: sync.ts adds these rules to every synced theme, and own themes inherit them.
- * Only lone `.cn-x {` rules, each under a MARK.
+ * Every Ivorie-only part with a look puts it here; a theme overrides only what makes it distinct.
+ * Only lone `.cn-x {` rules, each under a MARK. After an edit, rerun sync.ts for each synced theme and
+ * derive.ts --all: coverage.test.ts fails while a synced theme lacks a rule from this file.
  */
 
 /* MARK: Bar List */
@@ -9,9 +11,87 @@
   @apply bg-primary/15 rounded-md;
 }
 
+/* MARK: Citation */
+.cn-citation {
+  @apply bg-muted text-muted-foreground hover:bg-primary hover:text-primary-foreground rounded-sm px-1;
+}
+
+/* MARK: Color Picker */
+/* The area and tracks are color by nature; the frame around them stays quiet. */
+.cn-color-picker {
+  @apply gap-3;
+}
+
+.cn-color-picker-area {
+  @apply inset-ring-foreground/10 rounded-lg inset-ring;
+}
+
+.cn-color-picker-thumb {
+  @apply border-background ring-foreground/25 focus-visible:ring-ring/50 size-4 rounded-full border-2 shadow-sm ring-1 outline-none focus-visible:ring-3;
+}
+
+.cn-color-picker-hue {
+  @apply [&_[data-slot=slider-track]]:inset-ring-foreground/10 [&_[data-slot=slider-track]]:h-3 [&_[data-slot=slider-track]]:rounded-full [&_[data-slot=slider-track]]:inset-ring;
+}
+
+.cn-color-picker-alpha {
+  @apply [&_[data-slot=slider-track]]:inset-ring-foreground/10 [&_[data-slot=slider-track]]:h-3 [&_[data-slot=slider-track]]:rounded-full [&_[data-slot=slider-track]]:inset-ring;
+}
+
+.cn-color-picker-field {
+  @apply gap-1.5;
+}
+
+.cn-color-picker-label {
+  @apply text-muted-foreground text-xs;
+}
+
+.cn-color-picker-swatches {
+  @apply gap-1.5;
+}
+
+.cn-color-picker-swatch {
+  @apply inset-ring-foreground/10 focus-visible:ring-ring/50 aria-pressed:ring-ring aria-pressed:ring-offset-background size-6 rounded-md inset-ring outline-none focus-visible:ring-3 disabled:pointer-events-none aria-pressed:ring-2 aria-pressed:ring-offset-2;
+}
+
+.cn-color-picker-chip {
+  @apply inset-ring-foreground/10 rounded-sm inset-ring;
+}
+
+.cn-color-picker-trigger {
+  @apply font-normal;
+}
+
+/* MARK: Date Picker */
+.cn-date-picker-presets {
+  @apply gap-1 border-b p-2 sm:border-r sm:border-b-0;
+}
+
 /* MARK: Delta */
 .cn-delta {
   @apply rounded-md px-1.5 py-0.5 text-xs font-medium data-[tone=good]:bg-emerald-500/12 data-[tone=good]:text-emerald-700 dark:data-[tone=good]:text-emerald-400 data-[tone=bad]:bg-destructive/10 data-[tone=bad]:text-destructive data-[tone=neutral]:bg-muted data-[tone=neutral]:text-muted-foreground;
+}
+
+/* MARK: Editable */
+.cn-editable-preview {
+  @apply hover:bg-muted focus-visible:ring-ring/50 data-placeholder:text-muted-foreground min-h-8 rounded-md px-2.5 py-1 text-sm outline-none focus-visible:ring-3 disabled:opacity-50;
+}
+
+/* MARK: File Upload */
+.cn-file-upload {
+  @apply gap-3;
+}
+
+.cn-file-upload-dropzone {
+  @apply border-input text-muted-foreground hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-ring/50 data-dragging:border-ring data-dragging:bg-muted/50 gap-2 rounded-xl border border-dashed p-6 text-sm transition-colors focus-visible:ring-3 data-disabled:opacity-50 data-disabled:hover:bg-transparent;
+}
+
+.cn-file-upload-list {
+  @apply gap-2;
+}
+
+.cn-file-upload-progress {
+  @apply mt-1.5 h-1;
 }
 
 /* MARK: Gauge */
@@ -21,6 +101,11 @@
 
 .cn-gauge-scale {
   @apply text-muted-foreground text-[0.625rem] tabular-nums;
+}
+
+/* MARK: Mention */
+.cn-mention-item-description {
+  @apply text-muted-foreground text-xs;
 }
 
 /* MARK: Meter */
@@ -34,6 +119,82 @@
 
 .cn-meter-fill {
   @apply bg-primary rounded-full;
+}
+
+/* MARK: Number Field */
+.cn-number-field-input {
+  @apply text-center tabular-nums;
+}
+
+/* MARK: Password Input */
+.cn-password-input {
+  @apply text-sm;
+}
+
+.cn-password-input-rules {
+  @apply text-muted-foreground gap-1 text-xs;
+}
+
+.cn-password-input-rule {
+  @apply data-met:text-foreground transition-colors;
+}
+
+/* MARK: Plan */
+.cn-plan {
+  @apply bg-card text-card-foreground gap-3 rounded-xl border p-4;
+}
+
+/* MARK: Prompt Input */
+.cn-prompt-input {
+  @apply bg-background dark:bg-input/30 border-input rounded-xl border shadow-xs transition-[color,box-shadow] has-[[data-slot=prompt-input-textarea]:focus-visible]:border-ring has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-ring/50 has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-3 data-dragging:border-ring data-dragging:bg-muted/50 data-disabled:opacity-50;
+}
+
+.cn-prompt-input-attachments {
+  @apply px-3 pt-3;
+}
+
+.cn-prompt-input-textarea {
+  @apply placeholder:text-muted-foreground px-3 py-2.5 text-base md:text-sm;
+}
+
+.cn-prompt-input-toolbar {
+  @apply gap-2 p-2 pt-0;
+}
+
+/* MARK: Rating */
+.cn-rating {
+  @apply focus-visible:ring-ring/50 data-disabled:opacity-50 gap-1 rounded-sm outline-none focus-visible:ring-3;
+}
+
+.cn-rating-item {
+  @apply size-5;
+}
+
+.cn-rating-icon {
+  @apply text-muted-foreground/40;
+}
+
+.cn-rating-icon-fill {
+  @apply text-primary fill-current;
+}
+
+/* MARK: Reasoning */
+.cn-reasoning {
+  @apply leading-relaxed;
+}
+
+.cn-reasoning-content {
+  @apply text-muted-foreground mt-2 border-l-2 pl-3;
+}
+
+/* MARK: Response */
+.cn-response {
+  @apply text-sm leading-relaxed [&_:is(p,ul,ol,pre,blockquote,table,h1,h2,h3,h4,hr)]:my-3 [&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_:is(h1,h2,h3,h4)]:font-heading [&_:is(h1,h2,h3,h4)]:font-medium [&_h1]:text-xl [&_h2]:text-lg [&_h3]:text-base [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:pl-6 [&_li+li]:mt-1 [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_pre]:bg-muted [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:p-3 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_table]:w-full [&_table]:text-left [&_:is(th,td)]:border-b [&_:is(th,td)]:px-2 [&_:is(th,td)]:py-1.5 [&_th]:font-medium [&_hr]:border-border;
+}
+
+/* MARK: Sources */
+.cn-sources {
+  @apply leading-relaxed;
 }
 
 /* MARK: Sparkline */
@@ -60,6 +221,67 @@
 
 .cn-stat-description {
   @apply text-muted-foreground text-xs;
+}
+
+/* MARK: Stepper */
+.cn-stepper-trigger {
+  @apply focus-visible:ring-ring/50 rounded-md transition-[color,box-shadow] focus-visible:ring-[3px] aria-disabled:opacity-50;
+}
+
+.cn-stepper-indicator {
+  @apply bg-background text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-primary data-[state=completed]:bg-primary data-[state=completed]:border-primary data-[state=completed]:text-primary-foreground data-[state=invalid]:border-destructive data-[state=invalid]:text-destructive size-8 rounded-full border text-sm font-medium [&_svg]:size-4;
+}
+
+.cn-stepper-title {
+  @apply text-sm font-medium;
+}
+
+.cn-stepper-description {
+  @apply text-muted-foreground text-xs;
+}
+
+.cn-stepper-separator {
+  @apply bg-border data-[completed=true]:bg-primary rounded-full data-[orientation=vertical]:ms-4;
+}
+
+/* MARK: Suggestions */
+.cn-suggestions {
+  @apply gap-2;
+}
+
+/* MARK: Tags Input */
+.cn-tags-input {
+  @apply border-input dark:bg-input/30 has-[[data-slot=tags-input-input]:focus-visible]:border-ring has-[[data-slot=tags-input-input]:focus-visible]:ring-ring/50 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40 data-disabled:bg-input/50 dark:data-disabled:bg-input/80 min-h-8 rounded-lg border px-1.5 py-1 text-base transition-colors data-disabled:opacity-50 has-[[data-slot=tags-input-input]:focus-visible]:ring-3 has-[[aria-invalid=true]]:ring-3 md:text-sm;
+}
+
+.cn-tags-input-item {
+  @apply pr-1 focus-visible:ring-ring/50 focus-visible:ring-[3px];
+}
+
+.cn-tags-input-remove {
+  @apply hover:bg-foreground/10 size-4 rounded-full opacity-70 hover:opacity-100;
+}
+
+.cn-tags-input-input {
+  @apply placeholder:text-muted-foreground h-6 px-1;
+}
+
+/* MARK: Time Field */
+.cn-time-field {
+  @apply gap-0.5 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-3 data-disabled:cursor-not-allowed data-disabled:opacity-50;
+}
+
+.cn-time-field-segment {
+  @apply focus:bg-accent focus:text-accent-foreground data-placeholder:text-muted-foreground min-w-[2ch] rounded-sm px-0.5;
+}
+
+/* MARK: Tool */
+.cn-tool {
+  @apply bg-card text-card-foreground rounded-xl border p-3;
+}
+
+.cn-tool-pre {
+  @apply bg-muted max-h-64 rounded-lg p-3 font-mono text-xs;
 }
 
 /* MARK: Tracker */

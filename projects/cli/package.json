@@ -1,6 +1,6 @@
 {
   "name": "ivorie",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Copy Ivorie into your app: Angular components with shadcn/ui's behavior, and looks of their own.",
   "type": "module",
   "license": "MIT",
@@ -23,6 +23,7 @@
   "files": [
     "**/*.js",
     "registry",
+    "templates",
     "schema",
     "migrate",
     "README.md",

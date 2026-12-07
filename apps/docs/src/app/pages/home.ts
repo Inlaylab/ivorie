@@ -1,11 +1,9 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, resource, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, resource, signal, viewChild } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { RouterLink } from '@angular/router';
 import { IvButton } from '@inlaylab/ivorie/button';
 import { IvSkeleton } from '@inlaylab/ivorie/skeleton';
-import { IV_COMMAND_IMPORTS } from '@inlaylab/ivorie/command';
-import { IvKbd } from '@inlaylab/ivorie/kbd';
 import { BLOCKS } from '../../generated/blocks';
 import { CHANGELOG } from '../../generated/changelog';
 import { DEMOS } from '../../generated/demos';
@@ -25,6 +23,7 @@ import { DocsLineThemes } from '../ui/line-art/themes';
 import { DocsLineKeys } from '../ui/line-art/keys';
 import { DocsLineAgents } from '../ui/line-art/agents';
 import { IVORIE } from '../../generated/cli';
+import { Command } from '../ui/command';
 
 /** Component families for "Components for every screen": a nav group, a sentence, and where to start reading. */
 const FAMILIES: { group: string; title: string; text: string; link: string }[] = [
@@ -32,6 +31,7 @@ const FAMILIES: { group: string; title: string; text: string; link: string }[] =
   { group: 'Overlays and menus', title: 'Overlays', text: 'Dialogs, sheets, menus, popovers and toasts, with focus that goes where it should.', link: '/docs/dialog' },
   { group: 'Data display', title: 'Data', text: 'Tables, charts and badges for the screens people read every day.', link: '/docs/data-table' },
   { group: 'Metrics', title: 'Metrics', text: 'Meters, gauges, stat tiles and trackers for dashboards.', link: '/docs/stat' },
+  { group: 'AI', title: 'AI', text: 'Messages, a prompt field and streamed replies, plus the reasoning, plan and tool calls of an agent.', link: '/docs/prompt-input' },
   { group: 'Layout and navigation', title: 'Layout', text: 'Sidebars, tabs, breadcrumbs and cards that hold an app together.', link: '/docs/sidebar' },
 ];
 
@@ -41,7 +41,8 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 @Component({
   selector: 'docs-home',
   imports: [
-    RouterLink, NgComponentOutlet, IvButton, IvSkeleton, IvKbd, IV_COMMAND_IMPORTS, TrustedHtmlPipe,
+    Command,
+    RouterLink, NgComponentOutlet, IvButton, IvSkeleton, TrustedHtmlPipe,
     ThemePicker, CopyButton, SceneWall,
     DocsHeroMark, DocsLineSignals, DocsLineInstall, DocsLineThemes, DocsLineKeys, DocsLineAgents,
   ],
@@ -53,14 +54,14 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
          opens with a divider and a + where it crosses the rails. -->
     <div class="docs-rail">
       <!-- Hero: what Ivorie is and one way in on the left; the mark drawn like a pen-tool outline on the right. -->
-      <section aria-labelledby="hero-title" class="relative grid items-center lg:min-h-[36rem] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section aria-labelledby="hero-title" class="relative grid items-center lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div class="docs-grid-fade pointer-events-none absolute inset-0" aria-hidden="true"></div>
-        <div class="relative flex flex-col items-start gap-6 px-6 pt-16 pb-10 sm:px-12 lg:py-24">
+        <div class="relative flex flex-col items-start gap-6 px-6 pt-12 pb-10 sm:px-12 lg:py-16">
           <a
             routerLink="/changelog"
             [fragment]="releaseAnchor"
             data-testid="release"
-            class="docs-pane text-muted-foreground hover:text-foreground inline-flex min-h-9 max-w-full items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm transition-colors duration-(--docs-dur)"
+            class="docs-pane text-muted-foreground hover:text-foreground inline-flex min-h-11 max-w-full sm:min-h-9 items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm transition-colors duration-(--docs-dur)"
           >
             <span class="bg-primary text-primary-foreground rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">v{{ release.version }}</span>
             <span class="truncate">{{ release.title }}</span>
@@ -75,11 +76,8 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
             shadcn/ui behavior on Angular signals. {{ componentCount }} components, {{ themeCount }} themes, one codebase. Install the package, or let the CLI copy the source into your app.
           </p>
           <div class="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
-            <a ivButton size="lg" routerLink="/docs/installation" class="max-sm:w-full">Get started</a>
-            <div class="docs-pane flex h-10 w-full items-center gap-3 rounded-md py-1 pr-1 pl-4 font-mono text-[0.8125rem] sm:max-w-xs">
-              <span class="min-w-0 flex-1 truncate" data-testid="hero-command"><span class="text-muted-foreground select-none">$ </span>{{ install }}</span>
-              <docs-copy-button [text]="install" [label]="'Copy ' + install" />
-            </div>
+            <a ivButton size="lg" routerLink="/docs/installation" class="max-sm:h-11 max-sm:w-full">Get started</a>
+            <docs-command data-testid="hero-command" class="w-full sm:max-w-xs" [command]="install" />
           </div>
         </div>
         <div class="relative flex justify-center px-10 pb-16 sm:px-16 lg:py-16">
@@ -95,7 +93,7 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
             Same code in every theme
             <code class="bg-muted text-foreground rounded-md border px-3 py-1 font-mono text-[0.8125rem]">{{ sameCode }}</code>
           </p>
-          <docs-theme-picker chips class="mt-4 w-full" [look]="look" name="home" />
+          <docs-theme-picker class="mt-4 w-full" [look]="look" name="home" />
         </div>
         <!-- The first cards of the wall, as many as fit the width (docs-wall-short); the full set is in the playground.
              overflow-clip: the wall's sticky backdrop stays inside the stage (clip, unlike hidden, keeps it sticky). -->
@@ -112,15 +110,46 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
           }
         </div>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
-          <a ivButton variant="outline" routerLink="/docs/components">Browse all {{ componentCount }} components</a>
-          <a ivButton variant="ghost" routerLink="/playground">Open the playground</a>
+          <a ivButton variant="outline" routerLink="/docs/components" class="max-sm:h-11 max-sm:w-full">Browse all {{ componentCount }} components</a>
+          <a ivButton variant="ghost" routerLink="/playground" class="max-sm:h-11 max-sm:w-full">Open the playground</a>
         </div>
+      </section>
+
+      <!-- The AI chat template: the command, the agent parts it is built from, and the app itself. -->
+      <section aria-labelledby="app-title" class="docs-sec px-6 py-20 sm:px-12 lg:py-24">
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
+          <div class="flex flex-col gap-3">
+            <h2 id="app-title" class="font-display text-foreground text-3xl font-medium tracking-[-0.03em] text-balance sm:text-4xl">An AI chat app in one command</h2>
+            <p class="text-muted-foreground max-w-[34rem] text-pretty">
+              Parts for what an agent does, and a template that puts them together. A mock replies until you connect your model.
+            </p>
+            <ul class="mt-2 flex flex-wrap gap-2" aria-label="Agent parts">
+              @for (part of agentParts; track part.slug) {
+                <li>
+                  <a [routerLink]="['/docs', part.slug]" class="docs-pane text-foreground hover:bg-muted inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors duration-(--docs-dur) sm:min-h-8">{{ part.label }}</a>
+                </li>
+              }
+            </ul>
+          </div>
+          <div class="flex min-w-0 flex-col gap-2">
+            <docs-command data-testid="create-command" class="w-full" [command]="create" />
+            <div class="flex flex-wrap gap-x-6">
+              <a routerLink="/docs/ai-chat-template" class="text-foreground inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">Template guide</a>
+              <a href="demo/ai-chat/" target="_blank" rel="noreferrer" class="text-foreground inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">Live demo</a>
+            </div>
+          </div>
+        </div>
+        <!-- Phones crop to the conversation column; the whole window would be too small to read. -->
+        <figure class="docs-pane mt-8 overflow-hidden rounded-xl">
+          @for (shot of shots; track shot.src) {
+            <img [src]="shot.src" [alt]="shot.alt" width="1280" height="800" loading="lazy" [class]="shot.class" />
+          }
+        </figure>
       </section>
 
       <!-- How it works: one idea per cell, each drawn the way the code works. -->
       <section aria-labelledby="how-title" class="docs-sec">
         <div class="flex flex-col gap-3 px-6 pt-20 pb-12 sm:px-12 lg:pt-24">
-          <p class="docs-eyebrow">How it works</p>
           <h2 id="how-title" class="font-display text-foreground max-w-[20ch] text-3xl font-medium tracking-[-0.03em] text-balance sm:text-4xl">Four ideas, drawn the way the code works.</h2>
         </div>
         <div class="docs-cells">
@@ -147,56 +176,6 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
         </div>
       </section>
 
-      <!-- Keyboard, live: the keys you press in the menu light up beside it. -->
-      <section aria-labelledby="keys-title" class="docs-sec">
-        <div class="grid items-center gap-12 px-6 py-20 sm:px-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:py-24" (keydown)="press($event)">
-          <div class="flex flex-col gap-5">
-            <h2 id="keys-title" class="font-display text-foreground max-w-xl text-3xl font-medium tracking-[-0.03em] text-balance sm:text-4xl">Every part works from the keyboard</h2>
-            <p class="text-muted-foreground max-w-md text-pretty">Arrow keys move, Enter picks, Escape leaves, and typing filters. Try it in the menu.</p>
-            <div class="flex flex-wrap gap-2" aria-hidden="true">
-              @for (k of keys; track k.key) {
-                <kbd
-                  ivKbd
-                  [attr.data-key]="k.key"
-                  [attr.data-pressed]="pressed() === k.key ? '' : null"
-                  class="docs-pane text-foreground data-pressed:bg-primary data-pressed:text-primary-foreground data-pressed:border-primary h-9 min-w-9 px-2.5 text-sm transition-colors duration-100"
-                  >{{ k.label }}</kbd
-                >
-              }
-            </div>
-          </div>
-          <iv-command class="rounded-xl border">
-            <iv-command-input placeholder="Type a command or search…" aria-label="Commands" />
-            <iv-command-list>
-              <iv-command-empty>No commands match.</iv-command-empty>
-              <iv-command-group heading="File">
-                <iv-command-item>Rename</iv-command-item>
-                <iv-command-item>Duplicate</iv-command-item>
-                <iv-command-item>Move to project</iv-command-item>
-              </iv-command-group>
-              <iv-command-separator />
-              <iv-command-group heading="Share">
-                <iv-command-item>Copy link</iv-command-item>
-                <iv-command-item>Invite people</iv-command-item>
-              </iv-command-group>
-            </iv-command-list>
-          </iv-command>
-        </div>
-      </section>
-
-      <!-- The numbers, from the generated data. Cells split by hairlines: the grid's gap shows its ground. -->
-      <section aria-labelledby="numbers-title" class="docs-sec">
-        <h2 id="numbers-title" class="sr-only">Ivorie in numbers</h2>
-        <dl class="grid grid-cols-2 gap-px bg-(--docs-line) lg:grid-cols-4">
-          @for (n of numbers; track n.label) {
-            <div data-testid="number" class="flex flex-col gap-1 bg-(--docs-ground) px-6 py-10 sm:px-12">
-              <dt class="text-muted-foreground font-mono text-xs">{{ n.label }}</dt>
-              <dd class="font-display text-foreground order-first text-5xl font-medium tracking-[-0.04em] tabular-nums">{{ n.value }}</dd>
-            </div>
-          }
-        </dl>
-      </section>
-
       <!-- The code you copy, beside what it renders, in the theme picked above. -->
       <section aria-labelledby="code-title" class="docs-sec px-6 py-20 sm:px-12 lg:py-24">
         <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -204,9 +183,9 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
             <h2 id="code-title" class="font-display text-foreground text-3xl font-medium tracking-[-0.03em] text-balance sm:text-4xl">The code you copy is the code you see</h2>
             <p class="text-muted-foreground text-pretty">Import a part from the package, or let the CLI write its source into your app. Either way it is this file.</p>
           </div>
-          <div role="radiogroup" aria-label="Example" class="docs-pane no-scrollbar flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full p-1">
+          <div role="radiogroup" aria-label="Example" class="docs-seg flex w-fit">
             @for (t of codeTabs; track t.name) {
-              <label [class]="pill">
+              <label>
                 <input type="radio" class="sr-only" name="home-code" [value]="t.name" [checked]="codeTab() === t.name" (change)="codeTab.set(t.name)" />
                 {{ t.label }}
               </label>
@@ -217,7 +196,7 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
           <div class="docs-code relative min-w-0 border-b lg:border-r lg:border-b-0">
             @if (example.value(); as ex) {
               <docs-copy-button class="absolute top-2 right-2 z-10" [text]="ex.source.raw" />
-              <div data-testid="code-source" class="max-h-112 overflow-auto" [innerHTML]="ex.source.code | trustedHtml"></div>
+              <div data-testid="code-source" class="max-h-112 overflow-auto [&_.shiki]:!pt-12" [innerHTML]="ex.source.code | trustedHtml"></div>
             } @else {
               <iv-skeleton class="block h-80 w-full rounded-none" />
             }
@@ -233,10 +212,7 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
           </div>
         </div>
         <div class="mt-4 flex flex-wrap items-center gap-3">
-          <div class="docs-pane flex w-full max-w-sm items-center gap-3 rounded-md py-1 pr-1 pl-4 font-mono text-[0.8125rem]">
-            <span class="min-w-0 flex-1 truncate" data-testid="code-command"><span class="text-muted-foreground select-none">$ </span>{{ codeCommand() }}</span>
-            <docs-copy-button [text]="codeCommand()" [label]="'Copy ' + codeCommand()" />
-          </div>
+          <docs-command data-testid="code-command" class="w-full max-w-sm" [command]="codeCommand()" />
           <a routerLink="/docs/cli" class="text-foreground inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">CLI guide</a>
         </div>
       </section>
@@ -250,7 +226,7 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
         <ul class="border-t">
           @for (f of families; track f.title) {
             <li class="grid gap-x-8 gap-y-1 border-b py-5 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-baseline">
-              <a [routerLink]="f.link" class="font-display text-foreground text-2xl font-medium tracking-[-0.02em] underline-offset-4 hover:underline">{{ f.title }}</a>
+              <a [routerLink]="f.link" class="font-display text-foreground text-2xl font-medium tracking-[-0.02em] underline-offset-4 hover:underline max-sm:-my-1.5 max-sm:py-1.5">{{ f.title }}</a>
               <p class="text-muted-foreground text-sm text-pretty">{{ f.text }}</p>
               <span class="text-muted-foreground font-mono text-xs tabular-nums">{{ f.count }} parts</span>
             </li>
@@ -261,9 +237,8 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
       <!-- AI tools: the path a coding agent takes. -->
       <section aria-labelledby="next-title" class="docs-sec grid items-center gap-8 px-6 py-20 sm:px-12 lg:grid-cols-2 lg:py-24">
         <div class="flex flex-col items-start gap-3">
-          <p class="docs-eyebrow">AI tools</p>
           <h2 id="next-title" class="font-display text-foreground text-3xl font-medium tracking-[-0.03em] text-balance sm:text-4xl">Agents that know Ivorie</h2>
-          <p class="text-muted-foreground max-w-[30rem] text-pretty">An MCP server, AGENTS.md and llms.txt, so coding agents write the right imports and add parts with the CLI.</p>
+          <p class="text-muted-foreground max-w-[30rem] text-pretty">An MCP server, an agent skill, AGENTS.md and llms.txt, so coding agents write the right imports and add parts with the CLI.</p>
           <a routerLink="/docs/mcp" class="text-foreground inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">Set up AI tools</a>
         </div>
         <docs-line-agents class="mx-auto w-full max-w-md" />
@@ -280,11 +255,8 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
         </div>
         <!-- One column, one width: the command and the button share both edges. -->
         <div class="flex w-full flex-col gap-3 sm:w-80">
-          <div class="docs-pane flex w-full items-center gap-3 rounded-md py-1 pr-1 pl-4 font-mono text-[0.8125rem]">
-            <span class="min-w-0 flex-1 truncate"><span class="text-muted-foreground select-none">$ </span>{{ install }}</span>
-            <docs-copy-button [text]="install" [label]="'Copy ' + install" />
-          </div>
-          <a ivButton routerLink="/docs/installation" class="w-full">Read the installation guide</a>
+          <docs-command class="w-full" [command]="install" />
+          <a ivButton routerLink="/docs/installation" class="w-full max-sm:h-11">Read the installation guide</a>
         </div>
       </section>
     </div>
@@ -295,6 +267,22 @@ export default class HomePage {
   private readonly wall = viewChild.required<ElementRef<HTMLElement>>('wall');
   protected readonly install = `${IVORIE} init`;
   protected readonly sameCode = '<button ivButton>Save</button>';
+  protected readonly create = `${IVORIE} create my-chat --template ai-chat`;
+  protected readonly agentParts = [
+    { slug: 'reasoning', label: 'Reasoning' },
+    { slug: 'plan', label: 'Plan' },
+    { slug: 'tool', label: 'Tool calls' },
+    { slug: 'sources', label: 'Sources' },
+    { slug: 'model-picker', label: 'Model picker' },
+    { slug: 'context-meter', label: 'Context meter' },
+    { slug: 'suggestions', label: 'Suggestions' },
+    { slug: 'prompt-input', label: 'Prompt input' },
+  ];
+  private static readonly shotClass = 'w-full max-sm:aspect-square max-sm:object-cover';
+  protected readonly shots = [
+    { src: 'template/ai-chat-light.svg', alt: 'The AI chat template: a thread list, a plan and a tool call waiting for approval, and an SQL file', class: `${HomePage.shotClass} max-sm:object-[37%_0] block dark:hidden` },
+    { src: 'template/ai-chat-dark.svg', alt: 'The AI chat template in dark mode', class: `${HomePage.shotClass} max-sm:object-[76%_0] hidden dark:block` },
+  ];
   protected readonly placeholderCells = [0, 1, 2, 3, 4, 5, 6, 7];
   protected readonly componentCount = PAGES.filter((p) => p.section === 'component').length;
   protected readonly themeCount = THEME_ORDER.length;
@@ -304,31 +292,8 @@ export default class HomePage {
   protected readonly release = CHANGELOG[0];
   protected readonly releaseAnchor = `v${CHANGELOG[0].version.replaceAll('.', '-')}`;
   protected readonly families = FAMILIES.map((f) => ({ ...f, count: GROUPS.find((g) => g.label === f.group)?.pages.length ?? 0 }));
-  /** Counts from the generated data. The last is a rule every part follows: no zone.js. */
-  protected readonly numbers = [
-    { value: String(this.componentCount), label: 'Components' },
-    { value: String(this.themeCount), label: 'Themes' },
-    { value: String(BLOCKS.length), label: 'Blocks' },
-    { value: '0', label: 'zone.js' },
-  ];
   private readonly codeStage = viewChild.required<ElementRef<HTMLElement>>('codeStage');
 
-  /** Keys the keyboard section lights; the label is what the keycap shows. */
-  protected readonly keys = [
-    { key: 'ArrowUp', label: '↑' },
-    { key: 'ArrowDown', label: '↓' },
-    { key: 'Enter', label: 'Enter' },
-    { key: 'Escape', label: 'Esc' },
-    { key: 'Tab', label: 'Tab' },
-  ];
-  protected readonly pressed = signal<string | null>(null);
-  private pressTimer?: ReturnType<typeof setTimeout>;
-  protected press(event: KeyboardEvent): void {
-    if (!this.keys.some((k) => k.key === event.key)) return;
-    this.pressed.set(event.key);
-    clearTimeout(this.pressTimer);
-    this.pressTimer = setTimeout(() => this.pressed.set(null), 160);
-  }
 
   /** "Code beside its result": a demo's real source (from its docs page) and the demo itself. */
   protected readonly codeTabs = [
@@ -346,8 +311,6 @@ export default class HomePage {
     },
   });
 
-  protected readonly pill =
-    'has-checked:bg-primary has-checked:text-primary-foreground text-muted-foreground hover:text-foreground has-focus-visible:outline-ring relative shrink-0 cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors duration-(--docs-dur) has-focus-visible:outline-2';
 
   constructor() {
     // The wall's dialogs, menus and popovers open in the overlay container: they get the look too.
@@ -357,6 +320,5 @@ export default class HomePage {
       this.look.attach(this.codeStage().nativeElement);
       this.look.attach(overlays.getContainerElement());
     });
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.pressTimer));
   }
 }

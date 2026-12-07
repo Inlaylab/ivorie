@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/ivorie",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Angular components with shadcn/ui's behavior, and looks of their own.",
   "license": "MIT",
   "homepage": "https://github.com/Inlaylab/ivorie#readme",
@@ -96,6 +96,12 @@
     },
     "./styles/style-sera.css": {
       "default": "./styles/style-sera.css"
+    },
+    "./styles/theme-pearl.css": {
+      "default": "./styles/theme-pearl.css"
+    },
+    "./styles/style-pearl.css": {
+      "default": "./styles/style-pearl.css"
     },
     "./styles/theme-bento.css": {
       "default": "./styles/theme-bento.css"

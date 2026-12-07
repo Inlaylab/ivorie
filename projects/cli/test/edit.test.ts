@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { ensureCssImports, relativeImport, setBodyThemeClass, setIconProvider, setMarkedSection } from '../src/edit.ts';
+import { ensureCssImports, ensureFirstLine, relativeImport, setBodyThemeClass, setIconProvider, setMarkedSection } from '../src/edit.ts';
 
 const IMPORTS = ['@import "tailwindcss";', '@import "tw-animate-css";'];
 
@@ -35,6 +35,18 @@ test('CRLF and BOM are kept', () => {
 test('ensureCssImports is idempotent', () => {
   const once = ensureCssImports('body {}\n', IMPORTS);
   assert.equal(ensureCssImports(once, IMPORTS), once);
+});
+
+test('ensureFirstLine puts the line first once, keeping the BOM and line endings', () => {
+  const css = '﻿@import "tailwindcss";\r\nbody {}\r\n';
+  const out = ensureFirstLine(css, '@layer ng-icon;');
+  assert.equal(out, '﻿@layer ng-icon;\r\n@import "tailwindcss";\r\nbody {}\r\n');
+  assert.equal(ensureFirstLine(out, '@layer ng-icon;'), out);
+  assert.equal(ensureFirstLine('', '@layer ng-icon;'), '@layer ng-icon;\n');
+});
+
+test('ensureFirstLine moves the line up when it is present further down', () => {
+  assert.equal(ensureFirstLine('@import "tailwindcss";\n@layer ng-icon;\n', '@layer ng-icon;'), '@layer ng-icon;\n@import "tailwindcss";\n');
 });
 
 const KNOWN = ['maia', 'luma', 'slate', 'glass', 'nova', 'graphite'];

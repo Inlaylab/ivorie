@@ -12,7 +12,7 @@ Ivorie is a set of Angular components with the classes, variants and behavior of
 
 - **Components.** Forms, overlays, menus, layout, data tables, charts and metrics. Each one follows its ARIA pattern and works with the keyboard.
 - **Themes.** Every component reads CSS variables and theme hooks, so one theme file changes the whole look. Your markup does not change. See [Theming](docs/theming).
-- **Blocks.** Login, sign up, sidebar, dashboard and data pages, built from the components. See [Blocks](blocks).
+- **Blocks.** Login, sign up, sidebar, dashboard, data and chat pages, built from the components. See [Blocks](blocks).
 
 ## Two ways to add it
 

@@ -20,11 +20,13 @@ Install the npm package, or copy the source into your app and own it.
 
 ## What's in it
 
-- 60 components and data parts, each with its own entry point (`@inlaylab/ivorie/button`). Your bundle gets only what you import.
-- 25 blocks: login, sign-up, sidebar, dashboard, stats, usage and status pages, wired to forms with typed outputs.
+- 92 components and data parts, each with its own entry point (`@inlaylab/ivorie/button`). Your bundle gets only what you import.
+- 45 blocks: login, sign-up, sidebar, dashboard, stats, usage, status, chat, agent, onboarding and settings pages, wired to forms with typed outputs.
+- AI chat and agents: messages, a prompt field with attachments, a scroller that follows a streaming reply, Markdown replies, reasoning, plans, tool calls with approval and sources. Bring any model; a [guide](https://inlaylab.github.io/ivorie/docs/connect-a-model) shows `fetch` and the AI SDK.
+- An AI chat app template: `npx ivorie create my-chat --template ai-chat`. See the [template guide](https://inlaylab.github.io/ivorie/docs/ai-chat-template).
 - Charts: line, area, bar, pie, radar and radial. SVG, rendered on the server, usable with the keyboard.
-- 11 themes: 7 of Ivorie's own (slate, glass, bento, midnight, clay, mono, tint) and shadcn/ui's nova, luma, mira and sera. Dials tune density, contrast, motion and more. Pick a look in the playground and install it with one command.
-- Made for AI tools: an MCP server (`npx ivorie mcp`), an `AGENTS.md` section and [llms.txt](https://inlaylab.github.io/ivorie/llms.txt).
+- 12 themes: 8 of Ivorie's own (slate, glass, bento, midnight, clay, mono, tint, pearl) and shadcn/ui's nova, luma, mira and sera. Dials tune density, contrast, motion and more. Pick a look in the playground and install it with one command.
+- Made for AI tools: an MCP server (`npx ivorie mcp`), an agent skill, an `AGENTS.md` section and [llms.txt](https://inlaylab.github.io/ivorie/llms.txt).
 - Modern Angular: signals, zoneless, OnPush, SSR with no hydration warnings. Works in standalone and NgModule apps.
 - Accessible: keyboard and ARIA follow [Radix UI](https://github.com/radix-ui/primitives), and every spec runs axe.
 
@@ -69,7 +71,7 @@ npx ivorie add login-01         # blocks land in src/app/blocks/
 
 ### AI tools
 
-`npx ivorie mcp` is an MCP server: it lets Claude Code, Cursor and others list components, read their docs and add them. `ivorie init` writes an `AGENTS.md` section. The docs are plain Markdown in [llms.txt](https://inlaylab.github.io/ivorie/llms.txt). Setup: [AI tools](https://inlaylab.github.io/ivorie/docs/mcp).
+`npx ivorie mcp` is an MCP server: it lets Claude Code, Cursor and others list components, read their docs and add them. `ivorie init` writes an `AGENTS.md` section and an Ivorie skill in `.claude/skills/ivorie/`. The docs are plain Markdown in [llms.txt](https://inlaylab.github.io/ivorie/llms.txt). Setup: [AI tools](https://inlaylab.github.io/ivorie/docs/mcp).
 
 ## Requirements
 
@@ -99,7 +101,8 @@ Read [CONTRIBUTING](CONTRIBUTING.md) before you open a PR.
 
 ## Roadmap
 
-- **2.0** New themes. Legacy themes and the 1.5 aliases are removed.
+- **1.9** Data and productivity parts, and a dashboard template.
+- **2.0** Angular 23. Legacy themes and the 1.5 names are removed.
 
 Past releases: [CHANGELOG](CHANGELOG.md). Plan and status: [ROADMAP](ROADMAP.md).
 

@@ -33,6 +33,7 @@ const VARIANT_FALLBACK_ICON: Record<ToastVariant, IconName> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
+      animate.leave="iv-leave"
       data-slot="toast"
       [attr.data-variant]="toast().variant"
       [attr.role]="assertive() ? 'alert' : 'status'"

@@ -37,19 +37,23 @@ export function createServer(cwd: string, version: string, registry?: string): M
     'list_components',
     {
       description: 'List the Ivorie Angular components and blocks, with a description of each.',
-      inputSchema: fromJsonSchema<{ query?: string; kind?: 'component' | 'block' }>({
+      inputSchema: fromJsonSchema<{ query?: string; kind?: 'component' | 'block'; category?: string }>({
         type: 'object',
         properties: {
-          query: { type: 'string', description: 'Only items whose name, title or description contains this text.' },
+          query: { type: 'string', description: 'Only items whose name, title, description or tags contain this text.' },
           kind: { type: 'string', enum: ['component', 'block'] },
+          category: { type: 'string', description: 'Only blocks of this category: ai, dashboard, data, login, sidebar or signup.' },
         },
       }),
       annotations: { readOnlyHint: true },
     },
-    async ({ query = '', kind }) => {
+    async ({ query = '', kind, category }) => {
       const q = query.toLowerCase();
       const items = (await open().list()).filter(
-        (i) => (!kind || i.kind === kind) && `${i.name} ${i.title} ${i.description}`.toLowerCase().includes(q),
+        (i) =>
+          (!kind || i.kind === kind) &&
+          (!category || i.category === category) &&
+          `${i.name} ${i.title} ${i.description} ${i.tags?.join(' ') ?? ''}`.toLowerCase().includes(q),
       );
       return text(items.map((i) => `${i.name} (${i.kind}): ${i.description}`).join('\n') || 'No match. Call list_components without a query to see everything.');
     },

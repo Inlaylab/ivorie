@@ -12,6 +12,8 @@ import { activeUsers, featureUsage, seatChanges, seats } from './data'
 export const meta = {
   title: 'Dashboard 04',
   description: 'A product usage dashboard with a floating sidebar, a line chart, a radar, a seat ring and a gain/loss bar chart.',
+  category: 'dashboard',
+  tags: ['layout', 'metrics', 'chart'],
 }
 
 /** The product usage page. */

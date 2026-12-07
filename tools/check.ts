@@ -26,15 +26,15 @@ interface Rule {
 
 export const steps: Step[] = [
   { name: 'build-ui', cmd: 'npx ng build ui' },
-  // Chart entry plus d3, gzipped, under 45 kB. Reads dist/ui.
-  { name: 'size-chart', cmd: 'node tools/size/chart.ts' },
+  // Every entry, gzipped, within its budget in tools/size/budgets.json. Reads dist/ui.
+  { name: 'size', cmd: 'node tools/size/entries.ts' },
   // Tools tests; some read dist/ui, so they run after build-ui.
   { name: 'test-tools', cmd: 'node --test "tools/**/*.test.ts"' },
   { name: 'publint', cmd: 'npx publint dist/ui --strict' },
   // Angular packages are ESM-only. The styles are CSS exports, not JS entries.
   {
     name: 'attw',
-    cmd: 'npx attw --pack dist/ui --profile esm-only --exclude-entrypoints ./styles/theme.css ./styles/theme-vega.css ./styles/theme-nova.css ./styles/theme-maia.css ./styles/theme-luma.css ./styles/theme-rhea.css ./styles/theme-glass.css ./styles/theme-lyra.css ./styles/theme-mira.css ./styles/theme-sera.css ./styles/theme-bento.css ./styles/theme-mono.css ./styles/theme-slate.css ./styles/style-slate.css ./styles/theme-graphite.css ./styles/theme-tint.css ./styles/theme-midnight.css ./styles/theme-clay.css ./styles/style-vega.css ./styles/style-nova.css ./styles/style-maia.css ./styles/style-luma.css ./styles/style-rhea.css ./styles/style-glass.css ./styles/style-lyra.css ./styles/style-mira.css ./styles/style-sera.css ./styles/style-bento.css ./styles/style-mono.css ./styles/style-graphite.css ./styles/style-tint.css ./styles/style-midnight.css ./styles/style-clay.css',
+    cmd: 'npx attw --pack dist/ui --profile esm-only --exclude-entrypoints ./styles/theme.css ./styles/theme-vega.css ./styles/theme-nova.css ./styles/theme-maia.css ./styles/theme-luma.css ./styles/theme-rhea.css ./styles/theme-glass.css ./styles/theme-lyra.css ./styles/theme-mira.css ./styles/theme-sera.css ./styles/theme-bento.css ./styles/theme-mono.css ./styles/theme-slate.css ./styles/style-slate.css ./styles/theme-graphite.css ./styles/theme-tint.css ./styles/theme-midnight.css ./styles/theme-clay.css ./styles/theme-pearl.css ./styles/style-vega.css ./styles/style-nova.css ./styles/style-maia.css ./styles/style-luma.css ./styles/style-rhea.css ./styles/style-glass.css ./styles/style-lyra.css ./styles/style-mira.css ./styles/style-sera.css ./styles/style-bento.css ./styles/style-mono.css ./styles/style-graphite.css ./styles/style-tint.css ./styles/style-midnight.css ./styles/style-clay.css ./styles/style-pearl.css',
   },
   { name: 'test-ui', cmd: 'npx ng test ui --watch=false' },
   { name: 'test-blocks', cmd: 'npx ng test blocks --watch=false' },
@@ -45,6 +45,10 @@ export const steps: Step[] = [
   { name: 'test-cli-bin', cmd: 'node --test projects/cli/test/bin.e2e.ts' },
   { name: 'publint-cli', cmd: 'npx publint dist/cli --strict' },
   { name: 'build-docs', cmd: 'node tools/docs/build.ts && npx ng build docs' },
+  // The home page's first load, gzipped, under its budget. Reads dist/docs.
+  { name: 'size-docs', cmd: 'node tools/size/docs.ts' },
+  // Every /preview/ page against the accepted screenshots in .vr/. Reads dist/docs.
+  { name: 'vr', cmd: 'node tools/vr/vr.ts' },
   // Dev build: Angular reports hydration mismatches (NG0500) only in dev mode.
   {
     name: 'smoke-ssr',
@@ -56,6 +60,14 @@ export const steps: Step[] = [
   { name: 'test-docs', cmd: 'npx ng test docs --watch=false' },
   { name: 'build-module-smoke', cmd: 'npx ng build module-smoke' },
   { name: 'test-module-smoke', cmd: 'npx ng test module-smoke --watch=false' },
+  // The `ivorie create` templates: specs, first-load JS within budget, then every route in a browser with axe.
+  { name: 'test-template', cmd: 'npx ng test ai-chat --watch=false' },
+  { name: 'build-template', cmd: 'npx ng build ai-chat' },
+  { name: 'size-template', cmd: 'node tools/size/docs.ts dist/ai-chat/browser 170' },
+  {
+    name: 'smoke-template',
+    cmd: 'npx ng build ai-chat -c development --output-path dist/ai-chat-dev && node tools/smoke/template.ts dist/ai-chat-dev',
+  },
 ];
 
 // Grep gates: a rule passes when the pattern has zero matches. Later phases append here.
@@ -87,8 +99,8 @@ export const rules: Rule[] = [
     name: 'no-dom-globals',
     pattern: DOM_GLOBALS,
     paths: ['projects/ui', 'projects/blocks'],
-    // Specs and the blocks' shared spec helpers run in jsdom.
-    exclude: /\.spec\.ts$|[\\/]blocks[\\/]testing[\\/]/,
+    // Specs and the blocks' shared spec helpers run in jsdom. Markdown is prose, not code.
+    exclude: /\.spec\.ts$|\.md$|[\\/]blocks[\\/]testing[\\/]/,
     ignoreComments: true,
   },
 ];

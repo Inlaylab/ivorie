@@ -263,6 +263,7 @@ abstract class IvMenuContentBase {
   selector: 'iv-dropdown-menu-content',
   standalone: true,
   imports: [OverlayModule],
+  host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (origin()) {
@@ -283,6 +284,7 @@ abstract class IvMenuContentBase {
           #menu
           role="menu"
           tabindex="-1"
+          animate.leave="iv-leave"
           data-slot="dropdown-menu-content"
           data-state="open"
           [class]="classes()"
@@ -600,6 +602,7 @@ export class IvDropdownMenuSubTrigger extends IvMenuItemBase implements AfterVie
   selector: 'iv-dropdown-menu-sub-content',
   standalone: true,
   imports: [OverlayModule],
+  host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (originRef()) {
@@ -617,6 +620,7 @@ export class IvDropdownMenuSubTrigger extends IvMenuItemBase implements AfterVie
           #menu
           role="menu"
           tabindex="-1"
+          animate.leave="iv-leave"
           data-slot="dropdown-menu-sub-content"
           data-state="open"
           data-side="right"

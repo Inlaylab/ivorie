@@ -70,7 +70,7 @@ test('every shadcn style has a source file and a package export', () => {
 });
 
 // Hand-made styles: tools/styles/own/<name>.css, derived over a synced style by tools/styles/derive.ts.
-const OWN_STYLES = ['glass', 'bento', 'mono', 'slate', 'tint', 'midnight', 'clay'];
+const OWN_STYLES = ['glass', 'bento', 'mono', 'slate', 'tint', 'midnight', 'clay', 'pearl'];
 
 test('every own style has a source file and a package export', () => {
   const pkg = JSON.parse(readFileSync('projects/ui/package.json', 'utf8'));

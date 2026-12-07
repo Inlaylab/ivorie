@@ -166,7 +166,9 @@
           </iv-sidebar-group>
         </iv-sidebar-content>
       </iv-sidebar>
-      <main ivSidebarInset class="min-w-0"><iv-sidebar-trigger /></main>
+      <main ivSidebarInset class="min-w-0"><iv-sidebar-trigger />  <iv-relative-time date="2026-12-01T09:00:00Z" />
+  <iv-suggestions><button ivSuggestion>Summarize</button></iv-suggestions>
+</main>
     </iv-sidebar-provider>
   </div>
 
@@ -335,4 +337,60 @@
     searchPlaceholder="Search fruits"
     valueColumnHeader="Fruit"
   />
+  <iv-message>
+    <iv-message-content>
+      <iv-bubble><iv-bubble-content>Hello from a module.</iv-bubble-content></iv-bubble>
+    </iv-message-content>
+  </iv-message>
+  <iv-marker><iv-marker-content>Today</iv-marker-content></iv-marker>
+  <iv-attachment>
+    <iv-attachment-content><iv-attachment-title>notes.pdf</iv-attachment-title></iv-attachment-content>
+  </iv-attachment>
+  <iv-message-scroller autoScroll class="h-24">
+    <iv-message-scroller-viewport>
+      <iv-message-scroller-content>
+        <iv-message-scroller-item messageId="m1">First message</iv-message-scroller-item>
+      </iv-message-scroller-content>
+    </iv-message-scroller-viewport>
+    <button ivMessageScrollerButton></button>
+  </iv-message-scroller>
+  <form ivQuestionnaire>
+    <fieldset ivQuestionnaireItem name="size" required>
+      <legend ivQuestionnaireTitle>Size?</legend>
+      <iv-questionnaire-choices>
+        <label ivQuestionnaireChoice value="s">Small</label>
+      </iv-questionnaire-choices>
+    </fieldset>
+    <button ivQuestionnaireSubmit></button>
+  </form>
+  <iv-trace>
+    <iv-trace-line><iv-trace-title>Read 3 files</iv-trace-title></iv-trace-line>
+  </iv-trace>
+  <iv-code-block>
+    <pre ivCodeBlockContent code="ng add @inlaylab/ivorie"></pre>
+  </iv-code-block>
+  <form ivPromptInput>
+    <textarea ivPromptInputTextarea></textarea>
+    <iv-prompt-input-toolbar><button ivPromptInputSubmit></button></iv-prompt-input-toolbar>
+  </form>
+  <iv-response content="A **short** reply." />
+  <iv-shimmer>Thinking</iv-shimmer>
+  <iv-context-meter used="1000" max="8000" />
+  <iv-reasoning>Checked the logs.</iv-reasoning>
+  <iv-plan [steps]="[{ title: 'Read the logs', status: 'done' }]" />
+  <iv-tool name="read_file" />
+  <iv-sources [sources]="[{ title: 'Report', url: 'https://example.com' }]" />
+  <iv-model-picker [models]="[{ id: 'fast', name: 'Fast' }]" />
+  <iv-theme-switcher />
+  <iv-color-picker />
+  <iv-date-picker />
+  <iv-editable value="Draft" aria-label="Title" />
+  <iv-file-upload><iv-file-upload-dropzone>Add a file</iv-file-upload-dropzone></iv-file-upload>
+  <textarea [ivMention]="{ '@': [{ label: 'ada', value: 'ada' }] }" aria-label="Comment"></textarea>
+  <iv-number-field aria-label="Seats" />
+  <iv-password-input aria-label="Password" />
+  <iv-rating aria-label="Score" />
+  <iv-stepper><iv-stepper-list aria-label="Steps"><iv-stepper-item><button ivStepperTrigger><iv-stepper-indicator /></button></iv-stepper-item></iv-stepper-list></iv-stepper>
+  <iv-tags-input aria-label="Tags" />
+  <iv-time-field aria-label="Time" />
 </main>

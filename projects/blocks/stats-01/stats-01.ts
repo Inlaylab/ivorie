@@ -5,6 +5,8 @@ import { kpis } from './data'
 export const meta = {
   title: 'Stats 01',
   description: 'A row of KPI cards: icon, value, change and a sparkline. One, two or four columns as the page widens.',
+  category: 'data',
+  tags: ['metrics', 'stat'],
 }
 
 /** The KPI row. Replace `kpis` with your numbers. */

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { PageHeader } from '../ui/page-header';
 import { Meta } from '@angular/platform-browser';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -8,17 +9,13 @@ import { GROUPS } from '../shell/site-nav';
 const COMPONENTS = PAGES.filter((p) => p.section === 'component');
 
 /** `/docs/components`: the components by family, as the side nav groups them, then the chart example pages. */
+
 @Component({
   selector: 'docs-components',
-  imports: [NgTemplateOutlet, RouterLink],
+  imports: [PageHeader, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="mb-12">
-      <h1 class="font-display text-foreground text-4xl font-medium tracking-[-0.03em] text-balance">Components</h1>
-      <p class="text-muted-foreground mt-2 max-w-[65ch] text-base text-pretty">
-        {{ count }} components, each with its own import path. Open one for examples and install steps.
-      </p>
-    </header>
+    <docs-page-header class="mb-12" heading="Components" [lead]="count + ' components, each with its own import path. Open one for examples and install steps.'" />
     <section aria-labelledby="all-title" class="mb-14" data-testid="components-section">
       <h2 id="all-title" class="sr-only">All components</h2>
       <div class="flex flex-col gap-12">
@@ -39,15 +36,15 @@ const COMPONENTS = PAGES.filter((p) => p.section === 'component');
           <h2 id="charts-title" class="font-display text-foreground text-xl font-medium tracking-[-0.02em]">Charts</h2>
           <span class="text-muted-foreground font-mono text-xs tabular-nums">{{ charts.length }}</span>
         </div>
-        <a routerLink="/docs/chart" class="text-muted-foreground hover:text-foreground text-sm underline-offset-4 hover:underline">How charts work</a>
+        <a routerLink="/docs/chart" class="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center text-sm underline-offset-4 hover:underline">How charts work</a>
       </div>
       <ng-container [ngTemplateOutlet]="grid" [ngTemplateOutletContext]="{ $implicit: charts }" />
     </section>
-    <!-- A hairline grid: cells on the page ground, the 1px gap shows the line color behind them. -->
+    <!-- A hairline grid: each cell draws its own 1px line into the gap, so a short last row stays clean. -->
     <ng-template #grid let-pages>
-      <ul class="grid gap-px overflow-hidden border bg-(--docs-line) sm:grid-cols-2 xl:grid-cols-3">
+      <ul class="grid gap-px p-px sm:grid-cols-2 xl:grid-cols-3">
         @for (p of pages; track p.slug) {
-          <li class="flex bg-(--docs-ground)">
+          <li class="flex ring-1 ring-(--docs-line)">
             <a
               [routerLink]="['/docs', p.slug]"
               class="hover:bg-muted focus-visible:ring-ring flex w-full flex-col gap-1 p-5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset"

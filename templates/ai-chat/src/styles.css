@@ -1,0 +1,5 @@
+/* For the Ivorie workspace only: `ivorie create` writes the app's own styles.css. */
+@import "../../../projects/ui/styles/theme.css";
+@import "../../../projects/ui/styles/theme-pearl.css";
+@source "../../../projects/ui";
+@source not "../../../projects/ui/**/*.spec.ts";

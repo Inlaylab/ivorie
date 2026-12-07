@@ -1129,14 +1129,402 @@
       @apply rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent;
     }
 
+    /* MARK: Bubble */
+    .cn-bubble {
+      @apply gap-1 data-[align=end]:self-end max-w-[80%] data-[variant=ghost]:max-w-full group-data-[align=end]/message:self-end;
+    }
+
+    .cn-bubble-content {
+      @apply rounded-none border border-transparent px-2.5 py-2 text-xs leading-relaxed [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-1 [button,a]:focus-visible:ring-ring/50 group-data-[align=end]/bubble:self-end;
+    }
+
+    .cn-bubble-variant-default {
+      @apply *:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80;
+    }
+
+    .cn-bubble-variant-secondary {
+      @apply *:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)];
+    }
+
+    .cn-bubble-variant-muted {
+      @apply *:data-[slot=bubble-content]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)];
+    }
+
+    .cn-bubble-variant-tinted {
+      @apply *:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] *:data-[slot=bubble-content]:text-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)] dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)];
+    }
+
+    .cn-bubble-variant-outline {
+      @apply *:data-[slot=bubble-content]:bg-background *:data-[slot=bubble-content]:border-border [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-input/30;
+    }
+
+    .cn-bubble-variant-ghost {
+      @apply *:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted/50 border-none;
+    }
+
+    .cn-bubble-variant-destructive {
+      @apply *:data-[slot=bubble-content]:bg-destructive/10 dark:*:data-[slot=bubble-content]:bg-destructive/20 *:data-[slot=bubble-content]:text-destructive [&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/20 dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30;
+    }
+
+    .cn-bubble-reactions {
+      @apply rounded-none ring-2 ring-card bg-muted shrink-0 gap-1 px-1.5 py-0.5 has-[button]:p-0 text-xs;
+    }
+
+    .cn-bubble-reactions-side-top {
+      @apply top-0 -translate-y-3/4;
+    }
+
+    .cn-bubble-reactions-side-bottom {
+      @apply bottom-0 translate-y-3/4;
+    }
+
+    .cn-bubble-reactions-align-start {
+      @apply left-3;
+    }
+
+    .cn-bubble-reactions-align-end {
+      @apply right-3;
+    }
+
+    .cn-bubble-group {
+      @apply gap-2;
+    }
+
+    /* MARK: Attachment */
+    .cn-attachment {
+      @apply rounded-none w-fit focus-within:ring-1 focus-within:ring-ring/50;
+    }
+
+    .cn-attachment-orientation-horizontal {
+      @apply min-w-40;
+    }
+
+    .cn-attachment-orientation-vertical {
+      @apply w-24 has-data-[slot=attachment-content]:w-30;
+    }
+
+    .cn-attachment-size-default {
+      @apply gap-2 has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-1.5 has-data-[slot=attachment-media]:p-1.5 text-xs;
+    }
+
+    .cn-attachment-size-sm {
+      @apply gap-2.5 has-data-[slot=attachment-content]:px-1.5 has-data-[slot=attachment-content]:py-1 has-data-[slot=attachment-media]:p-1 text-xs;
+    }
+
+    .cn-attachment-size-xs {
+      @apply gap-1.5 has-data-[slot=attachment-content]:px-1.5 has-data-[slot=attachment-content]:py-1 has-data-[slot=attachment-media]:p-1 text-xs rounded-none;
+    }
+
+    .cn-attachment-media {
+      @apply bg-muted text-foreground w-10 rounded-none group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-none [&_svg:not([class*='size-'])]:size-4 group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5 group-data-[orientation=vertical]/attachment:w-full group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6!;
+    }
+
+    .cn-attachment-media-variant-image {
+      @apply opacity-60 group-data-[state=idle]/attachment:opacity-100 group-data-[state=done]/attachment:opacity-100;
+    }
+
+    .cn-attachment-content {
+      @apply leading-tight group-data-[orientation=vertical]/attachment:px-1;
+    }
+
+    .cn-attachment-title {
+      @apply font-medium;
+    }
+
+    .cn-attachment-description {
+      @apply mt-0.5 text-xs;
+    }
+
+    .cn-attachment-actions {
+      @apply group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:right-3 relative z-20 group-data-[orientation=vertical]/attachment:gap-1;
+    }
+
+    .cn-attachment-group {
+      @apply gap-3 scroll-px-1 py-1;
+    }
+
+    .cn-attachment-trigger {
+      @apply absolute inset-0 z-10 outline-none;
+    }
+
+    /* MARK: Marker */
+    .cn-marker {
+      @apply gap-2 text-xs text-muted-foreground [a]:hover:text-foreground [a]:underline-offset-3 [a]:underline [&_svg:not([class*='size-'])]:size-3.5 min-h-4 text-left;
+    }
+
+    .cn-marker-variant-separator {
+      @apply before:h-px before:min-w-0 before:flex-1 before:bg-border after:h-px after:min-w-0 after:flex-1 after:bg-border before:mr-1 after:ml-1;
+    }
+
+    .cn-marker-variant-border {
+      @apply border-b border-border pb-2;
+    }
+
+    .cn-marker-icon {
+      @apply size-3.5 [&_svg:not([class*='size-'])]:size-3.5;
+    }
+
+    .cn-marker-content {
+      @apply group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:hover:text-foreground *:[a]:underline *:[a]:underline-offset-3;
+    }
+
+    /* MARK: Questionnaire */
+    .cn-questionnaire {
+      @apply gap-4;
+    }
+
+    .cn-questionnaire-progress {
+      @apply text-xs;
+    }
+
+    .cn-questionnaire-item {
+      @apply flex flex-col gap-4;
+    }
+
+    .cn-questionnaire-title {
+      @apply text-sm font-medium [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4;
+    }
+
+    .cn-questionnaire-description {
+      @apply text-xs/relaxed;
+    }
+
+    .cn-questionnaire-choices {
+      @apply gap-2;
+    }
+
+    .cn-questionnaire-choice {
+      @apply border-input hover:bg-muted/50 data-checked:bg-muted data-checked:border-foreground/30 data-invalid:border-destructive has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-ring/50 gap-2.5 rounded-none border bg-transparent px-3 py-2.5 text-xs has-[>input:focus-visible]:ring-1;
+    }
+
+    .cn-questionnaire-choice-indicator {
+      @apply border-input group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground group-data-checked/questionnaire-choice:border-primary size-4 translate-y-[--spacing(0.45)] group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 rounded-none;
+    }
+
+    .cn-questionnaire-choice-indicator-dot {
+      @apply bg-primary-foreground size-2;
+    }
+
+    .cn-questionnaire-choice-indicator-check {
+      @apply size-3.5;
+    }
+
+    .cn-questionnaire-choice-content {
+      @apply gap-0.5;
+    }
+
+    .cn-questionnaire-choice-description {
+      @apply text-muted-foreground;
+    }
+
+    .cn-questionnaire-shortcut {
+      @apply border-input bg-background text-muted-foreground size-4 translate-y-[--spacing(0.45)] group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 items-center justify-center rounded-none border font-mono text-[0.625rem] font-medium leading-none;
+    }
+
+    .cn-questionnaire-input {
+      @apply dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 disabled:bg-input/50 dark:disabled:bg-input/80 h-8 rounded-none border bg-transparent px-2.5 py-1 text-xs focus-visible:ring-1 aria-invalid:ring-1 md:text-xs;
+    }
+
+    .cn-questionnaire-error {
+      @apply mt-2 text-xs;
+    }
+
+    .cn-questionnaire-actions {
+      @apply gap-1.5 sm:min-h-8;
+    }
+
+    /* MARK: Trace */
+    .cn-trace {
+      @apply gap-2 *:has-[>[data-slot=trace-line]]:rounded-none *:has-[>[data-slot=trace-line]]:focus-visible:ring-1 *:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50;
+    }
+
+    .cn-trace-collapsible-trigger {
+      @apply gap-1 rounded-none focus-visible:ring-1 focus-visible:ring-ring/50;
+    }
+
+    .cn-trace-line {
+      @apply gap-2 text-xs;
+    }
+
+    .cn-trace-icon {
+      @apply size-3.5 [&_svg:not([class*='size-'])]:size-3.5 [[data-slot=trace-title]~&]:-ml-1;
+    }
+
+    .cn-trace-collapsible-content {
+      @apply duration-200;
+    }
+
+    .cn-trace-collapsible-content-inner {
+      @apply mt-2 mb-1 ml-[calc(--spacing(1.75)-1px)] border-l pr-1 pl-3.75 leading-relaxed;
+    }
+
+    /* MARK: Code Block */
+    .cn-code-block {
+      @apply rounded-none text-sm data-[size=sm]:text-xs has-[>[data-slot=code-block-content]:focus-visible]:ring-1 has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50;
+    }
+
+    .cn-code-block-variant-default {
+      @apply border border-input text-foreground dark:bg-input/30 has-[>[data-slot=code-block-content]:focus-visible]:border-ring;
+    }
+
+    .cn-code-block-variant-destructive {
+      @apply border border-destructive/30 text-destructive dark:border-destructive/40;
+    }
+
+    .cn-code-block-header {
+      @apply gap-2 px-3 pt-3 text-muted-foreground group-data-[variant=destructive]/code-block:text-destructive group-data-[size=sm]/code-block:px-2 group-data-[size=sm]/code-block:pt-2;
+    }
+
+    .cn-code-block-footer {
+      @apply gap-2 px-3 pb-3 text-muted-foreground group-data-[size=sm]/code-block:px-2 group-data-[size=sm]/code-block:pb-2;
+    }
+
+    .cn-code-block-title {
+      @apply font-sans text-xs font-medium text-foreground group-data-[variant=destructive]/code-block:text-destructive *:[svg]:me-1.5 [&_svg:not([class*='size-'])]:size-3.5;
+    }
+
+    .cn-code-block-actions {
+      @apply -my-1 -me-1.5 gap-1 [[data-slot=code-block]>&]:m-0 [[data-slot=code-block]>&]:top-2 [[data-slot=code-block]>&]:end-2 group-data-[size=sm]/code-block:[[data-slot=code-block]>&]:top-1.5 group-data-[size=sm]/code-block:[[data-slot=code-block]>&]:end-1.5 [[data-slot=code-block]>&]:*:[button]:bg-background [[data-slot=code-block]>&]:*:[button]:ring-1 [[data-slot=code-block]>&]:*:[button]:ring-foreground/10;
+    }
+
+    .cn-code-block-copy-button {
+    }
+
+    .cn-code-block-content {
+      @apply px-3 py-3 leading-relaxed group-has-data-[slot=code-block-header]/code-block:pt-2 group-has-data-[slot=code-block-footer]/code-block:pb-2 group-data-[size=sm]/code-block:px-2 group-data-[size=sm]/code-block:py-2 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5;
+    }
+
+    .cn-code-block-line {
+      @apply -mx-3 px-3 in-data-numbered:gap-x-3 before:min-w-6 before:text-end before:text-muted-foreground after:start-1 after:text-muted-foreground group-data-[size=sm]/code-block:-mx-2 group-data-[size=sm]/code-block:px-2;
+    }
+
+    .cn-code-block-line-variant-highlighted {
+      @apply bg-muted;
+    }
+
+    .cn-code-block-line-variant-added {
+      @apply bg-muted after:content-['+'];
+    }
+
+    .cn-code-block-line-variant-removed {
+      @apply bg-destructive/10 after:text-destructive after:content-['−'];
+    }
+
+    /* MARK: Message Scroller */
+    .cn-message-scroller-content {
+      @apply gap-6;
+    }
+
+    /* MARK: Message */
+    .cn-message {
+      @apply text-xs gap-1.5;
+    }
+
+    .cn-message-avatar {
+      @apply min-w-8 group-has-data-[slot=message-footer]/message:-translate-y-8;
+    }
+
+    .cn-message-content {
+      @apply gap-2 group-data-[align=end]/message:*:data-slot:self-end;
+    }
+
+    .cn-message-header {
+      @apply text-xs font-medium text-muted-foreground px-2.5 group-has-data-[variant=ghost]/message:px-0;
+    }
+
+    .cn-message-footer {
+      @apply text-xs font-medium text-muted-foreground px-2.5 group-has-data-[variant=ghost]/message:px-0;
+    }
+
+    .cn-message-group {
+      @apply gap-1.5;
+    }
+
     /* MARK: Bar List */
     .cn-bar-list-bar {
       @apply bg-primary/15 rounded-md;
     }
 
+    /* MARK: Citation */
+    .cn-citation {
+      @apply bg-muted text-muted-foreground hover:bg-primary hover:text-primary-foreground rounded-sm px-1;
+    }
+
+    /* MARK: Color Picker */
+    .cn-color-picker {
+      @apply gap-3;
+    }
+
+    .cn-color-picker-area {
+      @apply inset-ring-foreground/10 rounded-lg inset-ring;
+    }
+
+    .cn-color-picker-thumb {
+      @apply border-background ring-foreground/25 focus-visible:ring-ring/50 size-4 rounded-full border-2 shadow-sm ring-1 outline-none focus-visible:ring-3;
+    }
+
+    .cn-color-picker-hue {
+      @apply [&_[data-slot=slider-track]]:inset-ring-foreground/10 [&_[data-slot=slider-track]]:h-3 [&_[data-slot=slider-track]]:rounded-full [&_[data-slot=slider-track]]:inset-ring;
+    }
+
+    .cn-color-picker-alpha {
+      @apply [&_[data-slot=slider-track]]:inset-ring-foreground/10 [&_[data-slot=slider-track]]:h-3 [&_[data-slot=slider-track]]:rounded-full [&_[data-slot=slider-track]]:inset-ring;
+    }
+
+    .cn-color-picker-field {
+      @apply gap-1.5;
+    }
+
+    .cn-color-picker-label {
+      @apply text-muted-foreground text-xs;
+    }
+
+    .cn-color-picker-swatches {
+      @apply gap-1.5;
+    }
+
+    .cn-color-picker-swatch {
+      @apply inset-ring-foreground/10 focus-visible:ring-ring/50 aria-pressed:ring-ring aria-pressed:ring-offset-background size-6 rounded-md inset-ring outline-none focus-visible:ring-3 disabled:pointer-events-none aria-pressed:ring-2 aria-pressed:ring-offset-2;
+    }
+
+    .cn-color-picker-chip {
+      @apply inset-ring-foreground/10 rounded-sm inset-ring;
+    }
+
+    .cn-color-picker-trigger {
+      @apply font-normal;
+    }
+
+    /* MARK: Date Picker */
+    .cn-date-picker-presets {
+      @apply gap-1 border-b p-2 sm:border-r sm:border-b-0;
+    }
+
     /* MARK: Delta */
     .cn-delta {
       @apply rounded-md px-1.5 py-0.5 text-xs font-medium data-[tone=good]:bg-emerald-500/12 data-[tone=good]:text-emerald-700 dark:data-[tone=good]:text-emerald-400 data-[tone=bad]:bg-destructive/10 data-[tone=bad]:text-destructive data-[tone=neutral]:bg-muted data-[tone=neutral]:text-muted-foreground;
+    }
+
+    /* MARK: Editable */
+    .cn-editable-preview {
+      @apply hover:bg-muted focus-visible:ring-ring/50 data-placeholder:text-muted-foreground min-h-8 rounded-md px-2.5 py-1 text-sm outline-none focus-visible:ring-3 disabled:opacity-50;
+    }
+
+    /* MARK: File Upload */
+    .cn-file-upload {
+      @apply gap-3;
+    }
+
+    .cn-file-upload-dropzone {
+      @apply border-input text-muted-foreground hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-ring/50 data-dragging:border-ring data-dragging:bg-muted/50 gap-2 rounded-xl border border-dashed p-6 text-sm transition-colors focus-visible:ring-3 data-disabled:opacity-50 data-disabled:hover:bg-transparent;
+    }
+
+    .cn-file-upload-list {
+      @apply gap-2;
+    }
+
+    .cn-file-upload-progress {
+      @apply mt-1.5 h-1;
     }
 
     /* MARK: Gauge */
@@ -1146,6 +1534,11 @@
 
     .cn-gauge-scale {
       @apply text-muted-foreground text-[0.625rem] tabular-nums;
+    }
+
+    /* MARK: Mention */
+    .cn-mention-item-description {
+      @apply text-muted-foreground text-xs;
     }
 
     /* MARK: Meter */
@@ -1159,6 +1552,82 @@
 
     .cn-meter-fill {
       @apply bg-primary rounded-full;
+    }
+
+    /* MARK: Number Field */
+    .cn-number-field-input {
+      @apply text-center tabular-nums;
+    }
+
+    /* MARK: Password Input */
+    .cn-password-input {
+      @apply text-sm;
+    }
+
+    .cn-password-input-rules {
+      @apply text-muted-foreground gap-1 text-xs;
+    }
+
+    .cn-password-input-rule {
+      @apply data-met:text-foreground transition-colors;
+    }
+
+    /* MARK: Plan */
+    .cn-plan {
+      @apply bg-card text-card-foreground gap-3 rounded-xl border p-4;
+    }
+
+    /* MARK: Prompt Input */
+    .cn-prompt-input {
+      @apply bg-background dark:bg-input/30 border-input rounded-xl border shadow-xs transition-[color,box-shadow] has-[[data-slot=prompt-input-textarea]:focus-visible]:border-ring has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-ring/50 has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-3 data-dragging:border-ring data-dragging:bg-muted/50 data-disabled:opacity-50;
+    }
+
+    .cn-prompt-input-attachments {
+      @apply px-3 pt-3;
+    }
+
+    .cn-prompt-input-textarea {
+      @apply placeholder:text-muted-foreground px-3 py-2.5 text-base md:text-sm;
+    }
+
+    .cn-prompt-input-toolbar {
+      @apply gap-2 p-2 pt-0;
+    }
+
+    /* MARK: Rating */
+    .cn-rating {
+      @apply focus-visible:ring-ring/50 data-disabled:opacity-50 gap-1 rounded-sm outline-none focus-visible:ring-3;
+    }
+
+    .cn-rating-item {
+      @apply size-5;
+    }
+
+    .cn-rating-icon {
+      @apply text-muted-foreground/40;
+    }
+
+    .cn-rating-icon-fill {
+      @apply text-primary fill-current;
+    }
+
+    /* MARK: Reasoning */
+    .cn-reasoning {
+      @apply leading-relaxed;
+    }
+
+    .cn-reasoning-content {
+      @apply text-muted-foreground mt-2 border-l-2 pl-3;
+    }
+
+    /* MARK: Response */
+    .cn-response {
+      @apply text-sm leading-relaxed [&_:is(p,ul,ol,pre,blockquote,table,h1,h2,h3,h4,hr)]:my-3 [&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_:is(h1,h2,h3,h4)]:font-heading [&_:is(h1,h2,h3,h4)]:font-medium [&_h1]:text-xl [&_h2]:text-lg [&_h3]:text-base [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:pl-6 [&_li+li]:mt-1 [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_pre]:bg-muted [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:p-3 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_table]:w-full [&_table]:text-left [&_:is(th,td)]:border-b [&_:is(th,td)]:px-2 [&_:is(th,td)]:py-1.5 [&_th]:font-medium [&_hr]:border-border;
+    }
+
+    /* MARK: Sources */
+    .cn-sources {
+      @apply leading-relaxed;
     }
 
     /* MARK: Sparkline */
@@ -1187,6 +1656,67 @@
       @apply text-muted-foreground text-xs;
     }
 
+    /* MARK: Stepper */
+    .cn-stepper-trigger {
+      @apply focus-visible:ring-ring/50 rounded-md transition-[color,box-shadow] focus-visible:ring-[3px] aria-disabled:opacity-50;
+    }
+
+    .cn-stepper-indicator {
+      @apply bg-background text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-primary data-[state=completed]:bg-primary data-[state=completed]:border-primary data-[state=completed]:text-primary-foreground data-[state=invalid]:border-destructive data-[state=invalid]:text-destructive size-8 rounded-full border text-sm font-medium [&_svg]:size-4;
+    }
+
+    .cn-stepper-title {
+      @apply text-sm font-medium;
+    }
+
+    .cn-stepper-description {
+      @apply text-muted-foreground text-xs;
+    }
+
+    .cn-stepper-separator {
+      @apply bg-border data-[completed=true]:bg-primary rounded-full data-[orientation=vertical]:ms-4;
+    }
+
+    /* MARK: Suggestions */
+    .cn-suggestions {
+      @apply gap-2;
+    }
+
+    /* MARK: Tags Input */
+    .cn-tags-input {
+      @apply border-input dark:bg-input/30 has-[[data-slot=tags-input-input]:focus-visible]:border-ring has-[[data-slot=tags-input-input]:focus-visible]:ring-ring/50 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-destructive/20 dark:has-[[aria-invalid=true]]:ring-destructive/40 data-disabled:bg-input/50 dark:data-disabled:bg-input/80 min-h-8 rounded-lg border px-1.5 py-1 text-base transition-colors data-disabled:opacity-50 has-[[data-slot=tags-input-input]:focus-visible]:ring-3 has-[[aria-invalid=true]]:ring-3 md:text-sm;
+    }
+
+    .cn-tags-input-item {
+      @apply pr-1 focus-visible:ring-ring/50 focus-visible:ring-[3px];
+    }
+
+    .cn-tags-input-remove {
+      @apply hover:bg-foreground/10 size-4 rounded-full opacity-70 hover:opacity-100;
+    }
+
+    .cn-tags-input-input {
+      @apply placeholder:text-muted-foreground h-6 px-1;
+    }
+
+    /* MARK: Time Field */
+    .cn-time-field {
+      @apply gap-0.5 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-ring/50 has-[:focus-visible]:ring-3 data-disabled:cursor-not-allowed data-disabled:opacity-50;
+    }
+
+    .cn-time-field-segment {
+      @apply focus:bg-accent focus:text-accent-foreground data-placeholder:text-muted-foreground min-w-[2ch] rounded-sm px-0.5;
+    }
+
+    /* MARK: Tool */
+    .cn-tool {
+      @apply bg-card text-card-foreground rounded-xl border p-3;
+    }
+
+    .cn-tool-pre {
+      @apply bg-muted max-h-64 rounded-lg p-3 font-mono text-xs;
+    }
+
     /* MARK: Tracker */
     .cn-tracker-bar {
       @apply rounded-[2px] data-[status=ok]:bg-[var(--tracker-ok,var(--color-emerald-500))] data-[status=warn]:bg-orange-500 dark:data-[status=warn]:bg-orange-400 data-[status=error]:bg-destructive data-[status=none]:bg-muted;
@@ -1198,6 +1728,8 @@
     .cn-alert-dialog-action {}
     .cn-alert-dialog-cancel {}
     .cn-alert-dialog-footer {}
+    .cn-attachment-action {}
+    .cn-attachment-media-variant-icon {}
     .cn-avatar-group {}
     .cn-bar-list {}
     .cn-bar-list-label {}
@@ -1211,6 +1743,8 @@
     .cn-card-action {}
     .cn-carousel {}
     .cn-chart {}
+    .cn-code-block-code {}
+    .cn-code-block-line-variant-default {}
     .cn-combobox-chip-indicator-icon {}
     .cn-combobox-chip-input {}
     .cn-combobox-clear {}
@@ -1235,8 +1769,13 @@
     .cn-gauge-value {}
     .cn-input-otp-caret {}
     .cn-input-otp-input {}
+    .cn-marker-variant-default {}
     .cn-menu-target {}
     .cn-menu-translucent {}
+    .cn-message-scroller {}
+    .cn-message-scroller-button {}
+    .cn-message-scroller-item {}
+    .cn-message-scroller-viewport {}
     .cn-meter {}
     .cn-meter-header {}
     .cn-meter-label {}
@@ -1247,6 +1786,9 @@
     .cn-pagination-link {}
     .cn-pagination-next-text {}
     .cn-pagination-previous-text {}
+    .cn-questionnaire-choice-input {}
+    .cn-questionnaire-choice-label {}
+    .cn-questionnaire-choice-shortcut {}
     .cn-resizable-handle {}
     .cn-resizable-panel-group {}
     .cn-rtl-flip {}
@@ -1260,6 +1802,9 @@
     .cn-stat-header {}
     .cn-tabs-list-variant-default {}
     .cn-tabs-list-variant-line {}
+    .cn-trace-collapsible {}
+    .cn-trace-description {}
+    .cn-trace-title {}
     .cn-tracker {}
     .cn-tracker-tooltip {}
   }

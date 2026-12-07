@@ -46,7 +46,7 @@ export const navMain: NavSection[] = [
       { title: 'Components', url: 'components' },
       { title: 'File Conventions', url: 'file-conventions' },
       { title: 'Functions', url: 'functions' },
-      { title: 'next.config.js Options', url: 'next-config-js-options' },
+      { title: 'Configuration Options', url: 'configuration-options' },
       { title: 'CLI', url: 'cli' },
       { title: 'Edge Runtime', url: 'edge-runtime' },
     ],
@@ -56,10 +56,10 @@ export const navMain: NavSection[] = [
     url: 'architecture',
     items: [
       { title: 'Accessibility', url: 'accessibility' },
-      { title: 'Fast Refresh', url: 'fast-refresh' },
-      { title: 'Next.js Compiler', url: 'next-js-compiler' },
+      { title: 'Live Reload', url: 'live-reload' },
+      { title: 'Compiler', url: 'compiler' },
       { title: 'Supported Browsers', url: 'supported-browsers' },
-      { title: 'Turbopack', url: 'turbopack' },
+      { title: 'Bundler', url: 'bundler' },
     ],
   },
   {

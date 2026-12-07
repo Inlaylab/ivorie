@@ -105,7 +105,7 @@ test('themeDials matches the dial table; legacy themes listed', () => {
 
 test('themes: one per theme file, default is slate, each resolves and only sets dials its theme takes', () => {
   const index = JSON.parse(readFileSync(join(dirA, 'index.json'), 'utf8'));
-  assert.deepEqual([...THEME_ORDER], ['slate', 'glass', 'bento', 'midnight', 'clay', 'mono', 'tint', 'nova', 'luma', 'mira', 'sera']);
+  assert.deepEqual([...THEME_ORDER], ['slate', 'glass', 'bento', 'midnight', 'clay', 'mono', 'tint', 'pearl', 'nova', 'luma', 'mira', 'sera']);
   assert.deepEqual(Object.keys(index.presets).sort(), ['default', 'graphite', ...THEME_ORDER].sort());
   assert.deepEqual(index.presets.default, index.presets.slate);
   // graphite: the 1.5 name, kept for 1.5 CLIs until 2.0.

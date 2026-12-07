@@ -18,7 +18,7 @@ import type { TocItem } from '../content/types';
               <a
                 [routerLink]="[]"
                 [fragment]="item.id"
-                class="text-muted-foreground hover:text-foreground hover:border-foreground -ml-px block truncate border-l border-transparent py-1 pl-3 transition-colors"
+                class="text-muted-foreground hover:text-foreground hover:border-foreground -ml-px block truncate border-l border-transparent py-1 pl-3 transition-colors max-xl:py-3"
                 [class.pl-6]="item.level === 3"
                 [attr.title]="item.text"
                 >{{ item.text }}</a

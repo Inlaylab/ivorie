@@ -28,7 +28,7 @@ describe('BlockPage', () => {
     const { el, fixture } = await render();
     expect(el.querySelector('h1')!.textContent).toContain('Login 01');
     expect(el.querySelector('iframe')!.getAttribute('src')).toMatch(/^preview\/block\/login-01\?preset=/);
-    expect(el.querySelector('[data-testid="command"]')!.textContent!.trim()).toBe('npx ivorie@1.7 add login-01');
+    expect(el.querySelector('[data-testid="command"] [data-slot=command-value]')!.textContent!.trim()).toBe('npx ivorie@1.8 add login-01');
     [...el.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) => t.textContent!.trim() === 'Code')!.click();
     await fixture.whenStable();
     await new Promise((r) => setTimeout(r, 50));

@@ -6,6 +6,8 @@ import { LoginForm, LoginValue } from './components/login-form'
 export const meta = {
   title: 'Login 02',
   description: 'A two-column login page with a cover panel and a GitHub button.',
+  category: 'login',
+  tags: ['auth', 'sign in', 'form'],
 }
 
 /** The page. Replace the handlers with your auth calls. */

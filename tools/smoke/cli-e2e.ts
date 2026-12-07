@@ -125,9 +125,10 @@ try {
   if (added.isError || !existsSync(join(cliApp, 'src/app/ui/dialog/dialog.ts'))) failures.push(`mcp: add_components failed:\n${added.text}`);
   await mcp.close();
   for (const [, cmd] of added.text.matchAll(/^note {2}((?:npm|pnpm|yarn|bun) .+)$/gm)) run(cmd, cliApp);
-  run('npx ivorie add button login-01 dashboard-01', cliApp);
+  run('npx ivorie add button login-01 dashboard-01 chat-02', cliApp);
   writeApp(cliApp, './ui');
   withBlock(cliApp, 'login-01', 'Login01');
+  withBlock(cliApp, 'chat-02', 'Chat02');
 
   // 2. npm package, following installation.md, on the default theme (slate), like the CLI app.
   const npmApp = newApp('npm-app', cliMajor);
@@ -145,7 +146,7 @@ try {
   run('npx ng build', cliApp);
   run('npx ng build', npmApp);
 
-  // The login-01 block adds buttons after the app's own three; compare only those three.
+  // The login-01 and chat-02 blocks add buttons after the app's own three; compare only those three.
   const [a, b] = [buttonClasses(cliApp, 'cli-app').slice(0, 3), buttonClasses(npmApp, 'npm-app')];
   if (a.length !== 3) failures.push(`cli-app: expected 3 buttons, found ${a.length}`);
   if (JSON.stringify(a) !== JSON.stringify(b)) failures.push(`button classes differ:\n  cli: ${a.join(' | ')}\n  npm: ${b.join(' | ')}`);

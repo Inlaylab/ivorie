@@ -3,7 +3,7 @@
 } @else {
   <iv-sidebar-provider class="docs-shell flex-col">
     <docs-site-header [docs]="docs()" />
-    <div class="flex flex-1">
+    <div class="flex flex-1" [class.docs-frame]="docs()">
       <!-- Class, not @if: the server and the client must render the same markup. -->
       <div class="contents" [class.hidden]="!docs()">
         <iv-sidebar>

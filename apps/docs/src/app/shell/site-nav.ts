@@ -11,7 +11,7 @@ import { PAGES } from '../../generated/pages';
 const KINDS: { label: string; slugs: string[] }[] = [
   {
     label: 'Forms and inputs',
-    slugs: ['button', 'button-group', 'calendar', 'checkbox', 'combobox', 'field', 'input', 'input-otp', 'native-select', 'radio-group', 'select', 'select-picker', 'slider', 'switch', 'toggle', 'toggle-group'],
+    slugs: ['button', 'button-group', 'calendar', 'checkbox', 'color-picker', 'combobox', 'date-picker', 'editable', 'field', 'file-upload', 'input', 'input-otp', 'mention', 'native-select', 'number-field', 'password-input', 'radio-group', 'rating', 'select', 'select-picker', 'slider', 'switch', 'tags-input', 'time-field', 'toggle', 'toggle-group'],
   },
   {
     label: 'Overlays and menus',
@@ -19,9 +19,10 @@ const KINDS: { label: string; slugs: string[] }[] = [
   },
   {
     label: 'Layout and navigation',
-    slugs: ['accordion', 'aspect-ratio', 'breadcrumb', 'card', 'carousel', 'collapsible', 'item', 'navigation-menu', 'pagination', 'resizable', 'scroll-area', 'separator', 'sidebar', 'tabs'],
+    slugs: ['accordion', 'aspect-ratio', 'breadcrumb', 'card', 'carousel', 'collapsible', 'item', 'navigation-menu', 'pagination', 'resizable', 'scroll-area', 'separator', 'sidebar', 'stepper', 'tabs', 'theme-switcher'],
   },
-  { label: 'Data display', slugs: ['avatar', 'badge', 'chart', 'data-table', 'empty', 'icon', 'kbd', 'table'] },
+  { label: 'Data display', slugs: ['avatar', 'badge', 'chart', 'data-table', 'empty', 'icon', 'kbd', 'relative-time', 'table'] },
+  { label: 'AI', slugs: ['attachment', 'bubble', 'code-block', 'context-meter', 'marker', 'message', 'message-scroller', 'model-picker', 'plan', 'prompt-input', 'questionnaire', 'reasoning', 'response', 'shimmer', 'sources', 'suggestions', 'tool', 'trace'] },
   { label: 'Metrics', slugs: ['bar-list', 'delta', 'gauge', 'meter', 'sparkline', 'stat', 'tracker'] },
   { label: 'Feedback', slugs: ['alert', 'progress', 'skeleton', 'spinner'] },
 ];
@@ -35,17 +36,19 @@ const ICONS: Record<string, string> = {
   cli: 'm5 8 4 4-4 4m7 0h7M4 4h16v16H4z',
   mcp: 'M9 2v6m6-6v6M6 8h12v4a6 6 0 0 1-12 0V8Zm6 10v4',
   components: 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',
-  // Lucide (ISC) shapes: book-open, square-check, server, accessibility.
+  // Lucide (ISC) shapes: book-open, square-check, server, accessibility, message-square.
   introduction: 'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z',
   forms: 'M4 4h16v16H4zm5 8 2 2 4-4',
   'server-rendering': 'M4 3h16v8H4zm0 10h16v8H4zM8 7h.01M8 17h.01',
   accessibility: 'M12 4h.01M7 9h10m-5 0v4l-3 7m3-7 3 7',
+  'connect-a-model': 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+  'ai-chat-template': 'M3 3h18v18H3zm0 6h18M9 21V9',
 };
 
 export const GROUPS: { label: string; pages: { slug: string; title: string; soon?: boolean }[] }[] = [
   {
     label: 'Get started',
-    pages: [...PAGES.filter((p) => p.section === 'guide' && p.group === 'start'), { slug: 'components', title: 'All components', soon: false }],
+    pages: [...PAGES.filter((p) => p.section === 'guide' && p.group === 'start')],
   },
   { label: 'Guides', pages: PAGES.filter((p) => p.section === 'guide' && p.group !== 'start') },
   ...KINDS.map((k) => ({ label: k.label, pages: components.filter((p) => k.slugs.includes(p.slug)) })),
@@ -67,14 +70,14 @@ export const GROUPS: { label: string; pages: { slug: string; title: string; soon
           type="search"
           aria-label="Filter pages"
           placeholder="Filter pages"
-          class="bg-(--docs-pane-solid) placeholder:text-muted-foreground focus-visible:ring-ring/40 focus-visible:border-ring h-8 w-full rounded-full border pr-3 pl-8 text-[0.8125rem] outline-none focus-visible:ring-[3px]"
+          class="bg-(--docs-pane-solid) placeholder:text-muted-foreground focus-visible:ring-ring/40 focus-visible:border-ring h-8 w-full rounded-(--docs-radius) border pr-3 pl-8 text-[0.8125rem] outline-none max-md:h-11 max-md:text-base focus-visible:ring-[3px]"
           [value]="query()"
           (input)="query.set($any($event.target).value)"
         />
       </div>
       @for (group of groups(); track group.label) {
         <iv-sidebar-group class="py-1">
-          <iv-sidebar-group-label class="text-muted-foreground px-3 font-mono text-[0.6875rem] tracking-[0.08em] uppercase">{{ group.label }}</iv-sidebar-group-label>
+          <iv-sidebar-group-label class="text-muted-foreground px-3 text-xs font-medium">{{ group.label }}</iv-sidebar-group-label>
           <iv-sidebar-group-content>
             <ul ivSidebarMenu class="gap-px">
               @for (page of group.pages; track page.slug) {
@@ -83,14 +86,11 @@ export const GROUPS: { label: string; pages: { slug: string; title: string; soon
                     [routerLink]="['/docs', page.slug]"
                     routerLinkActive="docs-nav-active !text-foreground"
                     ariaCurrentWhenActive="page"
-                    class="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring group flex h-8 items-center gap-2.5 rounded-lg px-3 text-[0.8125rem] font-medium transition-colors outline-none focus-visible:ring-2"
+                    class="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring group flex h-8 items-center gap-2.5 rounded-lg px-3 text-[0.8125rem] max-md:h-11 max-md:text-sm font-medium transition-colors outline-none focus-visible:ring-2"
                     (click)="closeOnMobile()"
                   >
                     @if (icons[page.slug]; as d) {
                       <svg class="size-4 shrink-0 opacity-80 group-[.docs-nav-active]:text-(--brand) group-[.docs-nav-active]:opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="d" /></svg>
-                    } @else {
-                      <!-- The brand dot marks the open page. -->
-                      <span data-testid="nav-mark" class="bg-(--brand) hidden size-1.5 shrink-0 rounded-full group-[.docs-nav-active]:block" aria-hidden="true"></span>
                     }
                     {{ page.title }}
                     @if (page.soon) {

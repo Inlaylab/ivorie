@@ -38,9 +38,11 @@ describe('ComponentsPage', () => {
 
   it('lays pages out in a hairline grid, not rounded cards', async () => {
     const el = await render();
+    // Each cell draws its own line: a short last row must not show a block of line color.
     for (const ul of el.querySelectorAll('ul')) {
       expect(ul.className).toContain('gap-px');
-      expect(ul.className).toContain('bg-(--docs-line)');
+      expect(ul.className).not.toContain('bg-(--docs-line)');
+      for (const li of ul.children) expect(li.className).toContain('ring-(--docs-line)');
     }
     for (const a of el.querySelectorAll('li a')) expect(a.className).not.toMatch(/rounded/);
   });

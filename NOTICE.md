@@ -2,7 +2,7 @@
 
 Ivorie is built on the work of these open-source projects:
 
-- **shadcn/ui** — design, Tailwind classes, component patterns and the style files (`styles/style-*.css`, from `registry/styles/`). MIT License. https://github.com/shadcn-ui/ui
+- **shadcn/ui** — design, Tailwind classes, component patterns, the style files (`styles/style-*.css`, from `registry/styles/`), and the scroll and questionnaire logic of `message-scroller` and `questionnaire` (from `packages/react`). MIT License. https://github.com/shadcn-ui/ui
 - **solid-glass** — ideas for the glass style (`styles/style-glass.css`): edges drawn with light, thickness by depth, neutral panes. MIT License. https://github.com/deeplethe/solid-glass
 - **Radix UI** — accessibility and keyboard patterns. MIT License. https://github.com/radix-ui/primitives
 - **Lucide** — icons (`@inlaylab/ivorie/icon`). ISC License. https://github.com/lucide-icons/lucide

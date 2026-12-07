@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseTheme, renderTheme } from '../../projects/cli/src/theme.ts';
+import { LAYER_FIRST, parseTheme, renderTheme } from '../../projects/cli/src/theme.ts';
 
 const css = readFileSync('projects/ui/styles/theme.css', 'utf8');
 
@@ -16,9 +16,15 @@ test('parseTheme reads light and dark vars', () => {
   assert.doesNotMatch(parts.base, /:root \{|\n\.dark \{/);
 });
 
-test('CLI form drops the package imports', () => {
+// ng-icon colors the icon in `@layer ng-icon`, declared when its component style loads, after Tailwind's
+// layers: it would beat `text-*` utilities. Declared first, it loses to them.
+test('the package theme declares the ng-icon layer before Tailwind', () => {
+  assert.ok(css.startsWith(`${LAYER_FIRST}\n@import "tailwindcss";`));
+});
+
+test('CLI form drops the package imports and the layer line (the app styles file carries them)', () => {
   const out = renderTheme(parseTheme(css), { imports: false });
-  assert.doesNotMatch(out, /@import "tailwindcss"|@import "tw-animate-css"/);
+  assert.doesNotMatch(out, /@import "tailwindcss"|@import "tw-animate-css"|@layer ng-icon/);
   assert.match(out, /:root \{\n  --background: /);
 });
 

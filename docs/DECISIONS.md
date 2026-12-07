@@ -37,7 +37,10 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - Carousel uses CSS scroll-snap, not embla: no dependency, native touch and wheel, plain SSR. No loop or autoplay. The gutter stays before each slide until 2.0, because moving it breaks custom gutters. (since 2026-11-02, gutter 2026-11-26)
 - Data table is five standalone features (`ivFilter`, `ivSort`, `ivPagination`, `ivRowSelection`, `ivColumnVisibility`), rows in and rows out, with `manual` for server mode. `ivDataTable` is an optional bundle. (since 2026-11-05)
 - Charts are SVG parts on `d3-scale` + `d3-shape`, on the shadcn/Recharts model. The chart entry stays under 45 kB gzipped (about 41 kB today). A chart config `icon` is any Angular component, so the entry has no icon dependency. (since 2026-11-11)
-- AI parts and Typography are in the backlog, not in a release. (since 2026-11-23)
+- AI parts ship in 1.8: chat and agents together, with the AI chat template. Typography ships in 1.10. (since 2026-12-08)
+- Code blocks ship no highlighter. `provideIvHighlighter(fn)` returns tokens, not HTML: Ivorie renders them as text, so a highlighter can't inject markup and no `bypassSecurityTrust` is needed. (since 2026-12-07)
+- `prompt-input` uses the AI SDKs' status names (`ready`, `submitted`, `streaming`, `error`), so an app passes its chat status straight through. It emits `{ text, files }` and clears itself; sending is the app's job. (since 2026-12-07)
+- `response` takes a Markdown function that returns HTML, not tokens, and binds it with `[innerHTML]` so Angular's sanitizer always runs. Ivorie ships no parser: the app picks one and its size. (since 2026-12-07)
 
 ## Icons
 
@@ -88,6 +91,8 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - `add` warns when the app's theme file lacks the rules a data part needs, instead of shipping fallback colors in the component. (since 2026-11-26)
 - `shadcn add` is checked only by the ubuntu `cli-e2e` CI job: on Windows the shadcn CLI reads `D:\` as a URL scheme. (since 2026-10-29)
 
+- A template is a workspace project in `templates/<name>/` that imports from `@inlaylab/ivorie/*`, so the gates build and test it. `ivorie create` writes the project files itself, then copies the parts in with `init` and `add`: the app depends on no Ivorie package. Its budget is first-load JS (170 kB gz) with an axe run in a browser, not Lighthouse. (since 2026-12-08)
+
 ## Docs site
 
 - `apps/docs` is the docs and the playground, with SSR from day one, to find SSR bugs early. (since 2026-10-23)
@@ -107,7 +112,10 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - Unit specs run on jsdom with Vitest and mock layout sizes. No Vitest browser mode, no Playwright for unit specs. (since 2026-10-27)
 - The SSR smoke uses `playwright-core` with system Chrome (`SMOKE_BROWSER`), with no browser download. (since 2026-10-28)
 - `npm run check` runs every gate offline and prints pass or fail per gate. (since 2026-10-28)
-- The docs initial bundle fails above 910 kB (`angular.json`). Angular 22.3 bundles the first load differently: 5 kB more raw, 7 kB less to download. (since 2026-11-30)
+- Every entry has a gzipped size budget in `tools/size/budgets.json`, about 15% over its size when set; the `size` gate fails above it or when an entry has none. A raise is a choice made on purpose, not a fix for a red gate. (since 2026-12-07)
+- The docs first load is budgeted gzipped, as visitors download it: the `size-docs` gate sums the scripts and stylesheets the prerendered home page loads, under 285 kB. Raw bytes overstate CSS: the site's theme copy repeats its scope on every selector and grows with each part, yet compresses about tenfold. Angular's raw `initial` budget (1200 kB) stays as a backstop. (since 2026-12-07)
+- Overlays leave with `animate.leave` and one `iv-leave` keyframe in `theme.css`; dialog, drawer and sheet keep their own close. Collapsible and accordion keep the grid-row height transition: `interpolate-size` works in fewer browsers. (since 2026-12-08)
+- The docs draw icons with `@ng-icons`, like the blocks and the CLI: one icon system. `@lucide/angular` is gone; the `lucide` package stays for the `ivIcon` demo. (since 2026-12-07)
 
 ## Process and release
 
@@ -116,4 +124,8 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - One release is one commit: `<type>: release X.Y.Z — <summary>`. No commits between tasks. (since 2026-11-09)
 - Changesets bumps both packages and writes the CHANGELOGs. It finds them through `lerna.json`; npm workspaces would link `@inlaylab/ivorie` to the source and break `smoke:pack`. (since 2026-11-02)
 - Releases follow user benefit: features first, small releases sooner. A user call can override the semver rule (1.5.1 shipped two themes in a patch). (since 2026-11-03)
+- 1.8 to 1.10 only add: no breaking change, no peer range change, all on Angular 22. A change that would break waits for 2.0.0 or ships behind a new input that keeps the old behavior. Downloads come from `latest`, and each launch post needs a stable release. (since 2026-12-07)
+- 2.0.0 holds every breaking change at once: Angular 23, the legacy removals and the API renames. `ivorie migrate` moves an app in one run. It waits for Angular 23 to be stable. (since 2026-12-07)
+- No prereleases on npm. `npm run smoke:pack` and a fresh `ng new` app installed from the packed tarball test each release before publish. (since 2026-12-07)
+- After 2.0.0, 1.10.x fixes ship from `release/1.x` (made from `v1.10.0`) for three months. (since 2026-12-07)
 - Dependabot, not Renovate: it is built into GitHub. Angular majors are ignored there and done with `ng update`. (since 2026-10-28)
