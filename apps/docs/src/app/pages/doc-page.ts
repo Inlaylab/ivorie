@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
+import { NgIcon } from '@ng-icons/core';
+import { lucideChevronDown } from '@ng-icons/lucide';
+import { IvButton } from '@inlaylab/ivorie/button';
+import { IV_DROPDOWN_MENU_IMPORTS } from '@inlaylab/ivorie/dropdown-menu';
 import { PAGES } from '../../generated/pages';
 import { Toc } from '../shell/toc';
 import { CopyButton } from '../ui/copy-button';
@@ -9,31 +12,44 @@ import { InstallTabs } from '../ui/install-tabs';
 import { TrustedHtmlPipe } from '../ui/trusted-html.pipe';
 import NotFoundPage from './not-found';
 import type { DocPageData } from './doc-page.resolver';
+import { PageHeader } from '../ui/page-header';
+import { SITE } from '../app.routes';
+import { Command } from '../ui/command';
+
+/** The published site: an AI chat reads the page from there, never from a local address. */
 
 @Component({
   selector: 'docs-doc-page',
-  imports: [RouterLink, Toc, CopyButton, DemoFrame, InstallTabs, TrustedHtmlPipe, NotFoundPage, LucideChevronLeft, LucideChevronRight],
+  imports: [IvButton, IV_DROPDOWN_MENU_IMPORTS, PageHeader, Command, RouterLink, Toc, CopyButton, DemoFrame, InstallTabs, TrustedHtmlPipe, NotFoundPage, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (page(); as resolved) {
     @let p = resolved.page;
-    <div class="flex gap-12">
-      <article class="min-w-0 max-w-3xl flex-1">
-        <header class="mb-8">
-          <h1 class="font-display text-foreground scroll-m-24 text-4xl font-medium tracking-[-0.03em] text-balance">{{ p.title }}</h1>
-          <p class="text-muted-foreground mt-2 max-w-[65ch] text-base text-pretty">{{ p.description }}</p>
-          @if (p.entry) {
-            <div data-entry class="docs-pane mt-6 inline-flex max-w-full items-center gap-1 rounded-lg py-1 pr-1 pl-3">
-              <code class="text-foreground truncate font-mono text-sm">import {{ '{' }} … {{ '}' }} from '{{ p.entry }}'</code>
-              <docs-copy-button [text]="p.entry" label="Copy import path" />
-            </div>
+    <div class="flex gap-16">
+      <article class="min-w-0 flex-1">
+        <docs-page-header class="mb-12" [heading]="p.title" [lead]="p.description">
+          @if (p.importLine) {
+            <docs-command actions data-entry class="max-w-full" [command]="p.importLine" [prompt]="false" label="Copy import line" />
           }
-        </header>
+          @if (hasApi()) {
+            <a actions ivButton variant="outline" [routerLink]="[]" fragment="api" data-testid="api-jump">API</a>
+          }
+          <!-- The page as plain Markdown (built to docs/<slug>.md), for pasting into an AI chat. -->
+          <docs-copy-button actions data-copy-page [text]="markdown" label="Copy as Markdown" [showLabel]="true" />
+          <iv-dropdown-menu actions>
+            <button ivButton ivDropdownMenuTrigger type="button" variant="outline" size="icon" class="max-md:relative max-md:after:absolute max-md:after:-inset-2" aria-label="More page actions"><ng-icon [svg]="chevronDown" size="16" /></button>
+            <iv-dropdown-menu-content align="end" class="docs-chrome">
+              @for (l of links(); track l.label) {
+                <iv-dropdown-menu-item><a [href]="l.href" target="_blank" rel="noreferrer">{{ l.label }}</a></iv-dropdown-menu-item>
+              }
+            </iv-dropdown-menu-content>
+          </iv-dropdown-menu>
+        </docs-page-header>
 
         <!-- Below xl the side table of contents is hidden: the same links fold up here. -->
         @if (p.toc.length) {
-          <details data-toc class="mb-8 rounded-lg border px-4 xl:hidden">
-            <summary class="text-foreground flex min-h-11 cursor-pointer items-center text-sm font-medium">On this page</summary>
+          <details data-toc class="group docs-pane mb-8 rounded-lg px-4 xl:hidden">
+            <summary class="text-foreground flex min-h-10 cursor-pointer list-none items-center justify-between text-sm font-bold max-md:min-h-11 [&::-webkit-details-marker]:hidden">On this page <svg class="text-muted-foreground size-4 transition-transform duration-(--docs-dur) group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></summary>
             <div class="pb-3"><docs-toc [items]="p.toc" [titled]="false" /></div>
           </details>
         }
@@ -42,7 +58,7 @@ import type { DocPageData } from './doc-page.resolver';
         @for (r of [resolved]; track r.page.slug) {
           @for (seg of r.page.segments; track $index) {
             @if (seg.kind === 'html') {
-              <div class="docs-prose prose dark:prose-invert max-w-[70ch]" [innerHTML]="seg.html | trustedHtml"></div>
+              <div class="docs-prose prose dark:prose-invert max-w-none" [innerHTML]="seg.html | trustedHtml"></div>
             } @else if (seg.kind === 'install') {
               <docs-install [slug]="seg.slug" [entry]="seg.entry" />
             } @else {
@@ -51,23 +67,18 @@ import type { DocPageData } from './doc-page.resolver';
           }
         }
 
-        <!-- Two cells split by a hairline: the grid's 1px gap shows the line color behind them. -->
-        <nav aria-label="Pages" class="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-(--docs-line) text-sm">
+        <nav aria-label="Pages" class="mt-20 flex flex-wrap justify-between gap-8">
           @if (prev(); as prev) {
-            <a [routerLink]="['/docs', prev.slug]" class="hover:bg-muted focus-visible:ring-ring flex flex-col gap-1 bg-(--docs-ground) p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset">
-              <span class="text-muted-foreground inline-flex items-center gap-1"><svg lucideChevronLeft class="size-4" aria-hidden="true"></svg>Previous</span>
-              <span class="text-foreground font-medium">{{ prev.title }}</span>
+            <a [routerLink]="['/docs', prev.slug]" class="hover:text-(--brand) focus-visible:ring-ring flex flex-col gap-1 rounded-lg transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-4">
+              <span class="text-sm">Previous</span>
+              <span class="font-display text-2xl leading-tight font-bold">{{ prev.title }}</span>
             </a>
-          } @else {
-            <span class="bg-(--docs-ground)"></span>
           }
           @if (next(); as next) {
-            <a [routerLink]="['/docs', next.slug]" class="hover:bg-muted focus-visible:ring-ring flex flex-col items-end gap-1 bg-(--docs-ground) p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset">
-              <span class="text-muted-foreground inline-flex items-center gap-1">Next<svg lucideChevronRight class="size-4" aria-hidden="true"></svg></span>
-              <span class="text-foreground font-medium">{{ next.title }}</span>
+            <a [routerLink]="['/docs', next.slug]" class="hover:text-(--brand) focus-visible:ring-ring ml-auto flex flex-col gap-1 rounded-lg text-right transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-4">
+              <span class="text-sm">Next</span>
+              <span class="font-display text-2xl leading-tight font-bold">{{ next.title }}</span>
             </a>
-          } @else {
-            <span class="bg-(--docs-ground)"></span>
           }
         </nav>
       </article>
@@ -79,14 +90,37 @@ import type { DocPageData } from './doc-page.resolver';
       </aside>
     </div>
     } @else {
-      <docs-not-found />
+      <!-- Out of the page's own padding: the field meets the header and the window's right edge. -->
+      <docs-not-found class="-mx-(--docs-gutter) -mt-8 lg:-mt-10" />
     }
   `,
 })
 export default class DocPageView {
+  protected readonly chevronDown = lucideChevronDown;
+
   readonly page = input.required<DocPageData | null>();
 
+  /** Daily readers come for the API table, which sits after every example: one click to it. */
+  protected readonly hasApi = computed(() => !!this.page()?.page.toc.some((t) => t.id === 'api'));
   private readonly index = computed(() => PAGES.findIndex((e) => e.slug === this.page()?.page.slug));
   protected readonly prev = computed(() => PAGES[this.index() - 1] ?? null);
   protected readonly next = computed(() => PAGES[this.index() + 1] ?? null);
+
+  protected readonly links = computed(() => {
+    const path = `docs/${this.page()?.page.slug}.md`;
+    const q = encodeURIComponent(`Read ${SITE}${path} so I can ask questions about it.`);
+    return [
+      { label: 'View as Markdown', href: path },
+      { label: 'Open in Claude', href: `https://claude.ai/new?q=${q}` },
+      { label: 'Open in ChatGPT', href: `https://chatgpt.com/?q=${q}` },
+    ];
+  });
+
+  private readonly doc = inject(DOCUMENT);
+  /** Fetched on click, so the Markdown never adds to the page's own load. */
+  protected readonly markdown = async (): Promise<string> => {
+    const res = await fetch(new URL(`docs/${this.page()?.page.slug}.md`, this.doc.baseURI));
+    if (!res.ok) throw new Error(`${res.status} ${res.url}`);
+    return res.text();
+  };
 }

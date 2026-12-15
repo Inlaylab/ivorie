@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { IV_BREADCRUMB_IMPORTS } from '@inlaylab/ivorie/breadcrumb'
 import { IvSeparator } from '@inlaylab/ivorie/separator'
 import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar'
@@ -13,12 +14,14 @@ import { goal, recentSales, revenueByChannel, topProducts } from './data'
 export const meta = {
   title: 'Dashboard 03',
   description: 'A sales dashboard with stat cards, a donut with the total, a target ring, top products and recent sales.',
+  category: 'dashboard',
+  tags: ['layout', 'metrics', 'chart'],
 }
 
 /** The sales page. */
 @Component({
   selector: 'app-dashboard-03',
-  imports: [IV_BREADCRUMB_IMPORTS, IvSeparator, IV_SIDEBAR_IMPORTS, AppSidebar, ChartChannels, ChartGoal, ChartProducts, RecentSales, SectionCards],
+  imports: [IV_BREADCRUMB_IMPORTS, IvSeparator, IV_SIDEBAR_IMPORTS, AppSidebar, ChartChannels, ChartGoal, ChartProducts, RecentSales, SectionCards, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <iv-sidebar-provider>
@@ -30,7 +33,7 @@ export const meta = {
           <h1 class="sr-only">Sales overview</h1>
           <nav ivBreadcrumb>
             <ol ivBreadcrumbList>
-              <li ivBreadcrumbItem class="hidden md:block"><a ivBreadcrumbLink href="#">Sales</a></li>
+              <li ivBreadcrumbItem class="hidden md:block"><a ivBreadcrumbLink routerLink=".">Sales</a></li>
               <li ivBreadcrumbSeparator class="hidden md:block"></li>
               <li ivBreadcrumbItem><span ivBreadcrumbPage>Overview</span></li>
             </ol>

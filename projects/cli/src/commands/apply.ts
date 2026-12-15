@@ -2,10 +2,11 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CONFIG_FILE, readConfig, type ComponentsJson } from '../config.ts';
-import { ensureCssImports, relativeImport, setBodyThemeClass, setIconProvider } from '../edit.ts';
+import { ensureCssImports, ensureFirstLine, relativeImport, setBodyThemeClass, setIconProvider } from '../edit.ts';
 import { ICON_PACKAGES, type IconLibrary } from '../icons.ts';
 import { installCommand, runInstall } from '../install.ts';
 import { renderLook } from '../look.ts';
+import { LAYER_FIRST } from '../theme.ts';
 import { knownThemes, resolvePreset, savedLook, withSavedDials } from '../preset.ts';
 import { detectProject, type Project } from '../project.ts';
 import { bundledRegistry, openRegistry, packageName } from '../registry.ts';
@@ -33,6 +34,10 @@ function dropLookImports(css: string, keep: string[], theme: RegExp): string {
     })
     .join(eol);
 }
+
+/** Puts a look's imports in place of the last look's. An app's own imports stay. */
+export const swapLookImports = (css: string, imports: string[], known: readonly string[]): string =>
+  ensureFirstLine(ensureCssImports(dropLookImports(css, imports, themeImportRe(known)), imports), LAYER_FIRST);
 
 /**
  * Copies the icon set (none for lucide) and points app.config.ts at it.
@@ -87,7 +92,7 @@ export async function runApply(input: string | undefined, o: ApplyOptions): Prom
   const write = (file: string, content: string) =>
     writeFile(report, o.cwd, join(o.cwd, file), content, { overwrite: true, dryRun: o.dryRun });
 
-  const { fontHeading: _, accent: _a, chartColor: _c, menuAccent: _m, preset: _p, ...rest } = config;
+  const { fontHeading: _, fontMono: _f, accent: _a, chartColor: _c, menuAccent: _m, preset: _p, ...rest } = config;
   const saved = savedLook(preset, index);
   const next: ComponentsJson = {
     ...rest,
@@ -95,6 +100,7 @@ export async function runApply(input: string | undefined, o: ApplyOptions): Prom
     tailwind: { ...config.tailwind, baseColor: preset.baseColor },
     font: preset.font,
     ...(preset.fontHeading !== 'inherit' && { fontHeading: preset.fontHeading }),
+    ...(preset.fontMono !== 'system' && { fontMono: preset.fontMono }),
     radius: preset.radius,
     iconLibrary: preset.iconLibrary as IconLibrary,
     ...(preset.accent !== 'base' && { accent: preset.accent }),
@@ -112,16 +118,14 @@ export async function runApply(input: string | undefined, o: ApplyOptions): Prom
     if (!css.split(/\r?\n/).some((l) => themeRe.test(importTarget(l) ?? ''))) {
       report.notes.push(`no theme import found in ${config.tailwind.css}; added ${themeImport}`);
     }
-    return ensureCssImports(dropLookImports(css, look.imports, themeRe), look.imports);
+    return swapLookImports(css, look.imports, knownThemes(index));
   });
   if (existsSync(join(o.cwd, project.indexHtml))) edit(project.indexHtml, (html) => setBodyThemeClass(html, preset.theme, knownThemes(index)));
   else report.notes.push(`set class="theme-${preset.theme}" on <body> (no ${project.indexHtml})`);
 
-  // A 1.5 app has style-<name>.css; a theme switch leaves theme-<old>.css behind.
-  for (const old of [`style-${config.theme}.css`, `theme-${config.theme}.css`]) {
-    if (old !== look.themeFile && existsSync(join(o.cwd, config.path, 'styles', old))) {
-      report.notes.push(`${old} is no longer used; delete it if you did not change it`);
-    }
+  const old = `theme-${config.theme}.css`;
+  if (old !== look.themeFile && existsSync(join(o.cwd, config.path, 'styles', old))) {
+    report.notes.push(`${old} is no longer used; delete it if you did not change it`);
   }
 
   const iconDeps = await setIconLibrary(next.iconLibrary, o, next, project, report, edit);

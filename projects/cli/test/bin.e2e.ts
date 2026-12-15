@@ -20,7 +20,7 @@ test('--version prints the package version', () => {
 test('--help lists the commands', () => {
   const r = run(['--help']);
   assert.equal(r.status, 0);
-  for (const c of ['init', 'add', 'apply', 'migrate', 'mcp']) assert.match(r.stdout, new RegExp(`^  ${c}\\b`, 'm'));
+  for (const c of ['init', 'add', 'list', 'diff', 'apply', 'migrate', 'mcp']) assert.match(r.stdout, new RegExp(`^  ${c}\\b`, 'm'));
 });
 
 test('an unknown command exits 1 with help', () => {
@@ -60,11 +60,18 @@ test('mcp: the bundled server lists components and reads their docs', async () =
 });
 
 test('the MCP SDK is bundled, loaded only by mcp, with its licenses', () => {
-  assert.doesNotMatch(readFileSync(BIN, 'utf8'), /^import .*mcp/m);
+  // The server module (and the SDK in it) loads only for `ivorie mcp`; `mcp init` is plain file writing.
+  assert.doesNotMatch(readFileSync(BIN, 'utf8'), /^import .*["']\.\/mcp\.js["']/m);
   const bundle = readFileSync(resolve('dist/cli/mcp.js'), 'utf8');
   assert.doesNotMatch(bundle, /(?:from|import)\s*["']@modelcontextprotocol/);
   const licenses = readFileSync(resolve('dist/cli/THIRD-PARTY-LICENSES.txt'), 'utf8');
   for (const pkg of ['@modelcontextprotocol/server', '@modelcontextprotocol/core', 'zod', 'ajv', 'fast-uri']) {
     assert.match(licenses, new RegExp(`^## ${pkg} \\d`, 'm'), pkg);
   }
+});
+
+test('mcp with an unknown word fails, and does not start the server', () => {
+  const r = run(['mcp', 'int']);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /unknown mcp command "int"/);
 });

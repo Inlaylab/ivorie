@@ -1,16 +1,16 @@
 # Notice
 
-Ivorie is built on the work of these open-source projects:
+Ivorie is built on these open-source projects. Thank you to their authors and contributors.
 
-- **shadcn/ui** — design, Tailwind classes, component patterns and the style files (`styles/style-*.css`, from `registry/styles/`). MIT License. https://github.com/shadcn-ui/ui
-- **solid-glass** — ideas for the glass style (`styles/style-glass.css`): edges drawn with light, thickness by depth, neutral panes. MIT License. https://github.com/deeplethe/solid-glass
-- **Radix UI** — accessibility and keyboard patterns. MIT License. https://github.com/radix-ui/primitives
-- **Lucide** — icons (`@inlaylab/ivorie/icon`). ISC License. https://github.com/lucide-icons/lucide
-- **Tabler Icons** — icons (`icons/tabler`). MIT License. https://github.com/tabler/tabler-icons
-- **Phosphor Icons** — icons (`icons/phosphor`, regular weight). MIT License. https://github.com/phosphor-icons/core
-- **Hugeicons** — free icon set (`icons/hugeicons`). MIT License (`@ng-icons/huge-icons` lists CC0-1.0). https://github.com/hugeicons/hugeicons-react
-- **Remix Icon** — icons (`icons/remix`, line style). Apache License 2.0. https://github.com/Remix-Design/RemixIcon
-- **ng-icons** — source of the copied icon shapes; apps draw their own icons with it. MIT License. https://github.com/ng-icons/ng-icons
-- **MCP TypeScript SDK** and the packages it uses — bundled in the CLI's MCP server. Apache License 2.0 and MIT; full texts in `THIRD-PARTY-LICENSES.txt` in the `ivorie` package. https://github.com/modelcontextprotocol/typescript-sdk
-
-Thank you to their authors and contributors.
+| Project | What Ivorie takes from it | License |
+|---|---|---|
+| [shadcn/ui](https://github.com/shadcn-ui/ui) | The design, Tailwind classes, component patterns, and the base rules of the theme files (`styles/theme-*.css`, from `registry/styles/`). Also the scroll and questionnaire logic of `message-scroller` and `questionnaire` (from `packages/react`). | MIT |
+| [solid-glass](https://github.com/deeplethe/solid-glass) | Ideas for the Glass theme (`styles/theme-glass.css`): edges drawn with light, thickness by depth, neutral panes. | MIT |
+| [Radix UI](https://github.com/radix-ui/primitives) | Accessibility and keyboard patterns. | MIT |
+| [Lucide](https://github.com/lucide-icons/lucide) | Icons (`@inlaylab/ivorie/icon`). | ISC |
+| [Tabler Icons](https://github.com/tabler/tabler-icons) | Icons (`icons/tabler`). | MIT |
+| [Phosphor Icons](https://github.com/phosphor-icons/core) | Icons, regular weight (`icons/phosphor`). | MIT |
+| [Hugeicons](https://github.com/hugeicons/hugeicons-react) | The free icon set (`icons/hugeicons`). | MIT (`@ng-icons/huge-icons` lists CC0-1.0) |
+| [Remix Icon](https://github.com/Remix-Design/RemixIcon) | Icons, line style (`icons/remix`). | Apache 2.0 |
+| [ng-icons](https://github.com/ng-icons/ng-icons) | The source of the copied icon shapes. Apps draw their own icons with it. | MIT |
+| [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) | Bundled in the CLI's MCP server, with the packages it uses. Full texts: `THIRD-PARTY-LICENSES.txt` in the `ivorie` package. | Apache 2.0 and MIT |

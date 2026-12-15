@@ -45,11 +45,11 @@ export class ChartChannels {
 
   protected readonly config: IvChartConfig = {
     revenue: { label: 'Revenue' },
-    online: { label: 'Online', color: 'var(--chart-1)' },
-    retail: { label: 'Retail', color: 'var(--chart-2)' },
-    wholesale: { label: 'Wholesale', color: 'var(--chart-3)' },
-    marketplace: { label: 'Marketplace', color: 'var(--chart-4)' },
-    social: { label: 'Social', color: 'var(--chart-5)' },
+    online: { label: 'Online', color: 'var(--chart-series-1)' },
+    retail: { label: 'Retail', color: 'var(--chart-series-2)' },
+    wholesale: { label: 'Wholesale', color: 'var(--chart-series-3)' },
+    marketplace: { label: 'Marketplace', color: 'var(--chart-series-4)' },
+    social: { label: 'Social', color: 'var(--chart-series-5)' },
   }
   protected readonly trendingUp = lucideTrendingUp
   protected readonly total = computed(

@@ -23,7 +23,6 @@ const MATERIAL_DIALS: Record<string, string[]> = {
   bento: ['panel-solid', 'rim', 'shadow'],
   slate: ['rim', 'shadow'],
   tint: ['panel-solid', 'shadow'],
-  midnight: ['panel-solid', 'rim', 'shadow', 'blur'],
   clay: ['panel-solid', 'rim', 'shadow'],
 };
 

@@ -36,7 +36,7 @@ export class ChartProducts {
   readonly data = input.required<ProductRevenue[]>()
 
   protected readonly config: IvChartConfig = {
-    revenue: { label: 'Revenue', color: 'var(--chart-2)' },
+    revenue: { label: 'Revenue', color: 'var(--chart-series-2)' },
     label: { color: 'var(--background)' },
   }
   protected readonly money = (value: unknown) => '$' + Number(value).toLocaleString('en-US')

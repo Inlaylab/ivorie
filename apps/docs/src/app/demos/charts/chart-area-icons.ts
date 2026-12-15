@@ -82,8 +82,8 @@ export default class ChartAreaIcons {
   ];
 
   protected readonly config: IvChartConfig = {
-    desktop: { label: 'Desktop', color: 'var(--chart-1)', icon: TrendingDownIcon },
-    mobile: { label: 'Mobile', color: 'var(--chart-2)', icon: TrendingUpIcon },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)', icon: TrendingDownIcon },
+    mobile: { label: 'Mobile', color: 'var(--chart-series-2)', icon: TrendingUpIcon },
   };
 
   protected readonly trendingUp = lucideTrendingUp;

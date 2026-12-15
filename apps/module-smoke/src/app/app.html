@@ -126,6 +126,51 @@
     <iv-stat-value>$48,200 <iv-delta [value]="12" /></iv-stat-value>
     <svg ivSparkline [data]="[3, 5, 4, 8]"></svg>
   </iv-stat>
+    <iv-light-field class="p-2"><button ivButton>Lit</button></iv-light-field>
+  <h2 ivHeading>Effects</h2>
+  <div ivProse><p>Long text</p></div>
+  <iv-marquee aria-label="Names"><ng-template><span>Acme</span></ng-template></iv-marquee>
+  <iv-animated-number [value]="12" />
+  <iv-text-reveal text="Done" />
+  <div ivReveal ivSpotlight ivTiltCard>Card</div>
+  <div class="relative isolate">
+    <iv-pattern />
+    <span #source>A</span><span #target>B</span>
+    <iv-connector [from]="source" [to]="target" />
+    <iv-progressive-blur />
+    <iv-border-beam />
+  </div>
+
+  <iv-banner><p>Notice</p><button ivBannerClose></button></iv-banner>
+  <ol ivTimeline><li ivTimelineItem><span ivTimelineTitle>Shipped</span></li></ol>
+  <dl ivDescriptionList><div ivDescriptionItem><dt ivDescriptionTerm>Plan</dt><dd ivDescriptionDetails>Team</dd></div></dl>
+  <iv-status>API</iv-status>
+  <button ivCopyButton value="x"></button>
+  <nav ivScrollSpy aria-label="Sections"><a ivScrollSpyLink href="#top">Top</a></nav>
+  <iv-action-bar [count]="1" />
+  <div ivToolbar aria-label="Formatting">
+    <div ivToolbarGroup aria-label="Style"><button type="button" ivToolbarButton>Bold</button></div>
+    <div ivToolbarSeparator></div>
+    <button type="button" ivToolbarButton>Link</button>
+  </div>
+  <iv-tree aria-label="Files" [nodes]="[{ value: 'a', label: 'readme.md' }]" />
+  <iv-sortable aria-label="Steps" [items]="[]" [itemKey]="$any(null)" [itemLabel]="$any(null)">
+    <ng-template>Step</ng-template>
+  </iv-sortable>
+  <iv-kanban aria-label="Board" [columns]="[]" [itemKey]="$any(null)" [itemLabel]="$any(null)">
+    <ng-template>Card</ng-template>
+  </iv-kanban>
+  <iv-hotkey-keys combo="mod+s" />
+  <iv-hotkeys-dialog />
+  <iv-event-calendar />
+  <iv-filters [fields]="[{ id: 'title', label: 'Title', type: 'text' }]" />
+  <iv-tour [steps]="[]" />
+  <iv-flow aria-label="Pipeline" class="h-64" [nodes]="[{ id: 'build', label: 'Build', status: 'done' }, { id: 'ship', label: 'Ship' }]" [edges]="[{ from: 'build', to: 'ship' }]" />
+  <iv-trace-waterfall [spans]="[{ id: 'a', name: 'answer', start: 0, duration: 900 }]" />
+  <iv-voice-input />
+  <iv-json-viewer [value]="{ ok: true }" />
+  <iv-device-frame url="example.com"><p>Screen</p></iv-device-frame>
+  <iv-background class="p-2"><button ivButton>Dots</button></iv-background>
   <iv-tracker [data]="[{ status: 'ok', tooltip: 'Nov 1: up' }]" label="Uptime" />
   <iv-bar-list [data]="[{ name: '/', value: 10 }]" aria-label="Top pages" />
 
@@ -166,7 +211,9 @@
           </iv-sidebar-group>
         </iv-sidebar-content>
       </iv-sidebar>
-      <main ivSidebarInset class="min-w-0"><iv-sidebar-trigger /></main>
+      <main ivSidebarInset class="min-w-0"><iv-sidebar-trigger />  <iv-relative-time date="2026-12-01T09:00:00Z" />
+  <iv-suggestions><button ivSuggestion>Summarize</button></iv-suggestions>
+</main>
     </iv-sidebar-provider>
   </div>
 
@@ -335,4 +382,60 @@
     searchPlaceholder="Search fruits"
     valueColumnHeader="Fruit"
   />
+  <iv-message>
+    <iv-message-content>
+      <iv-bubble><iv-bubble-content>Hello from a module.</iv-bubble-content></iv-bubble>
+    </iv-message-content>
+  </iv-message>
+  <iv-marker><iv-marker-content>Today</iv-marker-content></iv-marker>
+  <iv-attachment>
+    <iv-attachment-content><iv-attachment-title>notes.pdf</iv-attachment-title></iv-attachment-content>
+  </iv-attachment>
+  <iv-message-scroller autoScroll class="h-24">
+    <iv-message-scroller-viewport>
+      <iv-message-scroller-content>
+        <iv-message-scroller-item messageId="m1">First message</iv-message-scroller-item>
+      </iv-message-scroller-content>
+    </iv-message-scroller-viewport>
+    <button ivMessageScrollerButton></button>
+  </iv-message-scroller>
+  <form ivQuestionnaire>
+    <fieldset ivQuestionnaireItem name="size" required>
+      <legend ivQuestionnaireTitle>Size?</legend>
+      <iv-questionnaire-choices>
+        <label ivQuestionnaireChoice value="s">Small</label>
+      </iv-questionnaire-choices>
+    </fieldset>
+    <button ivQuestionnaireSubmit></button>
+  </form>
+  <iv-trace>
+    <iv-trace-line><iv-trace-title>Read 3 files</iv-trace-title></iv-trace-line>
+  </iv-trace>
+  <iv-code-block>
+    <pre ivCodeBlockContent code="ng add @inlaylab/ivorie"></pre>
+  </iv-code-block>
+  <form ivPromptInput>
+    <textarea ivPromptInputTextarea></textarea>
+    <iv-prompt-input-toolbar><button ivPromptInputSubmit></button></iv-prompt-input-toolbar>
+  </form>
+  <iv-response content="A **short** reply." />
+  <iv-shimmer>Thinking</iv-shimmer>
+  <iv-context-meter used="1000" max="8000" />
+  <iv-reasoning>Checked the logs.</iv-reasoning>
+  <iv-plan [steps]="[{ title: 'Read the logs', status: 'done' }]" />
+  <iv-tool name="read_file" />
+  <iv-sources [sources]="[{ title: 'Report', url: 'https://example.com' }]" />
+  <iv-model-picker [models]="[{ id: 'fast', name: 'Fast' }]" />
+  <iv-theme-switcher />
+  <iv-color-picker />
+  <iv-date-picker />
+  <iv-editable value="Draft" aria-label="Title" />
+  <iv-file-upload><iv-file-upload-dropzone>Add a file</iv-file-upload-dropzone></iv-file-upload>
+  <textarea [ivMention]="{ '@': [{ label: 'ada', value: 'ada' }] }" aria-label="Comment"></textarea>
+  <iv-number-field aria-label="Seats" />
+  <iv-password-input aria-label="Password" />
+  <iv-rating aria-label="Score" />
+  <iv-stepper><iv-stepper-list aria-label="Steps"><iv-stepper-item><button ivStepperTrigger><iv-stepper-indicator /></button></iv-stepper-item></iv-stepper-list></iv-stepper>
+  <iv-tags-input aria-label="Tags" />
+  <iv-time-field aria-label="Time" />
 </main>

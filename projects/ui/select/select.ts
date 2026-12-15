@@ -275,6 +275,7 @@ export class IvSelectTrigger {
         (positionChange)="onPosition($event)"
       >
         <div
+          animate.leave="iv-leave"
           data-slot="select-content"
           data-align-trigger="false"
           [attr.data-state]="parent.isOpen() ? 'open' : 'closed'"

@@ -8,7 +8,7 @@
     "$schema": { "type": "string" },
     "path": { "type": "string", "description": "Where components are copied, e.g. src/app/ui." },
     "prefix": { "type": "string", "pattern": "^[a-z][a-z0-9]*$", "description": "Selector and class prefix." },
-    "theme": { "type": "string", "description": "The theme: slate, glass, bento, midnight, clay, mono, tint (graphite: the 1.5 name of slate), nova, luma, mira, sera." },
+    "theme": { "type": "string", "description": "The theme: nacre, slate, frame, glass, bento, clay, mono, tint." },
     "tailwind": {
       "type": "object",
       "required": ["css", "baseColor"],
@@ -19,6 +19,7 @@
     },
     "font": { "type": "string" },
     "fontHeading": { "type": "string", "description": "Heading font. Left out: same as font." },
+    "fontMono": { "type": "string", "description": "Code font. Left out: the system mono stack." },
     "radius": { "type": "string" },
     "accent": { "type": "string", "description": "Accent color over the base color. Left out: none." },
     "chartColor": { "type": "string", "description": "Chart colors: base, an accent, or left out to follow the accent." },

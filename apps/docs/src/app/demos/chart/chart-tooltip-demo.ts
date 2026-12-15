@@ -163,13 +163,13 @@ class TooltipCard {
 })
 export default class ChartTooltipDemo {
   protected readonly pageViews: Row[] = [
-    { name: 'Desktop', value: 186, fill: 'var(--chart-1)' },
-    { name: 'Mobile', value: 80, fill: 'var(--chart-2)' },
+    { name: 'Desktop', value: 186, fill: 'var(--chart-series-1)' },
+    { name: 'Mobile', value: 80, fill: 'var(--chart-series-2)' },
   ];
   protected readonly browsers: Row[] = [
-    { name: 'Chrome', value: 1286, fill: 'var(--chart-3)' },
-    { name: 'Firefox', value: 1000, fill: 'var(--chart-4)' },
+    { name: 'Chrome', value: 1286, fill: 'var(--chart-series-3)' },
+    { name: 'Firefox', value: 1000, fill: 'var(--chart-series-4)' },
   ];
-  protected readonly desktop: Row[] = [{ name: 'Desktop', value: 12486, fill: 'var(--chart-3)' }];
-  protected readonly chrome: Row[] = [{ name: 'Chrome', value: 1286, fill: 'var(--chart-1)' }];
+  protected readonly desktop: Row[] = [{ name: 'Desktop', value: 12486, fill: 'var(--chart-series-3)' }];
+  protected readonly chrome: Row[] = [{ name: 'Chrome', value: 1286, fill: 'var(--chart-series-1)' }];
 }

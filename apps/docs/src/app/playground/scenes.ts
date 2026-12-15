@@ -1,5 +1,8 @@
 // The playground scene. Plain data: the server routes import it to prerender the preview.
-// One scene since 2026-11: the Wall holds every component worth previewing.
-export type Scene = 'wall';
+// The Wall holds every component worth previewing; the Showcase picks its main parts for the Home hero.
+export type Scene = 'wall' | 'showcase';
 
-export const SCENES: { value: Scene; label: string }[] = [{ value: 'wall', label: 'Wall' }];
+export const SCENES: { value: Scene; label: string }[] = [
+  { value: 'wall', label: 'Wall' },
+  { value: 'showcase', label: 'Showcase' },
+];

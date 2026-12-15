@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CHANGELOG } from '../../generated/changelog';
-import { PAGES } from '../../generated/pages';
 import ChangelogPage from './changelog';
 import { contentRoutes } from './content.routes';
 
@@ -27,7 +26,7 @@ describe('ChangelogPage', () => {
     expect(entries.map((e) => e.getAttribute('data-version'))).toEqual(CHANGELOG.map((c) => c.version));
     const first = entries[0];
     expect(first.querySelector('time')!.getAttribute('datetime')).toBe(CHANGELOG[0].date);
-    expect(first.querySelector('h2')!.textContent).toContain(CHANGELOG[0].title);
+    expect(first.querySelector('[data-testid="release-title"]')!.textContent).toContain(CHANGELOG[0].title);
     // The day shown is the day in CHANGELOG.md, in any timezone.
     expect(first.querySelector('time')!.textContent).toMatch(new RegExp(` ${Number(CHANGELOG[0].date.slice(8))}, `));
     expect(first.querySelector('.docs-prose li')).not.toBeNull();
@@ -67,24 +66,27 @@ describe('ChangelogPage', () => {
     expect(el.querySelectorAll('article').length).toBe(CHANGELOG.length);
   });
 
-  it('opens with a two-tone title and three numbers: releases, components, latest version', async () => {
+  it('opens with the shared page header: how many releases, and the latest', async () => {
     const el = await render();
-    expect(el.querySelector('.docs-rail')).not.toBeNull();
-    const h1 = el.querySelector('h1')!;
-    expect(h1.textContent!.replace(/\s+/g, ' ').trim()).toBe("Product updates. What's new in Ivorie.");
-    expect(h1.querySelector('span.text-foreground')!.textContent!.trim()).toBe('Ivorie.');
-    const stats = [...el.querySelectorAll('[data-testid="overview-stat"]')].map((s) => s.querySelector('dd')!.textContent!.trim());
-    expect(stats).toEqual([String(CHANGELOG.length), String(PAGES.filter((p) => p.section === 'component').length), `v${CHANGELOG[0].version}`]);
+    expect(el.querySelector('docs-page-header h1')!.textContent!.trim()).toBe('Changelog');
+    expect(el.querySelector('[data-slot=page-header-actions] a[href="changelog.xml"]')).not.toBeNull();
+    const lead = el.querySelector('docs-page-header')!.textContent!;
+    expect(lead).toContain(`${CHANGELOG.length} releases`);
+    expect(lead).toContain(`the latest is ${CHANGELOG[0].version}`);
   });
 
-  it('releases sit on a timeline: a hairline down the left, one node each, the latest in the accent', async () => {
+  it('the version leads each release, in its heading', async () => {
     const el = await render();
-    const line = el.querySelector('[data-testid="timeline"]')!;
-    expect(line.className).toContain('before:w-px');
-    const nodes = [...line.querySelectorAll('article [data-testid="node"]')];
-    expect(nodes.length).toBe(CHANGELOG.length);
-    expect(nodes[0].className).toContain('bg-(--brand)');
-    expect(nodes[1].className).not.toContain('bg-(--brand)');
+    const headings = [...el.querySelectorAll('[data-testid="releases"] article h2')];
+    expect(headings.length).toBe(CHANGELOG.length);
+    headings.forEach((h, i) => expect(h.textContent!.trim().startsWith(CHANGELOG[i].version)).toBe(true));
+  });
+
+  it('a release heading has one weight: the version alone; the title is the lead under it', async () => {
+    const el = await render();
+    const h = el.querySelector('[data-testid="releases"] article h2')!;
+    expect(h.querySelector('.docs-section-title')).toBeNull();
+    expect(h.nextElementSibling!.getAttribute('data-testid')).toBe('release-title');
   });
 
   it('lays out each release in two columns; Before you upgrade spans both', async () => {
@@ -97,29 +99,43 @@ describe('ChangelogPage', () => {
     }
   });
 
-  it('closes with what is next, as a hairline grid of cards', async () => {
+  it('sets Before you upgrade on a pane, its heading plain, its notes across the width', async () => {
+    const el = await render();
+    const changed = el.querySelector('article[data-version="2.0.0"] [data-kind="changed"]')!;
+    expect(changed.classList).toContain('docs-pane');
+    expect(changed.querySelector('h3')!.classList).not.toContain('docs-chosen');
+    expect(changed.querySelector('ul')!.className).toContain('max-w-none');
+  });
+
+  it('a long list of notes takes the full width, in two columns', async () => {
+    const el = await render();
+    for (const c of CHANGELOG)
+      for (const s of c.sections.filter((s) => s.kind !== 'changed')) {
+        const box = el.querySelector(`article[data-version="${c.version}"] [data-kind="${s.kind}"]`)!;
+        expect(box.classList.contains('sm:col-span-2'), c.version + ' ' + s.kind).toBe(s.items.length > 6);
+        expect(box.querySelector('ul')!.classList.contains('md:columns-2'), c.version + ' ' + s.kind).toBe(s.items.length > 6);
+      }
+  });
+
+  it('closes with what is next', async () => {
     const el = await render();
     const next = el.querySelector('[data-testid="next"]')!;
-    expect(next.className).toContain('gap-px');
-    expect(next.className).toContain('bg-(--docs-line)');
     const articles = el.querySelectorAll('article[data-version]');
     expect(articles[articles.length - 1].compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('the upgrade digest and its commands are square hairline panes', async () => {
+  it('the upgrade guide is the one black field on the page, its commands on panes', async () => {
     const { el, fixture } = await renderFixture();
     el.querySelector<HTMLElement>('[data-testid="since"] [data-slot="select-trigger"]')!.click();
     await new Promise((r) => setTimeout(r));
     [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent!.trim() === '1.4.0')!.click();
     await fixture.whenStable();
     const digest = el.querySelector('[data-testid="digest"]')!;
-    expect(digest.className).not.toMatch(/rounded/);
+    expect(digest.classList).toContain('docs-field');
+    expect(el.querySelectorAll('.docs-field').length).toBe(1);
     const commands = [...digest.querySelectorAll('[data-testid="digest-command"]')];
     expect(commands.length).toBe(2);
-    for (const c of commands) {
-      expect(c.classList).toContain('docs-pane');
-      expect(c.className).not.toMatch(/rounded|bg-muted/);
-    }
+    for (const c of commands) expect(c.classList).toContain('docs-pane');
   });
 
   it('"I\'m on" a version: a digest of every note since, Changed first, each tagged with its release', async () => {
@@ -160,6 +176,39 @@ describe('ChangelogPage', () => {
     } finally {
       globalThis.IntersectionObserver = real;
     }
+  });
+
+  it('the rail goes back to the latest release when you jump to the top of the page', async () => {
+    let fire: (entries: Partial<IntersectionObserverEntry>[]) => void = () => {};
+    const real = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+      constructor(cb: (e: Partial<IntersectionObserverEntry>[]) => void) {
+        fire = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    try {
+      const { el, fixture } = await renderFixture();
+      const target = el.querySelector('article[data-version="1.5.0"]')!;
+      fire([{ isIntersecting: true, target }]);
+      // Now the first release starts below the band: the page is at its top.
+      el.querySelector('article')!.getBoundingClientRect = () => ({ top: 600 }) as DOMRect;
+      fire([{ isIntersecting: false, target }]);
+      await fixture.whenStable();
+      expect(el.querySelector('nav[aria-label="Releases"] [aria-current="true"]')!.textContent).toContain(CHANGELOG[0].version);
+    } finally {
+      globalThis.IntersectionObserver = real;
+    }
+  });
+
+  it('2.0.0 shows an agent turn built from the new parts, and the template command', async () => {
+    const el = await render();
+    const card = el.querySelector('article[data-version="2.0.0"] [data-testid="release-visual"]')!;
+    expect(card).not.toBeNull();
+    for (const slot of ['bubble', 'reasoning', 'plan', 'tool', 'prompt-input']) expect(card.querySelector(`[data-slot="${slot}"]`), slot).not.toBeNull();
+    expect(card.textContent).toContain('ivorie create my-chat');
   });
 
   it('1.7.0 shows how an AI tool adds a component: the request, the MCP calls and the live result', async () => {
@@ -224,10 +273,10 @@ describe('ChangelogPage', () => {
     expect(el.querySelector('a[href="changelog.xml"]')!.textContent).toContain('RSS');
   });
 
-  it('shows what is next: 2.0.0', async () => {
+  it('shows what is next: 3.0.0', async () => {
     const el = await render();
     const next = [...el.querySelectorAll('[data-testid="next"] [data-version]')].map((n) => n.getAttribute('data-version'));
-    expect(next).toEqual(['2.0.0']);
+    expect(next).toEqual(['3.0.0']);
   });
 
   it('/roadmap still works: it redirects to /changelog', () => {

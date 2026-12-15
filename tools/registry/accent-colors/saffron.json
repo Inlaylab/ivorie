@@ -1,0 +1,39 @@
+{
+  "title": "Saffron",
+  "light": {
+    "--primary": "oklch(0.846 0.169 84.9)",
+    "--primary-foreground": "oklch(0 0 0)",
+    "--secondary": "oklch(0.961 0 0)",
+    "--secondary-foreground": "oklch(0 0 0)",
+    "--chart-1": "oklch(0.846 0.169 84.9)",
+    "--chart-2": "oklch(0.2 0 0)",
+    "--chart-3": "oklch(0.45 0.163 26.87)",
+    "--chart-4": "oklch(0.64 0 0)",
+    "--chart-5": "oklch(0.64 0.15 60)",
+    "--chart-series-1": "oklch(0.596 0.119 84.9)",
+    "--chart-series-2": "oklch(0.48 0.24 280)",
+    "--chart-series-3": "oklch(0.48 0.18 350)",
+    "--chart-series-4": "oklch(0.6 0.14 290)",
+    "--chart-series-5": "oklch(0.6 0.14 0)",
+    "--sidebar-primary": "oklch(0.846 0.169 84.9)",
+    "--sidebar-primary-foreground": "oklch(0 0 0)"
+  },
+  "dark": {
+    "--primary": "oklch(0.846 0.169 84.9)",
+    "--primary-foreground": "oklch(0 0 0)",
+    "--secondary": "oklch(0.269 0 0)",
+    "--secondary-foreground": "oklch(0.985 0 0)",
+    "--chart-1": "oklch(0.846 0.169 84.9)",
+    "--chart-2": "oklch(0.985 0 0)",
+    "--chart-3": "oklch(0.772 0.135 30.37)",
+    "--chart-4": "oklch(0.55 0 0)",
+    "--chart-5": "oklch(0.68 0.15 60)",
+    "--chart-series-1": "oklch(0.846 0.169 84.9)",
+    "--chart-series-2": "oklch(0.66 0.18 260)",
+    "--chart-series-3": "oklch(0.88 0.12 160)",
+    "--chart-series-4": "oklch(0.66 0.1 40)",
+    "--chart-series-5": "oklch(0.78 0.1 230)",
+    "--sidebar-primary": "oklch(0.846 0.169 84.9)",
+    "--sidebar-primary-foreground": "oklch(0 0 0)"
+  }
+}

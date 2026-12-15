@@ -39,8 +39,8 @@ export class ChartFeatures {
   readonly data = input.required<FeatureUsage[]>()
 
   protected readonly config: IvChartConfig = {
-    current: { label: 'June', color: 'var(--chart-1)' },
-    previous: { label: 'May', color: 'var(--chart-2)' },
+    current: { label: 'June', color: 'var(--chart-series-1)' },
+    previous: { label: 'May', color: 'var(--chart-series-2)' },
   }
   protected readonly trendingUp = lucideTrendingUp
 }

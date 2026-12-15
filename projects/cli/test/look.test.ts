@@ -20,22 +20,22 @@ before(() => {
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 const item = (name: string) => JSON.parse(readFileSync(join(dir, 'r', `${name}.json`), 'utf8'));
-// Patches over the neutral fill (nova, neutral, system font), so each test sees only its own change.
+// Patches over the neutral fill (slate, neutral, system font), so each test sees only its own change.
 const look = (patch: Partial<typeof FILL_PRESET>) =>
   renderLook({ ...FILL_PRESET, ...patch }, reg, 'src/app/ui', 'src/styles.css');
 
-test('neutral fill: plain theme, nova, no fonts', async () => {
+test('neutral fill: plain theme, slate, no fonts', async () => {
   const l = await look({});
   const expected = renderTheme({ base: item('theme-base').files[0].content, ...item('theme-neutral').cssVars }, { imports: false });
   assert.equal(l.themeCss, expected);
-  assert.equal(l.themeFile, 'theme-nova.css');
-  assert.equal(l.themeFileCss, item('style-nova').files[0].content);
+  assert.equal(l.themeFile, 'theme-slate.css');
+  assert.equal(l.themeFileCss, item('style-slate').files[0].content);
   assert.deepEqual(l.dependencies, []);
   assert.deepEqual(l.imports, [
     '@import "tailwindcss";',
     '@import "tw-animate-css";',
     '@import "./app/ui/styles/theme.css";',
-    '@import "./app/ui/styles/theme-nova.css";',
+    '@import "./app/ui/styles/theme-slate.css";',
   ]);
 });
 
@@ -52,18 +52,28 @@ test('font inter: token, package and import', async () => {
   assert.equal(l.imports[2], '@import "@fontsource-variable/inter";');
 });
 
-test('golden preset: both fonts, olive, nova', async () => {
+test('golden preset: both fonts, olive, slate', async () => {
   const l = await renderLook(PRESET_GOLDEN.preset, reg, 'src/app/ui', 'src/styles.css');
   assert.match(l.themeCss, /--font-sans: 'Inter Variable', sans-serif;\n {2}--font-heading: 'Lora Variable', serif;/);
   assert.match(l.themeCss, /--primary: oklch\(0\.228 0\.013 107\.4\);/);
   assert.deepEqual(l.dependencies, ['@fontsource-variable/inter', '@fontsource-variable/lora']);
-  assert.equal(l.themeFile, 'theme-nova.css');
+  assert.equal(l.themeFile, 'theme-slate.css');
 });
 
 test('a heading font alone keeps the body font', async () => {
   const { themeCss } = await look({ fontHeading: 'lora' });
   assert.doesNotMatch(themeCss, /--font-sans:/);
   assert.match(themeCss, /--font-heading: 'Lora Variable', serif;/);
+});
+
+test('a mono font: --font-mono token and its package', async () => {
+  const l = await look({ fontMono: 'jetbrains-mono' });
+  assert.match(l.themeCss, /@theme \{\n {2}--font-mono: 'JetBrains Mono Variable', monospace;\n\}\n$/);
+  assert.deepEqual(l.dependencies, ['@fontsource-variable/jetbrains-mono']);
+});
+
+test('the three new mono fonts are in the registry', async () => {
+  for (const name of ['fira-code', 'source-code-pro', 'roboto-mono']) assert.equal(item(`font-${name}`).name, `font-${name}`);
 });
 
 test('accent preset: blue primary, emerald charts, bold menu accent', async () => {
@@ -85,16 +95,17 @@ test('density compact writes --spacing', async () => {
 
 test('default dials write nothing', async () => {
   const { themeCss, notes } = await renderLook(FILL_PRESET, reg, 'src/app/ui', 'src/styles.css');
-  assert.doesNotMatch(themeCss, /--iv-|--spacing:|--default-transition|!important|--border: color-mix/);
+  // theme.css names its own part variables (marquee, beam); a dial writes any other --iv- name.
+  assert.doesNotMatch(themeCss, /--iv-(?!duration|ease|marquee|beam)|--spacing:|--default-transition|!important|--border: color-mix/);
   assert.deepEqual(notes, []);
 });
 
 test('a dial the style does not take is dropped with a note', async () => {
-  const p = { ...FILL_PRESET, theme: 'nova', rim: 'strong' };
+  const p = { ...FILL_PRESET, theme: 'mono', rim: 'strong' };
   const l = await renderLook(p, reg, 'src/app/ui', 'src/styles.css');
   assert.doesNotMatch(l.themeCss, /--iv-rim/);
   assert.deepEqual(droppedDials(p, ['density', 'contrast', 'motion']), ['rim']);
-  assert.deepEqual(l.notes, ['dial "rim" does nothing on theme "nova"']);
+  assert.deepEqual(l.notes, ['dial "rim" does nothing on theme "mono"']);
 });
 
 test('motion off adds the no-motion rule', async () => {
@@ -119,17 +130,11 @@ test('own styles take their own dials from the index', async () => {
   assert.deepEqual(l.notes, []);
 });
 
-test('a legacy style still renders, with a note', async () => {
-  const l = await look({ theme: 'maia' });
-  assert.equal(l.themeFile, 'theme-maia.css');
-  assert.deepEqual(l.notes, ['theme \"maia\" is legacy and leaves in 2.0']);
-});
-
-test('ambient vivid on glass writes --iv-ambient; on nova it is dropped with a note', async () => {
+test('ambient vivid on glass writes --iv-ambient; on slate it is dropped with a note', async () => {
   assert.match((await look({ theme: 'glass', ambient: 'vivid' })).themeCss, /^ {2}--iv-ambient: 2\.5;$/m);
-  const nova = await look({ ambient: 'vivid' });
-  assert.doesNotMatch(nova.themeCss, /--iv-ambient/);
-  assert.deepEqual(nova.notes, ['dial "ambient" does nothing on theme "nova"']);
+  const slate = await look({ ambient: 'vivid' });
+  assert.doesNotMatch(slate.themeCss, /--iv-ambient/);
+  assert.deepEqual(slate.notes, ['dial "ambient" does nothing on theme "slate"']);
 });
 
 test('contrast soft keeps 40% of the border and input, toward the background', async () => {

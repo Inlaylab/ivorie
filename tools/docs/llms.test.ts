@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { llmsTxt } from './llms.ts';
+import { llmsFullTxt, llmsTxt } from './llms.ts';
 import { SITE, type PlainPage } from './plain.ts';
 
 const page = (slug: string, section: PlainPage['section'], over: Partial<PlainPage> = {}): PlainPage => ({
@@ -28,4 +28,20 @@ test('a page that is not out yet is left out', () => {
 
 test('it names both ways to import and the MCP command', () => {
   for (const s of ["'@inlaylab/ivorie/button'", 'components.json', 'npx -y ivorie@latest mcp']) assert.ok(txt.includes(s), s);
+});
+
+test('llms.txt links llms-full.txt', () => {
+  assert.ok(txt.includes(`${SITE}llms-full.txt`));
+});
+
+test('llms-full.txt: every page that is out, in section order, whole', () => {
+  const full = llmsFullTxt([
+    page('button', 'component', { md: '# Button\n\nA button.\n' }),
+    page('cli', 'guide', { md: '# CLI\n\nThe CLI.\n' }),
+    page('later', 'guide', { soon: true, md: '# Later\n' }),
+  ]);
+  assert.ok(full.startsWith('# Ivorie\n'));
+  assert.ok(full.indexOf('# CLI\n\nThe CLI.') < full.indexOf('# Button\n\nA button.'));
+  assert.doesNotMatch(full, /Later/);
+  assert.ok(full.endsWith('A button.\n'));
 });

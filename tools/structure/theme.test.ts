@@ -1,7 +1,7 @@
 // Run after `npx ng build ui`: reads the built package in dist/ui.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const theme = readFileSync('projects/ui/styles/theme.css', 'utf8');
 
@@ -24,12 +24,13 @@ test('theme has the shadcn no-scrollbar utility (maia combobox uses it)', () => 
   assert.ok(theme.includes('@utility no-scrollbar {'));
 });
 
-test('package exports ./styles/theme-maia.css and its 1.5 alias style-maia.css', () => {
+test('package ships the themes, without the ones 2.0 removed', () => {
   const pkg = JSON.parse(readFileSync('dist/ui/package.json', 'utf8'));
-  assert.equal(pkg.exports['./styles/theme-maia.css']?.default, './styles/theme-maia.css');
-  assert.equal(pkg.exports['./styles/style-maia.css']?.default, './styles/style-maia.css');
-  assert.ok(existsSync('dist/ui/styles/theme-maia.css'));
-  assert.ok(existsSync('dist/ui/styles/style-maia.css'));
+  assert.equal(pkg.exports['./styles/theme-nacre.css']?.default, './styles/theme-nacre.css');
+  assert.ok(existsSync('dist/ui/styles/theme-nacre.css'));
+  const gone = /theme-(vega|maia|rhea|lyra|graphite|nova|luma|mira|sera|midnight|pearl)\.css|\/style-/;
+  assert.deepEqual(Object.keys(pkg.exports).filter((k) => gone.test(k)), []);
+  assert.deepEqual(readdirSync('dist/ui/styles').filter((f) => gone.test(`/${f}`)), []);
 });
 
 test('package exports ./styles/theme.css', () => {
@@ -45,7 +46,7 @@ test('theme has the shadcn base layer (border and outline colors, body)', () => 
 });
 
 test('every theme root re-declares the radius scale, so a --radius set there reaches var(--radius-*)', () => {
-  const rule = theme.match(/:where\(\[class\^="theme-"\], \[class\*=" theme-"\], \[class\^="style-"\], \[class\*=" style-"\]\) \{([^}]*)\}/)?.[1] ?? '';
+  const rule = theme.match(/:where\(\[class\^="theme-"\], \[class\*=" theme-"\]\) \{([^}]*)\}/)?.[1] ?? '';
   for (const size of ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl']) {
     assert.match(rule, new RegExp(`--radius-${size}:`), size);
   }
@@ -56,21 +57,8 @@ test('theme has the shadcn accordion keyframes', () => {
   assert.ok(theme.includes('--accordion-panel-height'));
 });
 
-const SHADCN_STYLES = ['vega', 'nova', 'maia', 'luma', 'rhea', 'lyra', 'mira', 'sera'];
-
-test('every shadcn style has a source file and a package export', () => {
-  const pkg = JSON.parse(readFileSync('projects/ui/package.json', 'utf8'));
-  for (const name of SHADCN_STYLES) {
-    assert.ok(existsSync(`projects/ui/styles/theme-${name}.css`), name);
-    assert.equal(pkg.exports[`./styles/theme-${name}.css`]?.default, `./styles/theme-${name}.css`, name);
-    assert.equal(pkg.exports[`./styles/style-${name}.css`]?.default, `./styles/style-${name}.css`, name);
-  }
-  // graphite: the 1.5 name of slate. Its files stay exported until 2.0.
-  for (const f of ['theme-graphite.css', 'style-graphite.css']) assert.equal(pkg.exports[`./styles/${f}`]?.default, `./styles/${f}`, f);
-});
-
 // Hand-made styles: tools/styles/own/<name>.css, derived over a synced style by tools/styles/derive.ts.
-const OWN_STYLES = ['glass', 'bento', 'mono', 'slate', 'tint', 'midnight', 'clay'];
+const OWN_STYLES = ['nacre', 'slate', 'frame', 'glass', 'bento', 'clay', 'mono', 'tint'];
 
 test('every own style has a source file and a package export', () => {
   const pkg = JSON.parse(readFileSync('projects/ui/package.json', 'utf8'));
@@ -78,7 +66,6 @@ test('every own style has a source file and a package export', () => {
     assert.ok(existsSync(`tools/styles/own/${name}.css`), name);
     assert.ok(existsSync(`projects/ui/styles/theme-${name}.css`), name);
     assert.equal(pkg.exports[`./styles/theme-${name}.css`]?.default, `./styles/theme-${name}.css`, name);
-    assert.equal(pkg.exports[`./styles/style-${name}.css`]?.default, `./styles/style-${name}.css`, name);
   }
 });
 
@@ -106,5 +93,5 @@ test('every radius token follows --radius (shadcn scale), so a preset radius rea
 test('theme.css: the radius scale re-declares on theme classes only', () => {
   const css = readFileSync('projects/ui/styles/theme.css', 'utf8');
   assert.doesNotMatch(css, /\[class\*="(theme|style)-"\]/);
-  assert.match(css, /:where\(\[class\^="theme-"\], \[class\*=" theme-"\], \[class\^="style-"\], \[class\*=" style-"\]\)/);
+  assert.match(css, /:where\(\[class\^="theme-"\], \[class\*=" theme-"\]\)/);
 });

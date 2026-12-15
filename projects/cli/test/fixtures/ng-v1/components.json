@@ -1,0 +1,12 @@
+{
+  "$schema": "https://inlaylab.github.io/ivorie/schema/components.json",
+  "path": "src/app/ui",
+  "prefix": "iv",
+  "style": "rhea",
+  "theme": "rose",
+  "chartColor": "theme",
+  "tailwind": { "css": "src/styles.css", "baseColor": "neutral" },
+  "font": "system",
+  "radius": "default",
+  "iconLibrary": "lucide"
+}

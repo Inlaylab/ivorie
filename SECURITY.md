@@ -4,10 +4,11 @@
 
 | Package | Version | Supported |
 |---|---|---|
-| `@inlaylab/ivorie` | 1.x | yes |
-| `ivorie` (CLI) | 1.x | yes |
+| `@inlaylab/ivorie` and `ivorie` (CLI) | 2.x | yes |
+| `@inlaylab/ivorie` and `ivorie` (CLI) | 1.7.x | yes, for three months after 2.0.0 |
+| | older | no |
 
-Only the latest 1.x release gets security fixes.
+Only the latest release of each supported line gets fixes.
 
 ## Report a vulnerability
 

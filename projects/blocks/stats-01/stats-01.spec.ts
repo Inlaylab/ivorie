@@ -24,6 +24,11 @@ describe('stats-01', () => {
     expect(stats[0].querySelectorAll('svg[data-slot="sparkline"] path').length).toBeGreaterThan(0)
   })
 
+  it('draws each KPI as one tile, not a stat boxed inside a card', async () => {
+    const el = await render()
+    expect(el.querySelector('iv-card')).toBeNull()
+  })
+
   it('lower response time reads as good', async () => {
     const el = await render()
     const latency = [...el.querySelectorAll('iv-stat')].find((s) => s.textContent!.includes('Response time'))!

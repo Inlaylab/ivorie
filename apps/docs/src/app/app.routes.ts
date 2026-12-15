@@ -9,6 +9,9 @@ export class TrailingSlashUrlSerializer extends DefaultUrlSerializer {
   }
 }
 
+/** The published site, for links that leave it (an AI chat must read public pages). */
+export const SITE = 'https://inlaylab.github.io/ivorie/';
+
 /** Same text as the description in index.html. */
 export const SITE_DESCRIPTION = 'Angular components with the shadcn/ui look and behavior.';
 

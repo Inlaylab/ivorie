@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { ensureCssImports, relativeImport, setBodyThemeClass, setIconProvider, setMarkedSection } from '../src/edit.ts';
+import { ensureCssImports, ensureFirstLine, relativeImport, setBodyThemeClass, setIconProvider, setMarkedSection } from '../src/edit.ts';
 
 const IMPORTS = ['@import "tailwindcss";', '@import "tw-animate-css";'];
 
@@ -37,13 +37,25 @@ test('ensureCssImports is idempotent', () => {
   assert.equal(ensureCssImports(once, IMPORTS), once);
 });
 
-const KNOWN = ['maia', 'luma', 'slate', 'glass', 'nova', 'graphite'];
+test('ensureFirstLine puts the line first once, keeping the BOM and line endings', () => {
+  const css = '﻿@import "tailwindcss";\r\nbody {}\r\n';
+  const out = ensureFirstLine(css, '@layer ng-icon;');
+  assert.equal(out, '﻿@layer ng-icon;\r\n@import "tailwindcss";\r\nbody {}\r\n');
+  assert.equal(ensureFirstLine(out, '@layer ng-icon;'), out);
+  assert.equal(ensureFirstLine('', '@layer ng-icon;'), '@layer ng-icon;\n');
+});
+
+test('ensureFirstLine moves the line up when it is present further down', () => {
+  assert.equal(ensureFirstLine('@import "tailwindcss";\n@layer ng-icon;\n', '@layer ng-icon;'), '@layer ng-icon;\n@import "tailwindcss";\n');
+});
+
+const KNOWN = ['maia', 'clay', 'slate', 'glass', 'slate', 'graphite'];
 
 test('setBodyThemeClass adds, appends and replaces the theme class (and a 1.5 style class)', () => {
   assert.equal(setBodyThemeClass('<body>', 'maia', KNOWN), '<body class="theme-maia">');
   assert.equal(setBodyThemeClass('<body class="mat-typography">', 'maia', KNOWN), '<body class="mat-typography theme-maia">');
-  assert.equal(setBodyThemeClass('<body class="a theme-luma b">', 'maia', KNOWN), '<body class="a b theme-maia">');
-  assert.equal(setBodyThemeClass('<body class="a style-luma b">', 'maia', KNOWN), '<body class="a b theme-maia">');
+  assert.equal(setBodyThemeClass('<body class="a theme-clay b">', 'maia', KNOWN), '<body class="a b theme-maia">');
+  assert.equal(setBodyThemeClass('<body class="a style-clay b">', 'maia', KNOWN), '<body class="a b theme-maia">');
   const once = setBodyThemeClass('<html><body id="x">\n</body></html>', 'maia', KNOWN);
   assert.equal(once, '<html><body id="x" class="theme-maia">\n</body></html>');
   assert.equal(setBodyThemeClass(once, 'maia', KNOWN), once);
@@ -51,7 +63,7 @@ test('setBodyThemeClass adds, appends and replaces the theme class (and a 1.5 st
 
 test("setBodyThemeClass keeps the app's own theme-* and style-* classes", () => {
   assert.equal(setBodyThemeClass('<body class="theme-dark mat-typography">', 'slate', KNOWN), '<body class="theme-dark mat-typography theme-slate">');
-  assert.equal(setBodyThemeClass('<body class="theme-glass style-nova style-guide x">', 'slate', KNOWN), '<body class="style-guide x theme-slate">');
+  assert.equal(setBodyThemeClass('<body class="theme-glass style-slate style-guide x">', 'slate', KNOWN), '<body class="style-guide x theme-slate">');
 });
 
 test('relativeImport uses / and ./ on every OS', () => {

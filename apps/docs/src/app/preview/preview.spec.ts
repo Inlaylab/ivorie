@@ -6,7 +6,7 @@ import { routes } from '../app.routes';
 import { DEFAULT_PRESET, encodePreset } from '../playground/preset-code';
 
 const glass = encodePreset({ ...DEFAULT_PRESET, theme: 'glass' });
-const maia = encodePreset({ ...DEFAULT_PRESET, theme: 'maia' });
+const clay = encodePreset({ ...DEFAULT_PRESET, theme: 'clay' });
 
 /** The whole site at a URL: App with its shell, routed like the real thing. */
 async function open(url: string) {
@@ -14,7 +14,7 @@ async function open(url: string) {
     configurable: true,
     value: () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} }),
   });
-  document.body.className = 'theme-nova';
+  document.body.className = 'theme-slate';
   TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   const fixture = TestBed.createComponent(App);
   await TestBed.inject(Router).navigateByUrl(url);
@@ -45,10 +45,30 @@ describe('PreviewPage', () => {
     expect(el.querySelector('docs-site-header')).toBeNull();
   }, 60_000);
 
+  it('bare hides the page scrollbar; scrolling still works', async () => {
+    await open(`/preview/scene/wall?preset=${glass}&bare=1`);
+    expect(document.documentElement.style.scrollbarWidth).toBe('none');
+  }, 60_000);
+
+  it('sweep marks the page, so a new theme sweeps in from the left', async () => {
+    await open(`/preview/scene/showcase?preset=${glass}&bare=1&sweep=1`);
+    expect(document.documentElement.classList).toContain('docs-sweep');
+  }, 60_000);
+
+  it('without sweep the theme fades', async () => {
+    await open(`/preview/scene/showcase?preset=${glass}`);
+    expect(document.documentElement.classList).not.toContain('docs-sweep');
+  }, 60_000);
+
+  it('without bare the scrollbar stays', async () => {
+    await open(`/preview/scene/wall?preset=${glass}`);
+    expect(document.documentElement.style.scrollbarWidth).toBe('');
+  }, 60_000);
+
   it('the look is on body, in place of the site style', async () => {
     await open(`/preview/scene/wall?preset=${glass}`);
     expect(document.body.classList.contains('theme-glass')).toBe(true);
-    expect(document.body.classList.contains('theme-nova')).toBe(false);
+    expect(document.body.classList.contains('theme-slate')).toBe(false);
   });
 
   it('the wall opens with the theme: its style and fonts named, its colors as swatches, on a color backdrop', async () => {
@@ -62,15 +82,24 @@ describe('PreviewPage', () => {
     expect(el.querySelector('docs-scene-wall > .docs-backdrop')).not.toBeNull();
   });
 
+  it('the wall spaces its cards by its own width, and adds a column only when cards stay about 300 px wide', async () => {
+    const { el, fixture } = await open(`/preview/scene/wall?preset=${glass}`);
+    fixture.detectChanges();
+    const columns = el.querySelector('[data-testid="wall-columns"]')!;
+    expect(columns.className).toContain('gap-(--wall-gap)');
+    expect(columns.className).toContain('@[82rem]:columns-4');
+    expect(el.querySelector('docs-scene-wall')!.className).toContain('[--wall-gap:clamp(1rem,2.5cqi,2rem)]');
+  });
+
   it('applies a look message from the same origin', async () => {
     await open(`/preview/scene/wall?preset=${glass}`);
-    post(location.origin, maia);
-    expect(document.body.classList.contains('theme-maia')).toBe(true);
+    post(location.origin, clay);
+    expect(document.body.classList.contains('theme-clay')).toBe(true);
   });
 
   it('ignores messages from other origins', async () => {
     await open(`/preview/scene/wall?preset=${glass}`);
-    post('https://evil.test', maia);
+    post('https://evil.test', clay);
     expect(document.body.classList.contains('theme-glass')).toBe(true);
   });
 
@@ -82,6 +111,26 @@ describe('PreviewPage', () => {
     post.mockRestore();
   });
 
+  // After a click in the frame its keys stay in the frame: pass the shortcuts up to the playground.
+  it('passes single keys up to the parent, but not typing or keys in a menu', async () => {
+    const post = vi.spyOn(window.parent, 'postMessage');
+    await open(`/preview/scene/wall?preset=${glass}`);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'F', bubbles: true }));
+    expect(post).toHaveBeenCalledWith({ type: 'ivorie-preview-key', key: 'f' }, location.origin);
+    post.mockClear();
+    const input = document.createElement('input');
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    document.body.append(input, menu);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true }));
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true }));
+    input.remove();
+    menu.remove();
+    expect(post).not.toHaveBeenCalled();
+    post.mockRestore();
+  });
+
   it('a block preview renders the block page, full bleed', async () => {
     const { el, fixture } = await open(`/preview/block/login-01?preset=${glass}`);
     await new Promise((r) => setTimeout(r, 50));
@@ -89,6 +138,18 @@ describe('PreviewPage', () => {
     expect(el.querySelector('app-login-01')).not.toBeNull();
     expect(el.querySelector('docs-preview')!.classList).not.toContain('docs-stage');
   }, 60_000);
+
+  it('a demo preview renders one demo, centered and alone, for its thumbnail', async () => {
+    const { el } = await open('/preview/demo/button');
+    await new Promise((r) => setTimeout(r, 100));
+    TestBed.tick();
+    const host = el.querySelector('docs-preview')!;
+    expect(host.className).toContain('justify-center');
+    expect(host.querySelector('button[ivButton], button[data-slot="button"]')).not.toBeNull();
+    // the demo stage rule, as on the doc pages: a shrunk host squashes w-full children
+    expect(host.querySelector('.docs-demo')!.className).toContain('*:w-full');
+    expect(el.querySelector('docs-site-header')).toBeNull();
+  });
 
   it('a link inside a block stays in the frame route', async () => {
     const { el, fixture } = await open('/preview/block/sidebar-01/data-fetching');
@@ -110,9 +171,50 @@ describe('PreviewPage', () => {
     expect(el.querySelector('docs-site-header')).not.toBeNull();
   });
 
+  it('the showcase: the main parts of the wall in one fixed grid, for the Home hero', async () => {
+    const { el } = await open('/preview/scene/showcase');
+    const scene = el.querySelector('docs-scene-showcase')!;
+    expect(scene).not.toBeNull();
+    for (const part of ['iv-stat', 'iv-chart', 'iv-command', 'iv-prompt-input, [ivPromptInput]', 'iv-calendar', 'iv-input-otp', 'iv-table']) {
+      expect(scene.querySelector(part), part).not.toBeNull();
+    }
+    // Not the playground wall: no theme specimen.
+    expect(scene.querySelector('[data-testid="wall-specimen"]')).toBeNull();
+    // One screen, never a scroll: the page is the frame's height and cuts what runs past it.
+    const stage = el.querySelector('docs-preview')!;
+    expect(stage.classList).toContain('h-svh');
+    expect(stage.classList).toContain('overflow-hidden');
+    expect(stage.classList).not.toContain('min-h-svh');
+  });
+
   // The whole wall: axe needs longer than the default when the suite runs in full.
   it('has no axe violations', async () => {
     const { el } = await open('/preview/scene/wall');
+    await expect(el).toHaveNoViolations();
+  }, 60_000);
+
+
+  it('a link to a fragment stays in the preview: the base href would load the site home in the frame', async () => {
+    const { el } = await open('/preview/scene/showcase');
+    const target = el.appendChild(document.createElement('section'));
+    target.id = 'pricing';
+    target.scrollIntoView = vi.fn();
+    const click = (href: string) => {
+      const a = el.appendChild(document.createElement('a'));
+      a.setAttribute('href', href);
+      const e = new MouseEvent('click', { bubbles: true, cancelable: true });
+      a.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    expect(click('#')).toBe(true);
+    expect(click('#pricing')).toBe(true);
+    expect(target.scrollIntoView).toHaveBeenCalled();
+    // Real paths are left alone.
+    expect(click('/docs/installation')).toBe(false);
+  });
+
+  it('the showcase has no axe violations', async () => {
+    const { el } = await open('/preview/scene/showcase');
     await expect(el).toHaveNoViolations();
   }, 60_000);
 });

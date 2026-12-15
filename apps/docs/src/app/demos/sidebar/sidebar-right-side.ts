@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideLayoutDashboard, LucideInbox, LucideFolderKanban, LucideCalendar, LucideUsers, LucidePlus, LucideEllipsis, LucideChevronsUpDown, LucideSparkles } from '@lucide/angular';
+import { NgIcon } from '@ng-icons/core';
+import { lucideCalendar, lucideChevronsUpDown, lucideEllipsis, lucideFolderKanban, lucideInbox, lucideLayoutDashboard, lucidePlus, lucideSparkles, lucideUsers } from '@ng-icons/lucide';
 import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar';
 
 // The sidebar sits on the right: place it after the inset in markup, and the trigger on that side too.
 // cookieName="" so this demo never saves its state over the site's own sidebar.
 @Component({
   selector: 'demo-sidebar-right-side',
-  imports: [IV_SIDEBAR_IMPORTS, LucideLayoutDashboard, LucideInbox, LucideFolderKanban, LucideCalendar, LucideUsers, LucidePlus, LucideEllipsis, LucideChevronsUpDown, LucideSparkles],
+  imports: [IV_SIDEBAR_IMPORTS, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="relative h-[560px] w-full transform-gpu overflow-hidden rounded-xl border">
@@ -39,13 +40,13 @@ import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar';
               <li ivSidebarMenuItem>
                 <iv-sidebar-menu-button size="lg" tooltip="Acme Inc">
                   <span class="bg-primary text-primary-foreground flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg">
-                    <svg lucideSparkles></svg>
+                    <ng-icon [svg]="sparkles" size="16" />
                   </span>
                   <span class="grid flex-1 text-left leading-tight">
                     <span class="truncate font-medium">Acme Inc</span>
                     <span class="text-muted-foreground truncate text-xs">Pro plan</span>
                   </span>
-                  <svg lucideChevronsUpDown class="text-muted-foreground ml-auto"></svg>
+                  <ng-icon [svg]="chevronsUpDown" size="16" class="text-muted-foreground ml-auto" />
                 </iv-sidebar-menu-button>
               </li>
             </ul>
@@ -56,28 +57,28 @@ import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar';
               <ul ivSidebarMenu>
                 <li ivSidebarMenuItem>
                   <iv-sidebar-menu-button [isActive]="true" tooltip="Dashboard">
-                    <svg lucideLayoutDashboard></svg><span>Dashboard</span>
+                    <ng-icon [svg]="layoutDashboard" size="16" /><span>Dashboard</span>
                   </iv-sidebar-menu-button>
                 </li>
                 <li ivSidebarMenuItem>
                   <iv-sidebar-menu-button tooltip="Inbox">
-                    <svg lucideInbox></svg><span>Inbox</span>
+                    <ng-icon [svg]="inbox" size="16" /><span>Inbox</span>
                   </iv-sidebar-menu-button>
                   <iv-sidebar-menu-badge>12</iv-sidebar-menu-badge>
                 </li>
                 <li ivSidebarMenuItem>
                   <iv-sidebar-menu-button tooltip="Projects">
-                    <svg lucideFolderKanban></svg><span>Projects</span>
+                    <ng-icon [svg]="folderKanban" size="16" /><span>Projects</span>
                   </iv-sidebar-menu-button>
                 </li>
                 <li ivSidebarMenuItem>
                   <iv-sidebar-menu-button tooltip="Calendar">
-                    <svg lucideCalendar></svg><span>Calendar</span>
+                    <ng-icon [svg]="calendar" size="16" /><span>Calendar</span>
                   </iv-sidebar-menu-button>
                 </li>
                 <li ivSidebarMenuItem>
                   <iv-sidebar-menu-button tooltip="Team">
-                    <svg lucideUsers></svg><span>Team</span>
+                    <ng-icon [svg]="users" size="16" /><span>Team</span>
                   </iv-sidebar-menu-button>
                 </li>
               </ul>
@@ -85,7 +86,7 @@ import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar';
             <iv-sidebar-group>
               <iv-sidebar-group-label>Projects</iv-sidebar-group-label>
               <iv-sidebar-group-action title="Add project">
-                <svg lucidePlus></svg><span class="sr-only">Add project</span>
+                <ng-icon [svg]="plus" size="16" /><span class="sr-only">Add project</span>
               </iv-sidebar-group-action>
               <ul ivSidebarMenu>
                 @for (p of projects; track p) {
@@ -94,7 +95,7 @@ import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar';
                       <span class="bg-muted-foreground/40 size-2 shrink-0 rounded-full"></span><span>{{ p }}</span>
                     </iv-sidebar-menu-button>
                     <iv-sidebar-menu-action [showOnHover]="true" title="More">
-                      <svg lucideEllipsis></svg><span class="sr-only">More for {{ p }}</span>
+                      <ng-icon [svg]="ellipsis" size="16" /><span class="sr-only">More for {{ p }}</span>
                     </iv-sidebar-menu-action>
                   </li>
                 }
@@ -110,7 +111,7 @@ import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar';
                     <span class="truncate font-medium">Maya Ross</span>
                     <span class="text-muted-foreground truncate text-xs">maya&#64;acme.dev</span>
                   </span>
-                  <svg lucideChevronsUpDown class="text-muted-foreground ml-auto"></svg>
+                  <ng-icon [svg]="chevronsUpDown" size="16" class="text-muted-foreground ml-auto" />
                 </iv-sidebar-menu-button>
               </li>
             </ul>
@@ -122,6 +123,16 @@ import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar';
   `,
 })
 export default class SidebarRightSideDemo {
+  protected readonly sparkles = lucideSparkles;
+  protected readonly chevronsUpDown = lucideChevronsUpDown;
+  protected readonly layoutDashboard = lucideLayoutDashboard;
+  protected readonly inbox = lucideInbox;
+  protected readonly folderKanban = lucideFolderKanban;
+  protected readonly calendar = lucideCalendar;
+  protected readonly users = lucideUsers;
+  protected readonly plus = lucidePlus;
+  protected readonly ellipsis = lucideEllipsis;
+
   protected readonly projects = ['Website redesign', 'Mobile app', 'Brand refresh'];
   protected readonly stats = [
     { label: 'Open issues', value: '24' },

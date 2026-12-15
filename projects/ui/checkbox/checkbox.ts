@@ -25,10 +25,12 @@ import { cn } from '@inlaylab/ivorie/core'
   ],
   host: {
     style: 'display: contents',
-    // id, aria-label and aria-labelledby move to the button.
+    // id and the aria attributes move to the button.
     '[attr.id]': 'null',
     '[attr.aria-label]': 'null',
     '[attr.aria-labelledby]': 'null',
+    '[attr.aria-describedby]': 'null',
+    '[attr.aria-invalid]': 'null',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -39,6 +41,8 @@ import { cn } from '@inlaylab/ivorie/core'
       [attr.id]="id()"
       [attr.aria-label]="ariaLabel()"
       [attr.aria-labelledby]="ariaLabelledby()"
+      [attr.aria-describedby]="ariaDescribedby()"
+      [attr.aria-invalid]="ariaInvalid()"
       [attr.aria-checked]="_indeterminate() ? 'mixed' : _checked()"
       [attr.data-state]="state()"
       [disabled]="isDisabled()"
@@ -64,6 +68,8 @@ export class IvCheckbox implements ControlValueAccessor {
   readonly id = input<string | null>(null)
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' })
   readonly ariaLabelledby = input<string | null>(null, { alias: 'aria-labelledby' })
+  readonly ariaDescribedby = input<string | null>(null, { alias: 'aria-describedby' })
+  readonly ariaInvalid = input<boolean | null>(null, { alias: 'aria-invalid' })
   readonly class = input('');
 
   readonly checkedChange = output<boolean>();

@@ -95,6 +95,12 @@ export class IvCombobox implements ControlValueAccessor {
   readonly isDisabled = computed(() => this.disabled() || this._formDisabled())
   readonly searchValue = signal('')
   readonly isOpen = signal(false)
+  /** What filters the list. The shown selection is not a search. */
+  readonly query = computed(() => {
+    const search = this.searchValue()
+    const value = this._value()
+    return !this.multiple() && typeof value === 'string' && search === this.labelFor(value) ? '' : search
+  })
   private readonly list = contentChild(IvComboboxList)
   private readonly generatedListboxId = inject(IvIdGenerator).next('iv-combobox-listbox')
   /** The list's [id], else a generated one. The list, input and chips all read this. */
@@ -287,7 +293,7 @@ export class IvCombobox implements ControlValueAccessor {
       [value]="parent.searchValue()"
       (input)="onSearch($any($event.target).value)"
       [ivTruncateTooltip]="parent.isOpen() ? '' : parent.searchValue()"
-      (focus)="parent.open()"
+      (focus)="parent.open(); searchInput.select()"
       (keydown)="parent.onKeydown($event)"
       [class.font-medium]="active()"
     />
@@ -375,7 +381,7 @@ export class IvComboboxInput {
   host: { 'class': 'block' },
   template: `
     <ng-template #panelTpl>
-      <div data-slot="combobox-content"
+      <div animate.leave="iv-leave" data-slot="combobox-content"
            data-open=""
            [attr.data-chips]="parent.multiple()"
            [attr.data-empty]="parent.shouldShowEmpty() ? '' : null"
@@ -402,6 +408,8 @@ export class IvComboboxContent implements OnDestroy {
 
   protected readonly vars = signal<Record<string, string>>({})
   private _overlayRef?: OverlayRef
+  /** The last closed panel: detached, not disposed, so it can animate out. */
+  private _closed?: OverlayRef
   private _subs = new Subscription()
 
   protected readonly classes = computed(() =>
@@ -425,6 +433,7 @@ export class IvComboboxContent implements OnDestroy {
 
   private _openPanel(): void {
     if (this._overlayRef) return
+    this._closed?.dispose()
     // Anchor = the host element (sits right below the input, same width).
     const anchor = this.el.nativeElement as HTMLElement
     const rect = anchor.getBoundingClientRect()
@@ -467,11 +476,16 @@ export class IvComboboxContent implements OnDestroy {
   private _closePanel(): void {
     this._subs.unsubscribe()
     this._subs = new Subscription()
-    this._overlayRef?.dispose()
+    if (!this._overlayRef) return
+    this._overlayRef.detach()
+    this._closed = this._overlayRef
     this._overlayRef = undefined
   }
 
-  ngOnDestroy(): void { this._closePanel() }
+  ngOnDestroy(): void {
+    this._closePanel()
+    this._closed?.dispose()
+  }
 }
 
 // ─── List ─────────────────────────────────────────────────────────────────────
@@ -549,7 +563,7 @@ export class IvComboboxItem implements Highlightable, OnInit {
   readonly ready = signal(false)
   readonly isSelected = computed(() => this.parent.isSelected(this.value()))
   readonly isVisible = computed(() => {
-    const s = this.parent.searchValue().trim().toLowerCase()
+    const s = this.parent.query().trim().toLowerCase()
     return !s || this.label().toLowerCase().includes(s)
   })
 

@@ -46,7 +46,7 @@ export default class ChartRadarDefault {
   ];
 
   protected readonly config: IvChartConfig = {
-    desktop: { label: 'Desktop', color: 'var(--chart-1)' },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)' },
   };
 
   protected readonly trendingUp = lucideTrendingUp;

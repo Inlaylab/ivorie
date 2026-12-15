@@ -9,6 +9,8 @@ export interface Preset {
   font: string;
   /** 'inherit' = same as font. Left out of the code when 'inherit', so 1.1 codes stay valid. */
   fontHeading: string;
+  /** Code font for --font-mono; 'system' = Tailwind's mono stack. Left out of the code when 'system'. */
+  fontMono: string;
   radius: string;
   /** Left out of the code when 'lucide', so older codes stay valid. */
   iconLibrary: string;
@@ -48,12 +50,13 @@ export const SHARED_DIALS: readonly DialKey[] = ['density', 'contrast', 'motion'
 
 const DIAL_DEFAULTS = Object.fromEntries(Object.entries(DIALS).map(([dial, values]) => [dial, values[0]])) as Record<DialKey, string>;
 
-/** Neutral values for fields a preset leaves out (nova, neutral, no accent, dials at default). */
+/** Neutral values for fields a preset leaves out (slate, neutral, no accent, dials at default). */
 export const FILL_PRESET: Preset = {
-  theme: 'nova',
+  theme: 'slate',
   baseColor: 'neutral',
   font: 'system',
   fontHeading: 'inherit',
+  fontMono: 'system',
   radius: 'default',
   iconLibrary: 'lucide',
   accent: 'base',
@@ -62,17 +65,27 @@ export const FILL_PRESET: Preset = {
   ...DIAL_DEFAULTS,
 };
 
-/** Renamed themes: the old name keeps working until 2.0 (CLI name, share code, class, file). shortcut: alias until 2.0. */
-export const THEME_ALIASES: Record<string, string> = { graphite: 'slate' };
+/** Themes renamed or removed by 2.0, and what replaces each. Old share codes decode to the replacement. */
+export const RETIRED_THEMES: Record<string, string> = {
+  graphite: 'slate', vega: 'slate', nova: 'slate', midnight: 'nacre',
+  maia: 'clay', rhea: 'clay', luma: 'clay', lyra: 'frame', mira: 'frame', sera: 'frame',
+};
 
-/** Every Ivorie theme name, old aliases included: the only `theme-*` / `style-*` names the CLI may replace. */
-export const knownThemes = (index: RegistryIndex): string[] => [...new Set([...index.themes, ...Object.keys(THEME_ALIASES)])];
+/** Every Ivorie theme name, retired ones included: the only `theme-*` / `style-*` names the CLI may replace. */
+export const knownThemes = (index: RegistryIndex): string[] => [...new Set([...index.themes, ...Object.keys(RETIRED_THEMES)])];
 
 /**
- * The default theme, slate: zinc with the blue accent, Geist and a small radius. `ivorie init` and the docs use it.
+ * The default theme, nacre: the look of Ivorie's own site. Neutral with the blue accent and Atkinson Hyperlegible.
+ * `ivorie init` and the docs use it.
  * Density stays default: it sets --spacing on :root, which scales all of the app's Tailwind spacing.
  */
-export const DEFAULT_PRESET: Preset = { ...FILL_PRESET, theme: 'slate', baseColor: 'zinc', accent: 'blue', font: 'geist', radius: 'small' };
+export const DEFAULT_PRESET: Preset = {
+  ...FILL_PRESET,
+  theme: 'nacre',
+  accent: 'blue',
+  font: 'atkinson-hyperlegible-next',
+  radius: 'small',
+};
 
 export const MENU_ACCENTS = ['subtle', 'bold'] as const;
 
@@ -92,10 +105,25 @@ type Vars = Record<string, string>;
  */
 export function lookVars(base: Vars, accent: Vars | undefined, chart: Vars, menuAccent: string): Vars {
   const out = { ...base, ...accent };
-  for (const i of [1, 2, 3, 4, 5]) out[`--chart-${i}`] = chart[`--chart-${i}`];
+  for (const i of [1, 2, 3, 4, 5]) {
+    out[`--chart-${i}`] = chart[`--chart-${i}`];
+    // The series colors (tools/registry/chart-series.ts) come from the same color as the ramp.
+    if (chart[`--chart-series-${i}`]) out[`--chart-series-${i}`] = chart[`--chart-series-${i}`];
+  }
   if (menuAccent === 'bold') {
     out['--accent'] = out['--primary'];
     out['--accent-foreground'] = out['--primary-foreground'];
+  }
+  // An accent too light for a light page (lime, yellow, saffron: about 1.6:1 on white) does not fill the main
+  // button: the button is ink and the accent marks state. The themes draw the button from --iv-button.
+  const lightness = (c: string | undefined) => Number(/^oklch\(\s*([\d.]+)/.exec(c ?? '')?.[1] ?? 0);
+  if (lightness(out['--primary']) > 0.8 && lightness(out['--background']) > 0.5) {
+    out['--iv-button'] = out['--foreground'];
+    out['--iv-button-foreground'] = out['--background'];
+  } else if (accent && lightness(out['--background']) <= 0.5 && lightness(out['--primary']) > 0.75) {
+    // Dark mode sets it back to the accent: the light value would cascade into .dark as an ink button.
+    out['--iv-button'] = out['--primary'];
+    out['--iv-button-foreground'] = out['--primary-foreground'];
   }
   return out;
 }
@@ -113,7 +141,7 @@ const DIAL_VARS: Partial<Record<DialKey, Record<string, Vars>>> = {
   // Own themes re-declare --muted-foreground on every descendant; they keep this share of it (CONTRAST_MIX.high.muted).
   contrast: { high: { '--iv-muted-keep': String(CONTRAST_MIX['high'].muted! / 100) } },
   motion: {
-    snappy: { '--default-transition-duration': '120ms', '--default-transition-timing-function': 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+    snappy: { '--iv-duration-fast': '90ms', '--iv-duration': '120ms', '--default-transition-duration': '120ms', '--default-transition-timing-function': 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
   },
   panels: { solid: { '--iv-panel-solid': '1' }, translucent: { '--iv-panel-solid': '0' } },
   rim: { none: { '--iv-rim': '0' }, subtle: { '--iv-rim': '0.5' }, strong: { '--iv-rim': '2.2' } },
@@ -162,13 +190,14 @@ const PREFIX = 'ivp1_';
 // The code's JSON keys. They predate the one-concept rename and never change, so every old code stays
 // valid: wire `style` is the theme, wire `theme` the accent, and wire chartColor 'theme' means 'accent'.
 const KEYS = [
-  'ambient', 'baseColor', 'blur', 'chartColor', 'contrast', 'density', 'font', 'fontHeading', 'iconLibrary',
+  'ambient', 'baseColor', 'blur', 'chartColor', 'contrast', 'density', 'font', 'fontHeading', 'fontMono', 'iconLibrary',
   'menuAccent', 'motion', 'panels', 'radius', 'rim', 'shadow', 'style', 'theme',
 ] as const;
 type WireKey = (typeof KEYS)[number];
 // Optional wire keys and the value they take when left out.
 const OPTIONAL: Partial<Record<WireKey, string>> = {
   fontHeading: 'inherit',
+  fontMono: 'system',
   iconLibrary: 'lucide',
   theme: 'base',
   chartColor: 'theme',
@@ -189,7 +218,9 @@ function toWire(p: Preset): Record<WireKey, string> {
 
 function fromWire(w: Record<WireKey, string>): Preset {
   const { style, theme, ...rest } = w;
-  return { ...rest, theme: THEME_ALIASES[style] ?? style, accent: theme, chartColor: w.chartColor === 'theme' ? 'accent' : w.chartColor };
+  // rhea was compact.
+  const density = style === 'rhea' && rest.density === DIAL_DEFAULTS.density ? 'compact' : rest.density;
+  return { ...rest, density, theme: RETIRED_THEMES[style] ?? style, accent: theme, chartColor: w.chartColor === 'theme' ? 'accent' : w.chartColor };
 }
 
 /** A dial's value when the user left it alone: the theme's own (mono: snappy motion), else the global default. */
@@ -232,11 +263,9 @@ export function decodePreset(code: string): Preset {
 
 /**
  * undefined → the default theme; a theme name; or an 'ivp1_' code. Each field must exist in the index.
- * A theme with no defaults of its own (a legacy theme) takes the neutral fill.
+ * A theme with no defaults of its own takes the neutral fill.
  */
 export function resolvePreset(input: string | undefined, index: RegistryIndex): Preset {
-  // The alias only where the registry lacks the old name: a hosted 1.5 registry still has graphite, not slate.
-  if (input !== undefined && !(input in index.presets) && !index.themes.includes(input)) input = THEME_ALIASES[input] ?? input;
   const preset =
     input === undefined
       ? index.presets['default']
@@ -244,16 +273,13 @@ export function resolvePreset(input: string | undefined, index: RegistryIndex): 
         ? decodePreset(input)
         : (index.presets[input] ?? (index.themes.includes(input) ? { theme: input } : undefined));
   if (!preset) {
+    const next = RETIRED_THEMES[input!];
+    if (next) throw new Error(`theme "${input}" was removed in 2.0: use "${next}"`);
     const names = Object.keys(index.presets).filter((n) => n !== 'default');
     throw new Error(`unknown theme "${input}"${names.length ? ` (available: ${names.join(', ')})` : ''}`);
   }
   // Named presets from older registries leave out newer fields: fill them with neutral values.
   const full = { ...FILL_PRESET, ...preset };
-  // A code decodes graphite to slate; on a registry with graphite and no slate, keep the old name.
-  if (!index.themes.includes(full.theme)) {
-    const old = Object.keys(THEME_ALIASES).find((k) => THEME_ALIASES[k] === full.theme && index.themes.includes(k));
-    if (old) full.theme = old;
-  }
   checkPreset(full, index);
   return full;
 }
@@ -266,6 +292,7 @@ export function checkPreset(p: Preset, index: RegistryIndex): void {
   for (const [axis, available] of [
     ...axes,
     ['fontHeading', headings] as const,
+    ['fontMono', index.fonts] as const,
     ['iconLibrary', ICON_LIBRARIES] as const,
     ['accent', ['base', ...accents]] as const,
     ['chartColor', ['accent', 'base', ...accents]] as const,

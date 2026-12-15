@@ -44,6 +44,9 @@ import { IvChartRoot } from './interaction'
 import { IvChartTooltip, IvChartTooltipContent, IvChartTooltipItem } from './tooltip'
 import { IvChartLegend } from './legend'
 import { IvActiveShape } from './active-shape'
+import { IvHeatmap } from './heatmap'
+import { IvScatter, IvScatterChart } from './scatter'
+import { IvFunnelChart } from './funnel'
 
 const CHART_CLASSES = [
   'cn-chart relative flex aspect-video justify-center text-xs',
@@ -235,4 +238,8 @@ export const IV_CHART_IMPORTS = [
   IvChartTooltipItem,
   IvChartLegend,
   IvActiveShape,
+  IvHeatmap,
+  IvScatterChart,
+  IvScatter,
+  IvFunnelChart,
 ] as const
