@@ -62,7 +62,7 @@ export default class ChartRadialShape {
 
   protected readonly config: IvChartConfig = {
     visitors: { label: 'Visitors' },
-    safari: { label: 'Safari', color: 'var(--chart-2)' },
+    safari: { label: 'Safari', color: 'var(--chart-series-2)' },
   };
 
   protected readonly trendingUp = lucideTrendingUp;

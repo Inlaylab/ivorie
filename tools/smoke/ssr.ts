@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium, type Browser, type Page } from 'playwright-core';
-import { failureOf, serverFailure } from './ssr-rules.ts';
+import { failureOf, frameReload, serverFailure } from './ssr-rules.ts';
 
 const SERVER = `${process.argv[2] ?? 'dist/docs'}/server/server.mjs`;
 const PORT = process.env['SMOKE_PORT'] ?? '4310';
@@ -54,9 +54,28 @@ function listening(): Promise<void> {
   });
 }
 
+// Each document, the page and its preview frames, marks itself once settled (apps/docs shell/settled.ts).
+async function settled(page: Page, path: string) {
+  for (const frame of page.frames()) {
+    // A lazy iframe that has not started loading has no address.
+    if (!frame.url().startsWith('http')) continue;
+    await frame.waitForSelector('html[data-settled]', { state: 'attached', timeout: 30_000 }).catch(() => {
+      // A frame the page removed (a template with no demo built) has nothing to settle.
+      if (!frame.isDetached()) failures.push(`${path}: not settled: ${frame.url()}`);
+    });
+  }
+}
+
+// The iframe pages one visit loads (playground and block previews).
+const frameLoads: string[] = [];
+
 async function visit(page: Page, path: string) {
-  const res = await page.goto(BASE + path, { waitUntil: 'networkidle' });
+  frameLoads.length = 0;
+  const res = await page.goto(BASE + path, { waitUntil: 'load' });
+  await settled(page, path);
   if (res?.status() !== 200) failures.push(`${path}: status ${res?.status()}`);
+  const reload = frameReload(frameLoads);
+  if (reload) failures.push(`${path}: ${reload}`);
 }
 
 // What is being checked: every failure names it.
@@ -89,9 +108,13 @@ try {
     if (f) failures.push(`${at}: ${f}`);
   });
   page.on('pageerror', (err) => failures.push(`${at}: page error: ${err.message}`));
+  page.on('request', (req) => {
+    if (req.isNavigationRequest() && req.frame() !== page.mainFrame()) frameLoads.push(req.url());
+  });
 
   await visit(page, '/all');
-  await page.waitForSelector('[data-hydrated="true"]', { timeout: 10_000 });
+  // Its demos hydrate one by one when idle: wait until none still carries the server's marker.
+  await page.waitForFunction('!document.querySelector("[ngh]")', undefined, { timeout: 90_000 });
   await page.locator('[data-demo="dialog"] button').first().click();
   await page.waitForSelector('[role="dialog"]', { timeout: 3_000 });
 

@@ -5,12 +5,14 @@ import { PreviewFrame, type PreviewWidth } from './preview-frame';
 
 @Component({
   imports: [PreviewFrame],
-  template: `<docs-preview-frame [path]="path()" [code]="code()" [width]="width()" label="Preview" />`,
+  template: `<docs-preview-frame [path]="path()" [code]="code()" [width]="width()" [bare]="bare()" [sweep]="sweep()" label="Preview" />`,
 })
 class Host {
   readonly path = signal('preview/scene/team');
   readonly code = signal('ivp1_a');
   readonly width = signal<PreviewWidth>('desktop');
+  readonly bare = signal(false);
+  readonly sweep = signal(false);
 }
 
 async function render() {
@@ -25,6 +27,21 @@ describe('PreviewFrame', () => {
     const { iframe } = await render();
     expect(iframe.getAttribute('src')).toBe('preview/scene/team?preset=ivp1_a');
     expect(iframe.title).toBe('Preview');
+  });
+
+  it('bare asks the page for no scrollbar', async () => {
+    const { fixture, host, iframe } = await render();
+    host.bare.set(true);
+    await fixture.whenStable();
+    expect(iframe.getAttribute('src')).toBe('preview/scene/team?preset=ivp1_a&bare=1');
+  });
+
+  it('sweep asks the page to sweep a new theme in', async () => {
+    const { fixture, host, iframe } = await render();
+    host.bare.set(true);
+    host.sweep.set(true);
+    await fixture.whenStable();
+    expect(iframe.getAttribute('src')).toBe('preview/scene/team?preset=ivp1_a&bare=1&sweep=1');
   });
 
   it('the frame takes its height from the host: no own minimum to overflow a fixed-height page', async () => {

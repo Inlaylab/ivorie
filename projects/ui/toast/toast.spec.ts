@@ -1,7 +1,7 @@
 import { ApplicationRef, Component, EnvironmentInjector, ErrorHandler, PLATFORM_ID, createEnvironmentInjector } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { IvToastContainer, provideIvToast } from './toast-container'
+import { IvToastContainer, provideIvToast, type ToastPosition } from './toast-container'
 import { IvToastService } from './toast.service'
 
 @Component({
@@ -37,6 +37,33 @@ describe('IvToastService + IvToastContainer', () => {
     expect(toasts()[0].classList).toContain('cn-toast')
     expect(toasts()[0].dataset['variant']).toBe('success')
     expect(service.toasts().map((t) => t.message)).toEqual(['Saved'])
+  })
+
+  it('a toast is a popover card, as shadcn sets Sonner: the variant marks only its icon, so themes style the card', async () => {
+    const { service, flush, toasts } = await render()
+    service.show('Saved', 'success')
+    service.show('Failed', 'destructive')
+    await flush()
+    for (const t of toasts()) {
+      expect(t.className).toContain('bg-popover')
+      expect(t.className).not.toMatch(/\b(bg|border|text)-(emerald|red|amber|sky)-/)
+    }
+    expect(toasts()[1].querySelector('svg')!.getAttribute('class')).toContain('text-destructive')
+  })
+
+  it('toasts stack as a deck, newest in front; hover or focus spreads them by their real heights', async () => {
+    const { service, flush, fixture } = await render()
+    service.show('One', 'info')
+    service.show('Two', 'info')
+    service.show('Three', 'info')
+    await flush()
+    const hosts = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('iv-toast')]
+    expect(hosts.map((h) => h.style.getPropertyValue('--i'))).toEqual(['2', '1', '0'])
+    expect(hosts[2].style.zIndex > hosts[0].style.zIndex).toBe(true)
+    const front = hosts[2].getBoundingClientRect().height
+    // The one behind the front toast spreads up by the front toast's height and the gap.
+    expect(parseFloat(hosts[1].style.getPropertyValue('--y'))).toBeCloseTo(front + 8, 0)
+    expect(fixture.nativeElement.querySelector('[role="region"]').className).toContain('group/toaster')
   })
 
   it('container is a Notifications region without its own live region (toasts announce once)', async () => {
@@ -216,6 +243,300 @@ describe('IvToastService + IvToastContainer', () => {
     await flush()
     vi.useRealTimers()
     await expect(fixture.nativeElement).toHaveNoViolations()
+  })
+})
+
+describe('toast loading, update and promise()', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    document.querySelectorAll('iv-toast-container').forEach((el) => el.remove())
+  })
+
+  async function render() {
+    const fixture = TestBed.createComponent(Host)
+    fixture.detectChanges()
+    const service = TestBed.inject(IvToastService)
+    const flush = async (ms = 0) => {
+      await vi.advanceTimersByTimeAsync(ms)
+      fixture.detectChanges()
+    }
+    const toasts = () => [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-slot="toast"]')]
+    return { fixture, service, flush, toasts }
+  }
+
+  it('loading() shows a spinning icon, is polite, and stays until changed or closed', async () => {
+    const { service, flush, toasts } = await render()
+    service.loading('Saving')
+    await flush(60_000)
+    expect(toasts().length).toBe(1)
+    expect(toasts()[0].dataset['variant']).toBe('loading')
+    expect(toasts()[0].getAttribute('role')).toBe('status')
+    expect(toasts()[0].querySelector('svg')!.getAttribute('class')).toContain('animate-spin')
+  })
+
+  it('update() changes an open toast and starts the new variant timer; an unknown id does nothing', async () => {
+    const { service, flush, toasts } = await render()
+    const id = service.loading('Saving')
+    service.update(id, { message: 'Saved', variant: 'success' })
+    await flush()
+    expect(toasts().map((t) => [t.textContent!.trim(), t.dataset['variant']])).toEqual([['Saved', 'success']])
+    await flush(3000)
+    expect(toasts()).toEqual([])
+    expect(() => service.update('nope', { message: 'x' })).not.toThrow()
+    expect(service.toasts()).toEqual([])
+  })
+
+  it('promise(): loading, then the same toast shows success with the result', async () => {
+    const { service, flush, toasts } = await render()
+    let done!: (v: number) => void
+    const id = service.promise(new Promise<number>((r) => (done = r)), { loading: 'Uploading', success: (n) => `${n} files uploaded`, error: 'Upload failed' })
+    await flush()
+    expect(service.toasts().map((t) => [t.id, t.variant, t.message])).toEqual([[id, 'loading', 'Uploading']])
+    done(3)
+    await flush()
+    expect(service.toasts().map((t) => [t.id, t.variant, t.message])).toEqual([[id, 'success', '3 files uploaded']])
+    expect(toasts().length).toBe(1)
+  })
+
+  it('promise(): a rejection shows the error, and is handled', async () => {
+    const { service, flush } = await render()
+    service.promise(Promise.reject(new Error('disk full')), { loading: 'Uploading', success: 'Done', error: (e) => `Failed: ${(e as Error).message}` })
+    await flush()
+    expect(service.toasts().map((t) => [t.variant, t.message])).toEqual([['destructive', 'Failed: disk full']])
+  })
+
+  it('promise(): a duration applies to the result, not to the wait', async () => {
+    const { service, flush } = await render()
+    let done!: () => void
+    service.promise(new Promise<void>((r) => (done = r)), { loading: 'Saving', success: 'Saved', error: 'Failed' }, { duration: 4000 })
+    await flush(6000)
+    expect(service.toasts().map((t) => [t.variant, t.message])).toEqual([['loading', 'Saving']])
+    done()
+    await flush()
+    expect(service.toasts().map((t) => [t.variant, t.message, t.duration])).toEqual([['success', 'Saved', 4000]])
+  })
+
+  it('promise(): a success text that throws shows the error instead of spinning on', async () => {
+    const { service, flush } = await render()
+    service.promise(Promise.resolve({} as { name?: string }), { loading: 'Saving', success: (r) => `Saved ${r.name!.toUpperCase()}`, error: 'Failed' })
+    await flush()
+    expect(service.toasts().map((t) => [t.variant, t.message])).toEqual([['destructive', 'Failed']])
+  })
+
+  it('promise(): an error comes as a new alert, so screen readers announce it', async () => {
+    const { service, flush, toasts } = await render()
+    let fail!: (e: unknown) => void
+    service.promise(new Promise<void>((_, r) => (fail = r)), { loading: 'Saving', success: 'Saved', error: 'Failed' })
+    await flush()
+    const loading = toasts()[0]
+    fail(new Error('x'))
+    await flush()
+    expect(toasts().length).toBe(1)
+    expect(toasts()[0].getAttribute('role')).toBe('alert')
+    expect(toasts()[0]).not.toBe(loading)
+  })
+
+  it('promise(): a toast closed while it waits does not come back', async () => {
+    const { service, flush } = await render()
+    let done!: () => void
+    const id = service.promise(new Promise<void>((r) => (done = r)), { loading: 'Uploading', success: 'Done', error: 'Failed' })
+    service.dismiss(id)
+    done()
+    await flush()
+    expect(service.toasts()).toEqual([])
+  })
+})
+
+@Component({
+  imports: [IvToastContainer],
+  template: `<button id="before">Archive</button><iv-toast-container [position]="position" />`,
+})
+class PlacedHost {
+  position: ToastPosition = 'bottom-right'
+}
+
+describe('toast position, swipe and focus', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    document.querySelectorAll('iv-toast-container').forEach((el) => el.remove())
+  })
+
+  async function render(position: ToastPosition = 'bottom-right') {
+    const fixture = TestBed.createComponent(PlacedHost)
+    fixture.componentInstance.position = position
+    document.body.appendChild(fixture.nativeElement)
+    fixture.detectChanges()
+    const service = TestBed.inject(IvToastService)
+    const flush = async (ms = 0) => {
+      await vi.advanceTimersByTimeAsync(ms)
+      fixture.detectChanges()
+    }
+    const root = fixture.nativeElement as HTMLElement
+    const region = () => root.querySelector<HTMLElement>('[role="region"]')!
+    const toasts = () => [...root.querySelectorAll<HTMLElement>('[data-slot="toast"]')]
+    return { fixture, service, flush, region, toasts, root }
+  }
+
+  /** A drag from 0, 0 by (dx, dy), taking ms. */
+  async function drag(el: HTMLElement, dx: number, dy: number, ms: number, flush: (ms?: number) => Promise<void>, target: HTMLElement = el) {
+    target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, clientX: 0, clientY: 0, button: 0 }))
+    await flush(ms)
+    el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX: dx, clientY: dy }))
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, clientX: dx, clientY: dy }))
+    await flush()
+  }
+
+  it('bottom-right is the default: the stack sits at the bottom right and grows up', async () => {
+    const { region, service, flush, root } = await render()
+    service.show('A', 'info')
+    await flush()
+    expect(region().className).toMatch(/\bbottom-4\b/)
+    expect(region().className).toContain('sm:right-6')
+    expect(region().style.getPropertyValue('--iv-toast-dir')).toBe('-1')
+    expect(root.querySelector('iv-toast')!.className).toContain('self-end')
+  })
+
+  it('a top position sits at the top and grows down; center and left place it across', async () => {
+    for (const [position, across] of [['top-center', 'sm:left-1/2'], ['top-left', 'sm:left-6']] as const) {
+      const { region, service, flush, root, fixture } = await render(position)
+      service.show('A', 'info')
+      await flush()
+      expect(region().className).toMatch(/\btop-4\b/)
+      expect(region().className).toContain(across)
+      expect(region().style.getPropertyValue('--iv-toast-dir')).toBe('1')
+      expect(root.querySelector('iv-toast')!.className).toContain('self-start')
+      service.dismissAll()
+      fixture.destroy()
+    }
+  })
+
+  it('provideIvToast({ position }) places the container it mounts', async () => {
+    vi.useRealTimers()
+    TestBed.configureTestingModule({ providers: [provideIvToast({ position: 'top-left' })] })
+    TestBed.inject(EnvironmentInjector)
+    await TestBed.inject(ApplicationRef).whenStable()
+    TestBed.tick()
+    expect(document.querySelector('iv-toast-container [role="region"]')!.className).toContain('sm:left-6')
+  })
+
+  it('a drag of 45 px or more toward the edge closes the toast', async () => {
+    const { service, flush, toasts } = await render()
+    service.show('A', 'info')
+    await flush()
+    await drag(toasts()[0], 60, 0, 500, flush)
+    expect(service.toasts()).toEqual([])
+  })
+
+  it('a short, slow drag snaps back; a drag away from the edge does nothing', async () => {
+    const { service, flush, toasts } = await render()
+    service.show('A', 'info')
+    await flush()
+    await drag(toasts()[0], 20, 0, 500, flush)
+    await drag(toasts()[0], -200, 0, 500, flush)
+    expect(service.toasts().length).toBe(1)
+    expect(toasts()[0].style.translate).toBe('')
+  })
+
+  it('a quick flick closes it before 45 px', async () => {
+    const { service, flush, toasts } = await render()
+    service.show('A', 'info')
+    await flush()
+    await drag(toasts()[0], 20, 0, 20, flush)
+    expect(service.toasts()).toEqual([])
+  })
+
+  it('top-center swipes up; bottom-left swipes left', async () => {
+    for (const [position, dx, dy] of [['top-center', 0, -60], ['bottom-left', -60, 0]] as const) {
+      const { service, flush, toasts, fixture } = await render(position)
+      service.show('A', 'info')
+      await flush()
+      await drag(toasts()[0], dx, dy, 500, flush)
+      expect(service.toasts()).toEqual([])
+      fixture.destroy()
+    }
+  })
+
+  it('a press on a button is a click, not a drag', async () => {
+    const { service, flush, toasts } = await render()
+    service.show('A', 'info')
+    await flush()
+    const close = toasts()[0].querySelector<HTMLElement>('button[aria-label="Dismiss"]')!
+    await drag(toasts()[0], 60, 0, 500, flush, close)
+    expect(service.toasts().length).toBe(1)
+  })
+
+  it('a drag pauses the timer', async () => {
+    const { service, flush, toasts } = await render()
+    service.show('A', 'info', { duration: 1000 })
+    await flush()
+    toasts()[0].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, clientX: 0, clientY: 0, button: 0 }))
+    await flush(5000)
+    expect(service.toasts().length).toBe(1)
+  })
+
+  it('after an action, focus goes back to where it was before the toaster', async () => {
+    const { service, flush, toasts, root } = await render()
+    const before = root.querySelector<HTMLButtonElement>('#before')!
+    before.focus()
+    service.show('Archived', 'info', { action: { label: 'Undo', onClick: () => {} } })
+    await flush()
+    const undo = toasts()[0].querySelector<HTMLButtonElement>('[data-slot="toast-action"]')!
+    undo.focus()
+    expect(document.activeElement).toBe(undo)
+    undo.click()
+    await flush()
+    expect(document.activeElement).toBe(before)
+  })
+
+  it('the close button returns focus too; an element gone from the page is skipped', async () => {
+    const { service, flush, toasts, root } = await render()
+    const before = root.querySelector<HTMLButtonElement>('#before')!
+    before.focus()
+    service.show('A', 'info')
+    service.show('B', 'info')
+    await flush()
+    const closeOf = (i: number) => toasts()[i].querySelector<HTMLButtonElement>('button[aria-label="Dismiss"]')!
+    closeOf(1).focus()
+    closeOf(1).click()
+    await flush()
+    expect(document.activeElement).toBe(before)
+    closeOf(0).focus()
+    before.remove()
+    expect(() => closeOf(0).click()).not.toThrow()
+  })
+
+  it('focus also goes back when code closes the focused toast', async () => {
+    const { service, flush, toasts, root } = await render()
+    const before = root.querySelector<HTMLButtonElement>('#before')!
+    before.focus()
+    service.show('A', 'info')
+    await flush()
+    toasts()[0].querySelector<HTMLButtonElement>('button[aria-label="Dismiss"]')!.focus()
+    service.dismissAll()
+    await flush()
+    expect(document.activeElement).toBe(before)
+  })
+
+  it('focus from nowhere does not send it back to an older place', async () => {
+    const { service, flush, toasts, root } = await render()
+    const before = root.querySelector<HTMLButtonElement>('#before')!
+    const closeOf = (i: number) => toasts()[i].querySelector<HTMLButtonElement>('button[aria-label="Dismiss"]')!
+    before.focus()
+    service.show('A', 'info')
+    await flush()
+    closeOf(0).focus()
+    closeOf(0).click()
+    await flush()
+    expect(document.activeElement).toBe(before)
+    before.blur()
+    service.show('B', 'info')
+    await flush()
+    closeOf(0).focus()
+    closeOf(0).click()
+    await flush()
+    expect(document.activeElement).not.toBe(before)
   })
 })
 

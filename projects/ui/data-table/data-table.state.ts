@@ -1,6 +1,6 @@
 import { Signal, WritableSignal, computed, linkedSignal, signal } from '@angular/core'
 
-// Five standalone features. Each takes rows and returns its state plus `rows` for the next step,
+// Standalone features. Each takes rows (sizing takes columns) and returns its state plus the next input,
 // so they chain in any order or stand alone. `manual: true` keeps the state but passes rows through
 // unchanged (server mode). Plain functions and signals: no DI, safe on the server.
 
@@ -12,7 +12,15 @@ export interface IvColumnDef<T> {
   sortFn?: (a: T, b: T) => number
   filterFn?: (row: T, value: unknown) => boolean
   hideable?: boolean
+  /** Column width in px, read by `ivColumnSizing`. */
+  width?: number
+  /** The smallest width a resize can reach, in px. */
+  minWidth?: number
+  /** Keeps the column at this edge, read by `ivColumnSizing`. */
+  pinned?: IvPinSide
 }
+
+export type IvPinSide = 'left' | 'right'
 
 export type IvSorting = { id: string; desc: boolean } | null
 
@@ -258,6 +266,156 @@ export function ivColumnVisibility<T>(
     hideable: columns.filter((c) => c.hideable),
     isVisible: (id) => visibility()[id] !== false,
     setVisible: (id, visible) => visibility.update((v) => ({ ...v, [id]: visible })),
+  }
+}
+
+// ---- Virtual rows -----------------------------------------------------------------------------
+
+export interface IvVirtualRows<T> {
+  /** Set by `[ivDataTableVirtual]` as the box scrolls. */
+  readonly scrollTop: WritableSignal<number>
+  /** Set by `[ivDataTableVirtual]` from the size of the box. */
+  readonly viewportHeight: WritableSignal<number>
+  /** The rows to render: those in view plus the overscan. */
+  readonly rows: Signal<T[]>
+  /** The index of the first rendered row. */
+  readonly start: Signal<number>
+  /** The height of the rows above the window, in px. */
+  readonly before: Signal<number>
+  /** The height of the rows below the window, in px. */
+  readonly after: Signal<number>
+  /** All data rows, rendered or not. */
+  readonly rowCount: Signal<number>
+  readonly rowHeight: number
+  readonly headerRows: number
+}
+
+export interface IvVirtualRowsOptions {
+  /** Every row has this height in px. */
+  rowHeight: number
+  /** Extra rows rendered on each side of the view. */
+  overscan?: number
+  /** The height used until the box is measured, and on the server. */
+  viewportHeight?: number
+  /** Rows in the table head, counted by `aria-rowcount` and `aria-rowindex`. */
+  headerRows?: number
+}
+
+/** Renders only the rows in view. For fixed row heights. */
+export function ivVirtualRows<T>(rows: Signal<T[]>, options: IvVirtualRowsOptions): IvVirtualRows<T> {
+  const { rowHeight, overscan = 5, headerRows = 1 } = options
+  const scrollTop = signal(0)
+  const viewportHeight = signal(options.viewportHeight ?? 400)
+  const rowCount = computed(() => rows().length)
+  // One more than fits: the first and last row are often cut.
+  const inView = computed(() => Math.ceil(viewportHeight() / rowHeight) + 1)
+  // Clamped to the last full view: the data can shrink under the scroll position.
+  const first = computed(() => Math.max(0, Math.min(Math.floor(scrollTop() / rowHeight), rowCount() - inView())))
+  // Numbers, so a scroll inside one row changes nothing downstream.
+  const start = computed(() => Math.max(0, first() - overscan))
+  const end = computed(() => Math.min(rowCount(), first() + inView() + overscan))
+
+  return {
+    scrollTop,
+    viewportHeight,
+    rows: computed(() => rows().slice(start(), end())),
+    start,
+    before: computed(() => start() * rowHeight),
+    after: computed(() => (rowCount() - end()) * rowHeight),
+    rowCount,
+    rowHeight,
+    headerRows,
+  }
+}
+
+// ---- Column sizing and pinning ----------------------------------------------------------------
+
+export interface IvColumnSizing<T> {
+  /** Widths the user set, by column id. */
+  readonly widths: WritableSignal<Record<string, number>>
+  /** Pins the user set, by column id. `null` unpins a column pinned in its definition. */
+  readonly pinning: WritableSignal<Record<string, IvPinSide | null>>
+  /** The given columns: left pinned, then the rest, then right pinned. Render in this order. */
+  readonly columns: Signal<IvColumnDef<T>[]>
+  /** The sum of the column widths, in px. */
+  readonly totalWidth: Signal<number>
+  readonly maxWidth: number
+  header(id: string): string
+  width(id: string): number
+  minWidth(id: string): number
+  /** Sets a width, clamped to the min and max. */
+  resize(id: string, width: number): void
+  /** Back to the width of the definition. */
+  reset(id: string): void
+  pinnedSide(id: string): IvPinSide | null
+  pin(id: string, side: IvPinSide | null): void
+  /** The sticky distance from the pinned edge, in px. 0 when not pinned. */
+  offset(id: string): number
+}
+
+export interface IvColumnSizingOptions {
+  /** For columns without a `width`. */
+  defaultWidth?: number
+  /** For columns without a `minWidth`. */
+  minWidth?: number
+  maxWidth?: number
+}
+
+/** Column widths and pinned columns. Give it `visibility.columns`, so hidden columns take no space. */
+export function ivColumnSizing<T>(
+  columns: Signal<IvColumnDef<T>[]>,
+  options: IvColumnSizingOptions = {},
+): IvColumnSizing<T> {
+  const { defaultWidth = 150, minWidth = 60, maxWidth = 800 } = options
+  const widths = signal<Record<string, number>>({})
+  const pinning = signal<Record<string, IvPinSide | null>>({})
+  const byId = computed(() => new Map(columns().map((c) => [c.id, c])))
+
+  const min = (id: string) => byId().get(id)?.minWidth ?? minWidth
+  const clamp = (id: string, width: number) => Math.max(min(id), Math.min(maxWidth, Math.round(width)))
+  const width = (id: string) => clamp(id, widths()[id] ?? byId().get(id)?.width ?? defaultWidth)
+  const side = (id: string) => {
+    const set = pinning()[id]
+    return set !== undefined ? set : (byId().get(id)?.pinned ?? null)
+  }
+
+  const ordered = computed(() => {
+    const at = (wanted: IvPinSide | null) => columns().filter((c) => side(c.id) === wanted)
+    return [...at('left'), ...at(null), ...at('right')]
+  })
+  const offsets = computed(() => {
+    const result = new Map<string, number>()
+    const stack = (list: IvColumnDef<T>[], edge: IvPinSide) => {
+      let sum = 0
+      for (const c of list) {
+        if (side(c.id) !== edge) continue
+        result.set(c.id, sum)
+        sum += width(c.id)
+      }
+    }
+    stack(ordered(), 'left')
+    stack([...ordered()].reverse(), 'right')
+    return result
+  })
+
+  return {
+    widths,
+    pinning,
+    columns: ordered,
+    totalWidth: computed(() => columns().reduce((sum, c) => sum + width(c.id), 0)),
+    maxWidth,
+    header: (id) => byId().get(id)?.header ?? id,
+    width,
+    minWidth: min,
+    resize: (id, value) => widths.update((w) => ({ ...w, [id]: clamp(id, value) })),
+    reset: (id) =>
+      widths.update((all) => {
+        const { [id]: _, ...rest } = all
+        return rest
+      }),
+    pinnedSide: side,
+    pin: (id, value) => pinning.update((p) => ({ ...p, [id]: value })),
+    offset: (id) => offsets().get(id) ?? 0,
   }
 }
 

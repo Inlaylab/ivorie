@@ -20,8 +20,8 @@ export interface AppearanceState {
 export const APPEARANCE_KEY = 'ivorie-docs:appearance';
 
 const MODES: readonly ColorMode[] = ['light', 'dark', 'system'];
-/** With no saved choice the site follows the OS. */
-const DEFAULTS: AppearanceState = { mode: 'system' };
+/** With no saved choice the site is dark. */
+const DEFAULTS: AppearanceState = { mode: 'dark' };
 
 function parse(raw: string | null): AppearanceState {
   try {
@@ -34,7 +34,7 @@ function parse(raw: string | null): AppearanceState {
   }
 }
 
-/** Light / dark / system on <html>. Browser only; the server renders light (index.html). The site has its own theme (generated/site-style.css, site-look.css). */
+/** Light / dark / system on <html>. Browser only; the server renders dark (index.html). The site has its own theme (generated/site-style.css, site-look.css). */
 @Injectable({ providedIn: 'root' })
 export class Appearance {
   private readonly doc = inject(DOCUMENT);

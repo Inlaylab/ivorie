@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { failureOf, serverFailure } from './ssr-rules.ts';
+import { failureOf, frameReload, serverFailure } from './ssr-rules.ts';
 
 test('console error is a failure', () => {
   assert.ok(failureOf({ type: 'error', text: 'boom' }));
@@ -27,4 +27,13 @@ test('server errors are failures', () => {
 test('plain server lines pass', () => {
   assert.equal(serverFailure('Node Express server listening on http://localhost:4310'), null);
   assert.equal(serverFailure(''), null);
+});
+
+test('a frame that loads its page twice is a failure', () => {
+  assert.ok(frameReload(['/preview/block/a?preset=x', '/preview/block/a?preset=x']));
+});
+
+test('frames that load once each pass', () => {
+  assert.equal(frameReload([]), null);
+  assert.equal(frameReload(['/preview/block/a', '/preview/block/b']), null);
 });

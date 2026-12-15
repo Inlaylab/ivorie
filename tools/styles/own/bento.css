@@ -22,6 +22,10 @@
   --bento-tile-pane: color-mix(in oklab, var(--bento-tile) calc(var(--bento-pane-alpha) * 100%), transparent);
   --bento-rim: color-mix(in oklab, white min(100%, calc(70% * var(--iv-rim, 1))), transparent);
   --bento-shade: color-mix(in oklab, black min(100%, calc(5% * var(--iv-shadow, 1))), transparent);
+  /* Focus ring, field rim and track: 3:1 on page and tile (contrast.test.ts). */
+  --bento-focus: color-mix(in oklab, var(--primary) 12%, var(--foreground));
+  --bento-edge: color-mix(in oklab, var(--foreground) 48%, transparent);
+  --bento-track: var(--bento-edge);
   --bento-tile-shadow: inset 0 1px 0 var(--bento-rim), 0 1px 3px var(--bento-shade);
   --bento-chosen: var(--foreground);
   --bento-chosen-foreground: var(--background);
@@ -39,17 +43,21 @@
 .dark & {
   --bento-page: var(--background);
   --bento-muted-mix: 0.7;
-  --bento-tile: color-mix(in oklab, var(--card), white 3%);
+  --bento-tile: color-mix(in oklab, var(--card), white 6%);
   --bento-well: color-mix(in oklab, var(--muted), white 4%);
   --bento-well-hover: color-mix(in oklab, var(--muted), white 10%);
   --bento-float-shadow: color-mix(in oklab, black min(100%, calc(60% * var(--iv-shadow, 1))), transparent);
   --bento-rim: color-mix(in oklab, white min(100%, calc(6% * var(--iv-rim, 1))), transparent);
   --bento-shade: color-mix(in oklab, black min(100%, calc(30% * var(--iv-shadow, 1))), transparent);
+  --bento-focus: color-mix(in oklab, var(--primary) 50%, var(--foreground));
+  --bento-edge: color-mix(in oklab, white 44%, transparent);
 }
 
 /* Muted text sits on the toned page too: mixed a little darker. On every element, not the root,
    because the playground sets the base colors inline on the root. */
 & :where(*) {
+  --ring: var(--bento-focus);
+  --sidebar-ring: var(--bento-focus);
   --muted-foreground: color-mix(in oklab, var(--foreground) calc((1 - var(--iv-muted-keep, 1) * (1 - var(--bento-muted-mix))) * 100%), var(--background));
 }
 
@@ -132,13 +140,13 @@
   @apply bg-[color-mix(in_oklab,black_22%,transparent)] backdrop-blur-[2px];
 }
 
-/* Wells: fields and tracks are a darker tone, no border; focus brings a soft ring. */
+/* Wells: fields are a darker tone with a fine rim, no border; focus brings a full ring. */
 .cn-input,
 .cn-textarea,
 .cn-input-group,
 .cn-select-trigger,
 .cn-native-select {
-  @apply rounded-2xl border-transparent bg-(--bento-well) shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-(--bento-well) dark:hover:bg-(--bento-well-hover);
+  @apply rounded-2xl border-transparent bg-(--bento-well) shadow-none inset-ring-1 inset-ring-(--bento-edge) focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring dark:bg-(--bento-well) dark:hover:bg-(--bento-well-hover);
 }
 
 & .cn-input-group-input {
@@ -146,17 +154,17 @@
 }
 
 & .cn-input-group {
-  @apply has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25;
+  @apply has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring;
 }
 
 & .cn-input-otp-slot {
-  @apply border-transparent bg-(--bento-well) first:rounded-l-2xl last:rounded-r-2xl data-[active=true]:ring-2 data-[active=true]:ring-ring/25 dark:bg-(--bento-well);
+  @apply border-transparent bg-(--bento-well) inset-ring-1 inset-ring-(--bento-edge) first:rounded-l-2xl last:rounded-r-2xl data-[active=true]:ring-2 data-[active=true]:ring-ring dark:bg-(--bento-well);
 }
 
 /* Unchecked only: data-checked is a :where() variant, so a plain fill here would cover nova's checked primary. */
 .cn-checkbox,
 .cn-radio-group-item {
-  @apply data-unchecked:border-transparent data-unchecked:bg-(--bento-well-hover) dark:data-unchecked:bg-(--bento-well-hover);
+  @apply data-unchecked:border-(--bento-edge) data-unchecked:bg-(--bento-well-hover) dark:data-unchecked:border-(--bento-edge) dark:data-unchecked:bg-(--bento-well-hover);
 }
 
 /* Buttons: tonal, pill-shaped (from maia); only the primary is filled with color. */
@@ -166,7 +174,7 @@
 }
 
 & .cn-button-variant-secondary {
-  @apply bg-clip-border bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] text-primary hover:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] dark:bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--primary)_26%,transparent)];
+  @apply bg-clip-border bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] text-(--iv-accent-text) hover:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] dark:bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--primary)_26%,transparent)];
 }
 
 & .cn-button-variant-outline {
@@ -186,7 +194,7 @@
 }
 
 & .cn-switch {
-  @apply border-transparent data-unchecked:bg-(--bento-well-hover) dark:data-unchecked:bg-(--bento-well-hover);
+  @apply border-transparent data-unchecked:bg-(--bento-track) dark:data-unchecked:bg-(--bento-track);
 }
 
 & .cn-switch-thumb {
@@ -195,7 +203,7 @@
 
 & .cn-slider-track,
 & .cn-progress {
-  @apply bg-(--bento-well-hover);
+  @apply bg-(--bento-track);
 }
 
 & .cn-slider-range,
@@ -214,7 +222,7 @@
 
 /* The chosen item in a group is an ink pill. */
 & .cn-toggle-group-item {
-  @apply data-[state=on]:bg-(--bento-chosen) data-[state=on]:text-(--bento-chosen-foreground) data-[state=on]:hover:bg-(--bento-chosen);
+  @apply data-[state=on]:bg-(--bento-chosen) data-[state=on]:text-(--bento-chosen-foreground) data-[state=on]:hover:bg-(--bento-chosen)!;
 }
 
 /* Lists and menus: a tonal highlight, rounded like a tile. */
@@ -408,4 +416,9 @@
 
 & .cn-delta {
   @apply rounded-full;
+}
+
+/* The drop zone's dashed edge in the checked edge color, so it reads as a target. */
+& .cn-file-upload-dropzone {
+  @apply border-(--bento-edge);
 }

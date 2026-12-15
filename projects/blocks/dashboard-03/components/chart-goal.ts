@@ -49,7 +49,7 @@ export class ChartGoal {
   readonly goal = input.required<{ revenue: number; target: number }>()
 
   protected readonly config: IvChartConfig = {
-    revenue: { label: 'Revenue', color: 'var(--chart-2)' },
+    revenue: { label: 'Revenue', color: 'var(--chart-series-2)' },
   }
   protected readonly rows = computed(() => [{ revenue: this.goal().revenue, fill: 'var(--color-revenue)' }])
   protected readonly percent = computed(() => Math.round((100 * this.goal().revenue) / this.goal().target))

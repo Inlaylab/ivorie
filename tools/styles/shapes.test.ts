@@ -52,7 +52,6 @@ const SHAPES: Record<string, Record<string, string>> = {
   glass: { button: 'rounded-full', 'tabs-trigger': 'rounded-full', switch: 'rounded-full' },
   bento: { button: 'rounded-full', 'tabs-trigger': 'rounded-full', switch: 'rounded-full' },
   clay: { button: 'rounded-xl', checkbox: 'rounded-md' },
-  midnight: { button: 'rounded-md', checkbox: 'rounded-sm' },
   slate: { button: 'rounded-sm', checkbox: 'rounded-sm' },
 };
 

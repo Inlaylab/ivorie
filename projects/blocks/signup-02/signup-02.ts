@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { NgIcon } from '@ng-icons/core'
 import { lucideGalleryVerticalEnd } from '@ng-icons/lucide'
 import { SignupForm, SignupValue } from './components/signup-form'
@@ -6,18 +7,20 @@ import { SignupForm, SignupValue } from './components/signup-form'
 export const meta = {
   title: 'Signup 02',
   description: 'A two-column sign-up page with a cover panel and a GitHub button.',
+  category: 'signup',
+  tags: ['auth', 'sign up', 'form'],
 }
 
 /** The page. Replace the handlers with your auth calls. */
 @Component({
   selector: 'app-signup-02',
-  imports: [SignupForm, NgIcon],
+  imports: [SignupForm, NgIcon, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'grid min-h-svh lg:grid-cols-2' },
   template: `
     <div class="flex flex-col gap-4 p-6 md:p-10">
       <div class="flex justify-center gap-2 md:justify-start">
-        <a href="#" class="flex items-center gap-2 font-medium">
+        <a routerLink="." class="flex items-center gap-2 font-medium">
           <span class="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
             <ng-icon [svg]="logo" size="16" />
           </span>

@@ -170,8 +170,8 @@ export default class ChartAreaInteractive {
 
   protected readonly config: IvChartConfig = {
     visitors: { label: 'Visitors' },
-    desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-    mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)' },
+    mobile: { label: 'Mobile', color: 'var(--chart-series-2)' },
   };
 
   protected readonly timeRange = signal<string | null>('90d');

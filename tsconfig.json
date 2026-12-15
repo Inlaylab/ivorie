@@ -18,6 +18,9 @@
       "@inlaylab/ivorie": [
         "./projects/ui/src/public-api.ts"
       ],
+      "@inlaylab/ivorie/testing": [
+        "./projects/ui/testing/webgl.ts"
+      ],
       "@inlaylab/ivorie/*": [
         "./projects/ui/*/public-api.ts"
       ]

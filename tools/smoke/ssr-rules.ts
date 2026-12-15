@@ -14,3 +14,10 @@ export function serverFailure(line: string): string | null {
   // Angular's ErrorHandler logs `ERROR <name>: …` and keeps rendering, so any error line fails.
   return /^ERROR\b|\b\w*Error:|NG0\d{3}/.test(line) ? `server: ${line}` : null;
 }
+
+/** The iframe page loads of one visit → failure text, or null. A second load of the same page means
+ *  something set the frame's src again (as hydration did): wasted work. */
+export function frameReload(urls: string[]): string | null {
+  const twice = urls.find((u, i) => urls.indexOf(u) !== i);
+  return twice ? `frame loaded twice: ${twice}` : null;
+}

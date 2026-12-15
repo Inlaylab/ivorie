@@ -8,7 +8,7 @@ import { parseFrontmatter } from '../docs/content.ts';
 import { plainPages } from '../docs/plain.ts';
 import { parseTheme } from '../../projects/cli/src/theme.ts';
 import { DIALS, RADII, SHARED_DIALS, type DialKey } from '../../projects/cli/src/preset.ts';
-import { THEME_INFO, THEMES } from './themes.ts';
+import { THEMES } from './themes.ts';
 import { blockMeta, collectDeps, collectDevDeps, listBlocks, listEntries, registryDeps, rewriteImports, type Entry } from './items.ts';
 import { themeNames } from '../styles/hooks.ts';
 
@@ -16,12 +16,11 @@ const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json';
 const REGISTRY_SCHEMA = 'https://ui.shadcn.com/schema/registry.json';
 const STYLES_DIR = 'projects/ui/styles';
 const OWN_STYLES_DIR = 'tools/styles/own';
-/** Still built and resolved, hidden from pickers, removed in 2.0. */
-export const LEGACY_THEMES = Object.keys(THEME_INFO).filter((t) => THEME_INFO[t].group === 'legacy');
 // Var maps from shadcn/ui (MIT) apps/v4/registry/themes.ts, keys as --name.
 const BASE_COLORS_DIR = 'tools/registry/base-colors';
 const ACCENT_COLORS_DIR = 'tools/registry/accent-colors';
 // From shadcn/ui (MIT) apps/v4/lib/font-definitions.ts. Each font is a @fontsource-variable package.
+// Atkinson Hyperlegible Next and Science Gothic are ours: the default theme's fonts.
 const FONTS: { name: string; title: string; type: string; family: string; import: string; dependency: string }[] = JSON.parse(
   readFileSync('tools/registry/fonts.json', 'utf8'),
 );
@@ -45,7 +44,7 @@ interface Item {
   files?: File[];
   cssVars?: { light: Record<string, string>; dark: Record<string, string> };
   font?: { family: string; provider: 'google'; variable: '--font-sans'; subsets: string[]; import: string; dependency: string };
-  meta: { ivorie: { kind: Kind } };
+  meta: { ivorie: { kind: Kind; category?: string; tags?: string[] } };
 }
 
 const file = (path: string, content: string): File => ({
@@ -106,6 +105,7 @@ export function buildItems(): Item[] {
 
   // Blocks keep their @inlaylab/ivorie imports: add rewrites them per file, to the app's copied components.
   for (const b of listBlocks()) {
+    const { category, tags, ...about } = blockMeta(b);
     const all = [b, ...reached(registryDeps(b))];
     const deps = [...new Set(all.flatMap(collectDeps))].sort();
     const devDeps = [...new Set(all.flatMap(collectDevDeps))].sort();
@@ -113,12 +113,12 @@ export function buildItems(): Item[] {
       $schema: ITEM_SCHEMA,
       name: b.name,
       type: 'registry:item',
-      ...blockMeta(b),
+      ...about,
       ...(deps.length && { dependencies: deps }),
       ...(devDeps.length && { devDependencies: devDeps }),
       registryDependencies: registryDeps(b),
       files: b.files.map((f) => file(`blocks/${b.name}/${f.name}`, f.content)),
-      meta: { ivorie: { kind: 'block' } },
+      meta: { ivorie: { kind: 'block', category, tags } },
     });
   }
 
@@ -191,7 +191,7 @@ export function buildItems(): Item[] {
   return items.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The dials a theme takes: an own theme's `@dials` line, or the shared dials for a Classic theme. */
+/** The dials a theme takes: its `@dials` line, or the shared dials without one. */
 export function themeDials(style: string): DialKey[] {
   const own = join(OWN_STYLES_DIR, `${style}.css`);
   if (!existsSync(own)) return [...SHARED_DIALS];
@@ -226,13 +226,11 @@ export function build(out: string): void {
       blocks: kinds('block'),
       themes,
       themeDials: Object.fromEntries(themes.map((theme) => [theme, themeDials(theme)])),
-      legacyThemes: LEGACY_THEMES,
       baseColors: kinds('base-color').map((n) => n.slice('theme-'.length)),
       accents: kinds('accent').map((n) => n.slice('theme-accent-'.length)),
       fonts: ['system', ...FONTS.map((f) => f.name)],
       radii: Object.keys(RADII),
-      // graphite: the 1.5 name of slate, so a 1.5 CLI still finds it. shortcut: alias until 2.0.
-      presets: { default: THEMES.slate, ...THEMES, graphite: THEMES.slate },
+      presets: { default: THEMES.nacre, ...THEMES },
     }),
   );
   writeFileSync(

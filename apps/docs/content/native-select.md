@@ -1,6 +1,6 @@
 ---
 title: Native Select
-description: A styled native select element. Works with forms out of the box.
+description: A styled native select element. Reactive forms and ngModel bind to it as to any select.
 section: component
 entry: '@inlaylab/ivorie/native-select'
 ---

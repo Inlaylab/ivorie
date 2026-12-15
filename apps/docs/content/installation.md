@@ -61,22 +61,24 @@ In `src/styles.css`:
 
 ```css
 @import "@inlaylab/ivorie/styles/theme.css";
-@import "@inlaylab/ivorie/styles/theme-slate.css";
+@import "@inlaylab/ivorie/styles/theme-nacre.css";
 ```
 
-`theme.css` already imports `tailwindcss` and `tw-animate-css`. Do not import them again.
+`theme.css` already imports `tailwindcss` and `tw-animate-css`. Do not import them again. Keep it first: its first line puts `@ng-icons` colors below Tailwind classes, so `text-*` works on `<ng-icon>`.
 
 ### 4. Set the theme class
 
 In `src/index.html`, use the class that matches the theme file:
 
 ```html
-<body class="theme-slate">
+<body class="theme-nacre">
   <app-root></app-root>
 </body>
 ```
 
-Slate is the default and one of fifteen themes: Ivorie's `slate`, `glass`, `bento`, `clay`, `midnight`, `tint` and `mono`; shadcn/ui's `nova`, `luma`, `mira` and `sera`; and the legacy `vega`, `maia`, `rhea` and `lyra`. See [Theming](docs/theming).
+Nacre is the default theme. The others are `slate`, `frame`, `glass`, `bento`, `clay`, `mono` and `tint`. See [Theming](docs/theming).
+
+The theme file sets no accent and no font. For Nacre in blue, as on this site, open Get code on the [playground](playground) and copy its CSS into `src/styles.css`.
 
 ## Use a component
 

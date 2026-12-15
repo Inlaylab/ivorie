@@ -23,12 +23,12 @@ import {
   type Preset,
 } from './preset-code';
 
-/** Where the docs start: the glass theme, which is also the CLI default. */
-export const DOCS_PRESET: Preset = THEMES.slate;
+/** Where the playground and block previews start: Nacre, the CLI default. */
+export const DOCS_PRESET: Preset = THEMES.nacre;
 import { SCENE_ICONS } from './scene-icons';
 
 /** Fonts styles.css imports from @fontsource-variable itself. Keep in sync with its @import lines. */
-const SELF_HOSTED_FONTS = new Set(['geist', 'geist-mono']);
+const SELF_HOSTED_FONTS = new Set(['atkinson-hyperlegible-next', 'science-gothic', 'geist', 'geist-mono']);
 
 /** The component icon sets the preview can draw, in picker order. */
 export const ICON_LIBRARIES: { name: string; label: string; set: IconSet }[] = [
@@ -62,6 +62,7 @@ function valid(p: Preset): boolean {
     BASE_COLORS.some((c) => c.name === p.baseColor) &&
     (p.font === 'system' || fonts.includes(p.font)) &&
     (p.fontHeading === 'inherit' || fonts.includes(p.fontHeading)) &&
+    (p.fontMono === 'system' || fonts.includes(p.fontMono)) &&
     p.radius in RADII &&
     ICON_LIBRARIES.some((l) => l.name === p.iconLibrary) &&
     (p.accent === 'base' || ACCENTS.some((a) => a.name === p.accent)) &&
@@ -93,6 +94,8 @@ export function previewVars(p: Preset, dark: boolean): Record<string, string> {
     '--radius': RADII[p.radius] ?? color.light['--radius'],
     '--font-sans': p.font === 'system' ? SYSTEM_SANS : `${family(p.font)}, ${SYSTEM_SANS}`,
     '--font-heading': p.fontHeading === 'inherit' ? 'var(--font-sans)' : family(p.fontHeading),
+    // System: the page's own --font-mono (Tailwind's stack) shows through.
+    ...(p.fontMono !== 'system' && { '--font-mono': family(p.fontMono) }),
     'font-family': 'var(--font-sans)',
     ...dialVars(p, dialsOf(p.theme)),
   };
@@ -112,11 +115,15 @@ function themeCss(p: Preset): string {
   const tokens = [
     ...(p.font === 'system' ? [] : [`  --font-sans: ${family(p.font)};`]),
     ...(p.fontHeading === 'inherit' ? [] : [`  --font-heading: ${family(p.fontHeading)};`]),
+    ...(p.fontMono === 'system' ? [] : [`  --font-mono: ${family(p.fontMono)};`]),
   ];
   const fonts = tokens.length ? `\n\n@theme {\n${tokens.join('\n')}\n}` : '';
   const motion = motionOff(p) ? `\n\n${MOTION_OFF_CSS.trimEnd()}` : '';
   return `${block(':root', light)}\n\n${block('.dark', colorVars(p, 'dark'))}${fonts}${motion}\n`;
 }
+
+/** The choices Shuffle can change, so the ones a lock can keep. The icon set never shuffles. */
+export type LockKey = Exclude<keyof Preset, 'iconLibrary'>;
 
 /**
  * A preset shown on the elements it is attached to (a preview area, the overlay container), never on
@@ -126,6 +133,7 @@ function themeCss(p: Preset): string {
 @Injectable()
 export class PlaygroundLook {
   private readonly doc = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly appearance = inject(Appearance);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly _preset = signal<Preset>({ ...DOCS_PRESET });
@@ -134,6 +142,9 @@ export class PlaygroundLook {
   private readonly shown = new Set<string>();
 
   readonly preset = this._preset.asReadonly();
+  private readonly _locks = signal<ReadonlySet<LockKey>>(new Set());
+  /** Choices Shuffle keeps. Page state only: not in the share code or the URL. */
+  readonly locks = this._locks.asReadonly();
   readonly code = computed(() => encodePreset(this._preset()));
   readonly css = computed(() => themeCss(this._preset()));
   /** The theme the preset is on, whatever colors and dials were changed after. Null for a legacy theme name. */
@@ -170,27 +181,36 @@ export class PlaygroundLook {
       const themeChanged = !!targets[0] && !targets[0].classList.contains(`theme-${p.theme}`);
       const fade =
         themeChanged && 'startViewTransition' in this.doc && !this.doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (fade) this.doc.startViewTransition(apply);
+      // A newer change skips a fade still waiting to start; its `ready` rejects, and the change lands anyway.
+      if (fade) this.doc.startViewTransition(apply).ready?.catch(() => {});
       else apply();
       this.loadThemeSheet(p.theme);
       this.setMotionOff(motionOff(p));
-      for (const name of [p.font, p.fontHeading]) {
-        // styles.css self-hosts these: a CDN link would load them twice and break the offline SSR smoke.
-        if (SELF_HOSTED_FONTS.has(name)) continue;
+      for (const name of [p.font, p.fontHeading, p.fontMono]) {
         const font = FONTS.find((f) => f.name === name);
-        // A failed load (offline, blocked CDN) leaves the fallback stack; nothing to handle.
-        if (font) this.link(`docs-font-${font.name}`, fontHref(font.dependency));
+        for (const doc of this.docs()) {
+          // Already in the page: a CDN link would load it twice and break the offline SSR smoke.
+          if (doc === this.doc ? SELF_HOSTED_FONTS.has(name) : name === DEFAULT_PRESET.font) continue;
+          // A failed load (offline, blocked CDN) leaves the fallback stack; nothing to handle.
+          if (font) this.link(doc, `docs-font-${font.name}`, fontHref(font.dependency));
+        }
       }
     });
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       for (const [el, keys] of applied) {
         for (const k of keys) el.style.removeProperty(k);
         for (const c of [...el.classList]) if (c.startsWith('theme-')) el.classList.remove(c);
         el.classList.remove('docs-preview', 'docs-other');
       }
-      this.doc.head.querySelectorAll('link[id^="docs-font-"], link[id^="docs-theme-"]').forEach((l) => l.remove());
+      for (const doc of this.docs()) doc.head.querySelectorAll('link[id^="docs-font-"], link[id^="docs-theme-"]').forEach((l) => l.remove());
       this.setMotionOff(false);
     });
+  }
+
+  /** Where the sheets go: the documents of the elements on show, so an app in a frame gets them too. */
+  private docs(): Document[] {
+    const docs = new Set(this.targets().map((el) => el.ownerDocument));
+    return docs.size ? [...docs] : [this.doc];
   }
 
   /** Links these themes' sheets now and keeps them on, for previews that show them on first paint. Browser only. */
@@ -201,13 +221,14 @@ export class PlaygroundLook {
     this.syncSheets();
   }
 
-  /** Shows the look on this element too. */
+  /** Shows the look on this element too. It may sit in a frame of the same origin. */
   attach(el: HTMLElement): void {
     if (!this.browser) return;
     this.targets.update((t) => (t.includes(el) ? t : [...t, el]));
     // Every theme's sheet, fetched while the page is idle, so a later switch finds it in place.
     const win = this.doc.defaultView;
-    const load = () => THEME_LIST.forEach((t) => this.loadThemeSheet(t.name));
+    // The idle time can come after destroy: nothing would remove the sheets then.
+    const load = () => this.destroyRef.destroyed || THEME_LIST.forEach((t) => this.loadThemeSheet(t.name));
     if (win && 'requestIdleCallback' in win) win.requestIdleCallback(load, { timeout: 3000 });
     else setTimeout(load, 1500);
   }
@@ -219,8 +240,8 @@ export class PlaygroundLook {
       if (patch.theme && patch.theme !== p.theme && !patch.font) {
         const from = THEME_FONTS[p.theme];
         const to = THEME_FONTS[patch.theme];
-        if (to) next.font = to;
-        else if (from && p.font === from) next.font = DEFAULT_PRESET.font;
+        if (to) Object.assign(next, to);
+        else if (from) for (const key of ['font', 'fontHeading', 'fontMono'] as const) if (p[key] === from[key]) next[key] = DEFAULT_PRESET[key];
       }
       return next;
     });
@@ -229,6 +250,14 @@ export class PlaygroundLook {
   /** Every field of a look. */
   pickTheme(name: ThemeName): void {
     this._preset.set({ ...THEMES[name] });
+  }
+
+  toggleLock(key: LockKey): void {
+    this._locks.update((locks) => {
+      const next = new Set(locks);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   }
 
   /** True when the current theme takes this dial. */
@@ -244,38 +273,46 @@ export class PlaygroundLook {
 
   /** The default theme is in the main CSS; the others are separate bundles (angular.json, inject: false). */
   private loadThemeSheet(theme: string): void {
-    if (theme !== DEFAULT_THEME) this.link(`docs-theme-${theme}`, `theme-${theme}.css`).onload = () => this.syncSheets();
+    if (theme === DEFAULT_THEME) return;
+    const href = `theme-${theme}.css`;
+    // A frame has its own base address, so there the link is absolute.
+    for (const doc of this.docs())
+      this.link(doc, `docs-theme-${theme}`, doc === this.doc ? href : new URL(href, this.doc.baseURI).href).onload = () => this.syncSheets();
   }
 
   /** Only the sheets of themes on show stay on. Each active sheet adds its rules to every restyle, so with all
    *  of them on a dark/light switch took seconds. A sheet turned back on applies at once: it is already parsed. */
   private syncSheets(): void {
     const theme = this._preset().theme;
-    for (const link of this.doc.head.querySelectorAll<HTMLLinkElement>('link[id^="docs-theme-"]')) {
-      const name = link.id.slice('docs-theme-'.length);
-      if (link.sheet) link.sheet.disabled = name !== theme && !this.shown.has(name);
+    for (const doc of this.docs()) {
+      for (const link of doc.head.querySelectorAll<HTMLLinkElement>('link[id^="docs-theme-"]')) {
+        const name = link.id.slice('docs-theme-'.length);
+        if (link.sheet) link.sheet.disabled = name !== theme && !this.shown.has(name);
+      }
     }
   }
 
   private setMotionOff(on: boolean): void {
-    const old = this.doc.getElementById('docs-motion-off');
-    if (!on) return void old?.remove();
-    if (old) return;
-    const sheet = this.doc.head.appendChild(this.doc.createElement('style'));
-    sheet.id = 'docs-motion-off';
-    sheet.textContent = PREVIEW_MOTION_OFF_CSS;
+    for (const doc of this.docs()) {
+      const old = doc.getElementById('docs-motion-off');
+      if (!on) old?.remove();
+      if (!on || old) continue;
+      const sheet = doc.head.appendChild(doc.createElement('style'));
+      sheet.id = 'docs-motion-off';
+      sheet.textContent = PREVIEW_MOTION_OFF_CSS;
+    }
   }
 
   /** Loads every font's stylesheet, so a font list can show each name in its own face. Browser only, once. */
   preloadFonts(): void {
     if (!this.browser) return;
-    for (const f of FONTS) this.link(`docs-font-${f.name}`, fontHref(f.dependency));
+    for (const f of FONTS) this.link(this.doc, `docs-font-${f.name}`, fontHref(f.dependency));
   }
 
-  private link(id: string, href: string): HTMLLinkElement {
-    const old = this.doc.getElementById(id) as HTMLLinkElement | null;
+  private link(doc: Document, id: string, href: string): HTMLLinkElement {
+    const old = doc.getElementById(id) as HTMLLinkElement | null;
     if (old) return old;
-    const link = this.doc.head.appendChild(this.doc.createElement('link'));
+    const link = doc.head.appendChild(doc.createElement('link'));
     link.id = id;
     link.rel = 'stylesheet';
     link.setAttribute('href', href);

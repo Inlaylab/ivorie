@@ -28,7 +28,7 @@ function app(over: Partial<ComponentsJson> = {}) {
     $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
     path: 'src/app/ui',
     prefix: 'iv',
-    theme: 'nova',
+    theme: 'slate',
     tailwind: { css: 'src/styles.css', baseColor: 'neutral' },
     font: 'system',
     radius: 'default',

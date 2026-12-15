@@ -28,6 +28,11 @@
   --tint-line: color-mix(in oklab, var(--tint-hue) 16%, transparent);
   --tint-line-strong: color-mix(in oklab, var(--tint-hue) 26%, transparent);
   --tint-shade: color-mix(in oklab, var(--primary) min(100%, calc(22% * var(--iv-shadow, 1))), transparent);
+  /* Focus ring, field edge and track: ink with a little of the hue, 3:1 on page and pane (contrast.test.ts). */
+  --tint-focus: color-mix(in oklab, var(--primary) 12%, var(--foreground));
+  --tint-ink: color-mix(in oklab, var(--primary) 18%, var(--foreground));
+  --tint-edge: color-mix(in oklab, var(--tint-ink) 52%, transparent);
+  --tint-track: var(--tint-edge);
   /* Panes after the panels dial: solid by default, --tint-alpha when translucent. */
   --tint-alpha: 0.8;
   --tint-pane-alpha: calc(var(--iv-panel-solid, 1) + (1 - var(--iv-panel-solid, 1)) * var(--tint-alpha));
@@ -58,10 +63,15 @@
   --tint-line-strong: color-mix(in oklab, var(--tint-hue) 30%, transparent);
   --tint-shade: color-mix(in oklab, black min(100%, calc(55% * var(--iv-shadow, 1))), transparent);
   --tint-hero: color-mix(in oklab, var(--card) 80%, var(--primary));
+  --tint-focus: color-mix(in oklab, var(--primary) 50%, var(--foreground));
+  --tint-ink: color-mix(in oklab, var(--primary) 40%, var(--foreground));
+  --tint-edge: color-mix(in oklab, var(--tint-ink) 46%, transparent);
 }
 
 /* On every element, not the root: the playground sets the base colors inline on the root. */
 & :where(*) {
+  --ring: var(--tint-focus);
+  --sidebar-ring: var(--tint-focus);
   --muted-foreground: color-mix(in oklab, var(--foreground) calc((1 - var(--iv-muted-keep, 1) * (1 - var(--tint-muted-mix))) * 100%), var(--background));
 }
 
@@ -110,14 +120,14 @@
   @apply bg-transparent shadow-none;
 }
 
-/* Fields: a tinted line; focus keeps the theme ring. */
+/* Fields: an ink line with a little of the hue; focus keeps the theme ring. */
 .cn-input,
 .cn-textarea,
 .cn-input-group,
 .cn-select-trigger,
 .cn-native-select,
 .cn-input-otp-slot {
-  @apply border-(--tint-line-strong) bg-(--tint-field) shadow-none dark:border-(--tint-line-strong) dark:bg-(--tint-field);
+  @apply border-(--tint-edge) bg-(--tint-field) shadow-none dark:border-(--tint-edge) dark:bg-(--tint-field);
 }
 
 & .cn-input-group-input {
@@ -132,7 +142,7 @@
 /* Unchecked only: data-checked is a :where() variant, so a plain fill here would cover nova's checked primary. */
 .cn-checkbox,
 .cn-radio-group-item {
-  @apply shadow-none data-unchecked:border-(--tint-line-strong) data-unchecked:bg-(--tint-field) dark:data-unchecked:border-(--tint-line-strong) dark:data-unchecked:bg-(--tint-field);
+  @apply shadow-none data-unchecked:border-(--tint-edge) data-unchecked:bg-(--tint-field) dark:data-unchecked:border-(--tint-edge) dark:data-unchecked:bg-(--tint-field);
 }
 
 /* Quiet buttons are a wash of the hue. */
@@ -153,12 +163,12 @@
 }
 
 & .cn-switch {
-  @apply data-unchecked:bg-(--tint-line-strong) dark:data-unchecked:bg-(--tint-line-strong);
+  @apply data-unchecked:bg-(--tint-track) dark:data-unchecked:bg-(--tint-track);
 }
 
 .cn-slider-track,
 .cn-progress {
-  @apply bg-(--tint-active);
+  @apply bg-(--tint-track);
 }
 
 .cn-toggle,
@@ -328,7 +338,7 @@
 
 /* Rich parts: rests carry the accent's wash. */
 & .cn-stat-icon {
-  @apply bg-(--tint-soft) text-primary;
+  @apply bg-(--tint-soft) text-(--iv-accent-text);
 }
 
 & .cn-meter-tick:not([data-filled]),
@@ -343,4 +353,9 @@
 
 & .cn-bar-list-bar {
   @apply bg-(--tint-soft-hover);
+}
+
+/* The drop zone's dashed edge in the checked edge color, so it reads as a target. */
+& .cn-file-upload-dropzone {
+  @apply border-(--tint-edge);
 }

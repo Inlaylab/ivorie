@@ -148,8 +148,8 @@ export default class ChartLineInteractive {
 
   protected readonly config: IvChartConfig = {
     views: { label: 'Page Views' },
-    desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-    mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)' },
+    mobile: { label: 'Mobile', color: 'var(--chart-series-2)' },
   };
 
   protected readonly keys = ['desktop', 'mobile'] as const;

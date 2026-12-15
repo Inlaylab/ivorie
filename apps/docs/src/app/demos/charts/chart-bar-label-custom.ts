@@ -62,8 +62,8 @@ export default class ChartBarLabelCustom {
   ];
 
   protected readonly config: IvChartConfig = {
-    desktop: { label: 'Desktop', color: 'var(--chart-2)' },
-    mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-2)' },
+    mobile: { label: 'Mobile', color: 'var(--chart-series-2)' },
     label: { color: 'var(--background)' },
   };
 

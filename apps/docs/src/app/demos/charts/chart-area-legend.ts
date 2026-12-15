@@ -59,8 +59,8 @@ export default class ChartAreaLegend {
   ];
 
   protected readonly config: IvChartConfig = {
-    desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-    mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)' },
+    mobile: { label: 'Mobile', color: 'var(--chart-series-2)' },
   };
 
   protected readonly trendingUp = lucideTrendingUp;

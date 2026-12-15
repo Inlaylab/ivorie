@@ -9,7 +9,7 @@ import { IV_CARD_IMPORTS } from '@inlaylab/ivorie/card'
   selector: 'app-dashboard-01-section-cards',
   imports: [NgIcon, IvBadge, IV_CARD_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4' },
+  host: { class: 'grid grid-cols-1 gap-4 px-4 lg:px-6 @md/main:grid-cols-2 @5xl/main:grid-cols-4' },
   template: `
     @for (s of stats; track s.label) {
       <iv-card class="@container/card">
@@ -31,9 +31,9 @@ import { IV_CARD_IMPORTS } from '@inlaylab/ivorie/card'
 export class SectionCards {
   protected readonly icons = { up: lucideTrendingUp, down: lucideTrendingDown }
   protected readonly stats = [
-    { label: 'Total Revenue', value: '$1,250.00', change: '+12.5%', up: true, trend: 'Trending up this month', note: 'Visitors for the last 6 months' },
-    { label: 'New Customers', value: '1,234', change: '-20%', up: false, trend: 'Down 20% this period', note: 'Acquisition needs attention' },
-    { label: 'Active Accounts', value: '45,678', change: '+12.5%', up: true, trend: 'Strong user retention', note: 'Engagement exceed targets' },
-    { label: 'Growth Rate', value: '4.5%', change: '+4.5%', up: true, trend: 'Steady performance increase', note: 'Meets growth projections' },
+    { label: 'Published this month', value: '18', change: '+12.5%', up: true, trend: 'Up from 16 in May', note: 'Sections signed off by a reviewer' },
+    { label: 'In review', value: '9', change: '-18%', up: false, trend: 'Down from 11 last week', note: 'Waiting on a reviewer' },
+    { label: 'Visitors', value: '12,480', change: '+8.1%', up: true, trend: 'Readers of published documents', note: 'Last 90 days' },
+    { label: 'Review time', value: '2.4 days', change: '-0.6 days', up: false, trend: 'Faster than last month', note: 'From draft to sign-off' },
   ]
 }

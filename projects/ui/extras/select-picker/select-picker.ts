@@ -40,6 +40,7 @@ import { IvSelectPickerDialog } from './select-picker-dialog'
     class: 'block',
     // `id` is forwarded to the inner button (label[for]); keep it off the host.
     '[attr.id]': 'null',
+    '[attr.aria-label]': 'null',
   },
   providers: [
     {
@@ -65,7 +66,7 @@ export class IvSelectPicker<T = unknown> implements ControlValueAccessor {
 
   readonly minSelection = input(0)
   readonly disabled = input(false)
-  readonly ariaLabel = input('')
+  readonly ariaLabel = input('', { alias: 'aria-label' })
   readonly id = input<string | null>(null)
   readonly class = input('')
 

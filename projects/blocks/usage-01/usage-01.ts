@@ -5,6 +5,8 @@ import { plan, quotas } from './data'
 export const meta = {
   title: 'Usage 01',
   description: 'Plan usage in a card: a meter for storage, seats and build minutes, a note near the limit, and an upgrade button.',
+  category: 'data',
+  tags: ['metrics', 'meter', 'billing'],
 }
 
 /** The page. Replace the handlers with your billing calls. */

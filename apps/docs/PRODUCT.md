@@ -32,7 +32,7 @@ Developers read the site beside their editor. They copy commands and code, try t
 
 - Angular 22, Tailwind 4.3, zoneless, signals. Docs pages are Markdown in `apps/docs/content/`.
 - Routes, prerendered pages and share codes (`ivp1_`) must keep working.
-- The site look is its own skin. Shipped themes (`projects/ui/styles/theme-*.css`) show only inside previews; they change only in 2.0.
+- The site look is its own skin; its rules are in [DESIGN.md](../../DESIGN.md). Shipped themes (`projects/ui/styles/theme-*.css`) show only inside previews; they change only in 2.0.
 - Fonts are self-hosted; checks run offline.
 
 ## Brand Commitments
@@ -48,7 +48,7 @@ Developers read the site beside their editor. They copy commands and code, try t
 
 ## Product Principles
 
-1. Show the real component, never a picture of one.
+1. Show the real component. A picture may lead to the live thing, never replace it.
 2. One look for the site, many looks inside previews; they never mix.
 3. Copyable first: every command and snippet has a copy button.
 4. Calm beats clever: no decoration that does not explain something.
