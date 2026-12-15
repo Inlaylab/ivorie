@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { LucideChevronRight } from '@lucide/angular';
+import { NgIcon } from '@ng-icons/core';
+import { lucideChevronRight } from '@ng-icons/lucide';
 import { IV_COLLAPSIBLE_IMPORTS } from '@inlaylab/ivorie/collapsible';
 
 @Component({
   selector: 'demo-collapsible-open-by-default',
-  imports: [IV_COLLAPSIBLE_IMPORTS, LucideChevronRight],
+  imports: [IV_COLLAPSIBLE_IMPORTS, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <iv-collapsible [(open)]="open" class="w-80">
       <button ivCollapsibleTrigger class="group flex items-center gap-2 text-sm font-medium">
         Details
-        <svg lucideChevronRight class="size-4 transition-transform group-data-[state=open]:rotate-90"></svg>
+        <ng-icon [svg]="chevronRight" size="16" class="transition-transform group-data-[state=open]:rotate-90" />
       </button>
       <iv-collapsible-content>
         <p class="pt-2 text-sm text-muted-foreground">Hidden content.</p>
@@ -19,5 +20,7 @@ import { IV_COLLAPSIBLE_IMPORTS } from '@inlaylab/ivorie/collapsible';
   `,
 })
 export default class CollapsibleOpenByDefaultDemo {
+  protected readonly chevronRight = lucideChevronRight;
+
   protected readonly open = signal(true);
 }

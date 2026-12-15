@@ -34,18 +34,11 @@ describe('Appearance', () => {
     document.head.querySelector('link#docs-style')?.remove();
   });
 
-  it('defaults to system with no storage: light on a light OS', () => {
-    mockMatchMedia(false);
-    const { appearance, doc } = create();
-    expect(appearance.state()).toEqual({ mode: 'system' });
-    expect(doc.documentElement.classList.contains('dark')).toBe(false);
-  });
-
-  it('defaults to system with no storage: dark on a dark OS', () => {
+  it('is light with no saved choice, also on a dark OS', () => {
     mockMatchMedia(true);
     const { appearance, doc } = create();
-    expect(appearance.dark()).toBe(true);
-    expect(doc.documentElement.classList.contains('dark')).toBe(true);
+    expect(appearance.state()).toEqual({ mode: 'light' });
+    expect(doc.documentElement.classList.contains('dark')).toBe(false);
   });
 
   it('a saved light choice wins over a dark OS', () => {
@@ -60,7 +53,7 @@ describe('Appearance', () => {
     mockMatchMedia(false);
     localStorage.setItem(APPEARANCE_KEY, '{nope');
     const { appearance } = create();
-    expect(appearance.state()).toEqual({ mode: 'system' });
+    expect(appearance.state()).toEqual({ mode: 'light' });
   });
 
   it('falls back to defaults when getItem throws', () => {
@@ -69,7 +62,7 @@ describe('Appearance', () => {
       throw new Error('blocked');
     });
     const { appearance } = create();
-    expect(appearance.state()).toEqual({ mode: 'system' });
+    expect(appearance.state()).toEqual({ mode: 'light' });
   });
 
   it('setMode(dark) sets the class and keeps unknown keys in storage', () => {
@@ -101,14 +94,16 @@ describe('Appearance', () => {
     const { appearance, doc } = create();
     appearance.toggle();
     TestBed.tick();
-    expect(appearance.state().mode).toBe('light');
-    expect(doc.documentElement.classList.contains('dark')).toBe(false);
+    expect(appearance.state().mode).toBe('dark');
+    expect(doc.documentElement.classList.contains('dark')).toBe(true);
     appearance.toggle();
-    expect(JSON.parse(localStorage.getItem(APPEARANCE_KEY)!).mode).toBe('dark');
+    expect(JSON.parse(localStorage.getItem(APPEARANCE_KEY)!).mode).toBe('light');
   });
 
   describe('toggle() cross-fade', () => {
     function media(reduce: boolean) {
+      // Start light, so the toggle goes to dark.
+      localStorage.setItem(APPEARANCE_KEY, '{"mode":"light"}');
       const mq = (matches: boolean) => ({ matches, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} });
       Object.defineProperty(document.defaultView!, 'matchMedia', {
         configurable: true,

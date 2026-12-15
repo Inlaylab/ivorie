@@ -6,10 +6,10 @@ const TABS = "---\ntitle: Tabs\ndescription: Tab panels.\nsection: component\nen
 const GUIDE = '---\ntitle: CLI\ndescription: The CLI.\nsection: guide\norder: 1\n---\n\n';
 const demos = new Map([
   ['tabs', 'export default class Tabs {}\n'],
-  ['tabs-icons', "import { LucideX } from '@lucide/angular';\n"],
+  ['tabs-icons', "import { lucideX } from '@ng-icons/lucide';\n"],
   ['tabs-ticks', 'const a = "````";\n'],
 ]);
-const LUCIDE = /Demos draw icons with `@lucide\/angular`/g;
+const LUCIDE = /Demos draw icons with `@ng-icons\/lucide`/g;
 
 test('a component page: title, description, import, add command, main demo', () => {
   const { md, title, section, soon } = plainPage('tabs', TABS + '## Usage\n', demos);
@@ -50,7 +50,7 @@ test('site links become absolute, docs links point at the .md page', () => {
   assert.ok(md.includes(`| [B](${SITE}docs/button.md) |`));
 });
 
-test('the icon note shows once, only when a demo imports @lucide/angular', () => {
+test('the icon note shows once, only when a demo imports @ng-icons/lucide', () => {
   const twice = plainPage('tabs', TABS + '<!-- demo: tabs-icons -->\n\n<!-- demo: tabs-icons -->\n', demos).md;
   assert.equal(twice.match(LUCIDE)?.length, 1);
   assert.ok(twice.search(LUCIDE) < twice.indexOf('```ts'));

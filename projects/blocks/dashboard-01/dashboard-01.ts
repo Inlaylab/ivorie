@@ -10,6 +10,8 @@ import { documents, visitors } from './data'
 export const meta = {
   title: 'Dashboard 01',
   description: 'A dashboard with an inset sidebar, stat cards, an interactive area chart and a data table.',
+  category: 'dashboard',
+  tags: ['layout', 'metrics', 'chart'],
 }
 
 /** The dashboard page. */

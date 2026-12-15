@@ -38,6 +38,12 @@ import { IV_CHART_IMPORTS } from '@inlaylab/ivorie/chart';
 
 <!-- demo: chart-bar-label-custom -->
 
+### Bar and line, two axes
+
+A line goes into a bar chart as it is. Give it a `yAxisId` and add a second `g[ivYAxis]` on the right for its own scale.
+
+<!-- demo: chart-bar-line -->
+
 ### Mixed
 
 <!-- demo: chart-bar-mixed -->

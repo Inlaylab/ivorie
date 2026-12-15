@@ -1,14 +1,14 @@
 // Theme options for the docs playground, from the same data the registry uses.
 import { readFileSync } from 'node:fs';
 import { RADII, type DialKey, type Preset } from '../../projects/cli/src/preset.ts';
-import { LEGACY_THEMES, themeDials } from '../registry/build.ts';
+import { themeDials } from '../registry/build.ts';
 import { THEME_INFO, THEMES, THEME_ORDER, type ThemeInfo } from '../registry/themes.ts';
 import { themeNames } from '../styles/hooks.ts';
 
 // shadcn/ui order, not alphabetical: the playground shows them like this.
 const BASE_COLORS = ['neutral', 'stone', 'zinc', 'mauve', 'olive', 'mist', 'taupe'];
-// Accents in hue order (shadcn lists them A–Z), so the swatch row reads as a spectrum.
-const ACCENTS = ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
+// Accents in hue order (shadcn lists them A–Z; saffron is ours), so the swatch row reads as a spectrum.
+const ACCENTS = ['red', 'orange', 'amber', 'saffron', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
 
 interface BaseColor {
   name: string;
@@ -32,7 +32,6 @@ export function looksData(): {
   themes: Record<string, Preset>;
   themeOrder: readonly string[];
   themeDials: Record<string, DialKey[]>;
-  legacyThemes: string[];
   themeInfo: Record<string, ThemeInfo>;
 } {
   const baseColors = BASE_COLORS.map((name) => {
@@ -55,7 +54,6 @@ export function looksData(): {
     themes: THEMES,
     themeOrder: THEME_ORDER,
     themeDials: Object.fromEntries(names.map((name) => [name, themeDials(name)])),
-    legacyThemes: LEGACY_THEMES,
     themeInfo: THEME_INFO,
   };
 }
@@ -97,16 +95,12 @@ export const THEMES: Record<ThemeName, Preset> = ${j(d.themes)};
 /** The dials each theme takes. */
 export const THEME_DIALS: Record<string, DialKey[]> = ${j(d.themeDials)};
 
-/** Themes that still work but leave in 2.0. Hidden from pickers unless in use. */
-export const LEGACY_THEMES: string[] = ${j(d.legacyThemes)};
-
 export interface ThemeInfo {
   label: string;
-  group: 'own' | 'classic' | 'legacy';
   tag: string;
   note: string;
 }
-/** Every theme with a CSS file, legacy included, in picker order. */
+/** Every theme with a CSS file, in picker order. */
 export const THEME_INFO: Record<string, ThemeInfo> = ${j(d.themeInfo)};
 `;
 }

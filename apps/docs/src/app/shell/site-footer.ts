@@ -14,34 +14,33 @@ interface FooterLink {
   selector: 'docs-site-footer',
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { role: 'contentinfo', class: 'block' },
   template: `
     <div class="docs-rail">
-      <div class="docs-sec text-muted-foreground grid gap-10 px-6 py-12 text-sm sm:px-12 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
-        <p class="flex items-start gap-2 text-pretty">
-          <span class="mt-2 size-1.5 shrink-0 rounded-full bg-(--brand)" aria-hidden="true"></span>
+      <div class="text-muted-foreground grid gap-12 px-(--docs-gutter) pt-20 pb-12 text-sm lg:pt-32 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
+        <p class="text-pretty">
           <!-- Credit the work this stands on, the way shadcn/ui ports do. -->
           <span
             >By
-            <a href="https://github.com/Inlaylab" target="_blank" rel="noreferrer" class="text-foreground font-medium underline underline-offset-4 hover:no-underline">Inlaylab</a>.
+            <a href="https://github.com/Inlaylab" target="_blank" rel="noreferrer" class="text-foreground font-medium underline underline-offset-4 hover:text-(--brand)">Inlaylab</a>.
             Built on
-            <a href="https://ui.shadcn.com" target="_blank" rel="noreferrer" class="text-foreground underline underline-offset-4 hover:no-underline">shadcn/ui</a>
+            <a href="https://ui.shadcn.com" target="_blank" rel="noreferrer" class="text-foreground underline underline-offset-4 hover:text-(--brand)">shadcn/ui</a>
             and
-            <a href="https://www.radix-ui.com/primitives" target="_blank" rel="noreferrer" class="text-foreground underline underline-offset-4 hover:no-underline">Radix UI</a>
+            <a href="https://www.radix-ui.com/primitives" target="_blank" rel="noreferrer" class="text-foreground underline underline-offset-4 hover:text-(--brand)">Radix UI</a>
             patterns. MIT license.</span
           >
         </p>
         <nav aria-label="Footer" class="grid grid-cols-2 gap-8 sm:grid-cols-4">
           @for (col of columns; track col.title) {
             <div class="flex flex-col gap-2">
-              <h2 class="docs-eyebrow">{{ col.title }}</h2>
+              <h2 class="text-foreground text-sm font-medium">{{ col.title }}</h2>
               <ul>
                 @for (l of col.links; track l.label) {
                   <li>
                     @if (l.route) {
-                      <a [routerLink]="l.route" class="hover:text-foreground inline-flex min-h-11 items-center">{{ l.label }}</a>
+                      <a [routerLink]="l.route" class="hover:text-(--brand) inline-flex min-h-11 min-w-11 items-center md:min-h-8">{{ l.label }}</a>
                     } @else {
-                      <a [href]="l.href" target="_blank" rel="noreferrer" class="hover:text-foreground inline-flex min-h-11 items-center">{{ l.label }}</a>
+                      <a [href]="l.href" target="_blank" rel="noreferrer" class="hover:text-(--brand) inline-flex min-h-11 min-w-11 items-center md:min-h-8">{{ l.label }}</a>
                     }
                   </li>
                 }

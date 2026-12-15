@@ -82,7 +82,6 @@ ${MOTION_OFF_CSS}`;
     ],
     dependencies,
     notes: [
-      ...(index.legacyThemes?.includes(preset.theme) ? [`theme "${preset.theme}" is legacy and leaves in 2.0`] : []),
       ...droppedDials(preset, dials).map((dial) => `dial "${dial}" does nothing on theme "${preset.theme}"`),
     ],
   };

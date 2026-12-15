@@ -1,0 +1,29 @@
+{
+  "title": "Saffron",
+  "light": {
+    "--primary": "oklch(0.846 0.169 84.9)",
+    "--primary-foreground": "oklch(0 0 0)",
+    "--secondary": "oklch(0.961 0 0)",
+    "--secondary-foreground": "oklch(0 0 0)",
+    "--chart-1": "oklch(0.846 0.169 84.9)",
+    "--chart-2": "oklch(0.2 0 0)",
+    "--chart-3": "oklch(0.45 0.163 26.87)",
+    "--chart-4": "oklch(0.64 0 0)",
+    "--chart-5": "oklch(0.64 0.15 60)",
+    "--sidebar-primary": "oklch(0.846 0.169 84.9)",
+    "--sidebar-primary-foreground": "oklch(0 0 0)"
+  },
+  "dark": {
+    "--primary": "oklch(0.846 0.169 84.9)",
+    "--primary-foreground": "oklch(0 0 0)",
+    "--secondary": "oklch(0.269 0 0)",
+    "--secondary-foreground": "oklch(0.985 0 0)",
+    "--chart-1": "oklch(0.846 0.169 84.9)",
+    "--chart-2": "oklch(0.985 0 0)",
+    "--chart-3": "oklch(0.772 0.135 30.37)",
+    "--chart-4": "oklch(0.55 0 0)",
+    "--chart-5": "oklch(0.68 0.15 60)",
+    "--sidebar-primary": "oklch(0.846 0.169 84.9)",
+    "--sidebar-primary-foreground": "oklch(0 0 0)"
+  }
+}

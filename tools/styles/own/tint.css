@@ -328,7 +328,7 @@
 
 /* Rich parts: rests carry the accent's wash. */
 & .cn-stat-icon {
-  @apply bg-(--tint-soft) text-primary;
+  @apply bg-(--tint-soft) text-(--iv-accent-text);
 }
 
 & .cn-meter-tick:not([data-filled]),

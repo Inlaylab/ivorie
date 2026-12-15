@@ -30,8 +30,8 @@ const imports = [
 
 const source = existsSync(MODULE) ? readFileSync(MODULE, 'utf8') : '';
 
-test('finds the 41 IMPORTS arrays', () => {
-  assert.equal(imports.length, 41);
+test('finds the 69 IMPORTS arrays', () => {
+  assert.equal(imports.length, 69);
 });
 
 test('module imports every IV_*_IMPORTS', () => {

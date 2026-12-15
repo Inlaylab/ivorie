@@ -9,6 +9,8 @@ import { DAYS, incidents, services } from './data'
 export const meta = {
   title: 'Status 01',
   description: 'A status page: a day-by-day tracker per service, an overall uptime gauge, and incidents with their updates.',
+  category: 'data',
+  tags: ['uptime', 'tracker'],
 }
 
 const HEADLINE = {

@@ -32,7 +32,7 @@ test('apply the golden code: config, theme, theme file, imports, body class', as
   const cwd = await initApp();
   const report = await runApply(PRESET_GOLDEN.code, opts(cwd));
   const config = JSON.parse(read(cwd, 'components.json'));
-  assert.equal(config.theme, 'nova');
+  assert.equal(config.theme, 'slate');
   assert.equal(config.tailwind.baseColor, 'olive');
   assert.equal(config.font, 'inter');
   assert.equal(config.fontHeading, 'lora');
@@ -40,15 +40,15 @@ test('apply the golden code: config, theme, theme file, imports, body class', as
   const theme = read(cwd, 'src/app/ui/styles/theme.css');
   assert.match(theme, /--primary: oklch\(0\.228 0\.013 107\.4\);/);
   assert.match(theme, /--radius: 0\.875rem;/);
-  assert.match(read(cwd, 'src/app/ui/styles/theme-nova.css'), /:is\(\.theme-nova, \.style-nova\)/);
+  assert.match(read(cwd, 'src/app/ui/styles/theme-slate.css'), /^  \.theme-slate \{$/m);
   const css = read(cwd, 'src/styles.css');
-  assert.match(css, /@import "\.\/app\/ui\/styles\/theme-nova\.css";/);
+  assert.match(css, /@import "\.\/app\/ui\/styles\/theme-slate\.css";/);
   assert.doesNotMatch(css, /(style|theme)-maia\.css/);
   assert.match(css, /@import "@fontsource-variable\/inter";/);
   assert.match(css, /@import "@fontsource-variable\/lora";/);
-  assert.match(read(cwd, 'src/index.html'), /<body class="theme-nova">/);
+  assert.match(read(cwd, 'src/index.html'), /<body class="theme-slate">/);
   const back = await runApply(encodePreset({ ...PRESET_GOLDEN.preset, theme: 'maia' }), opts(cwd));
-  assert.ok(back.notes.some((n) => n.includes('theme-nova.css is no longer used')));
+  assert.ok(back.notes.some((n) => n.includes('theme-slate.css is no longer used')));
   assert.ok(report.notes.some((n) => n.includes('@fontsource-variable/inter')));
 });
 
@@ -65,7 +65,7 @@ test('apply a system-font preset after the golden code drops the font imports', 
   await runApply(encodePreset(FILL_PRESET), opts(cwd));
   const css = read(cwd, 'src/styles.css');
   assert.doesNotMatch(css, /fontsource/);
-  assert.match(css, /theme-nova\.css/);
+  assert.match(css, /theme-slate\.css/);
   assert.equal('fontHeading' in JSON.parse(read(cwd, 'components.json')), false);
 });
 
@@ -73,7 +73,7 @@ test('no theme import in styles.css: adds it and notes it', async () => {
   const cwd = await initApp();
   writeFileSync(join(cwd, 'src/styles.css'), '@import "tailwindcss";\n');
   const report = await runApply(PRESET_GOLDEN.code, opts(cwd));
-  assert.match(read(cwd, 'src/styles.css'), /theme-nova\.css/);
+  assert.match(read(cwd, 'src/styles.css'), /theme-slate\.css/);
   assert.ok(report.notes.some((n) => n.startsWith('no theme import found')));
 });
 
@@ -91,7 +91,7 @@ test('apply keeps a user import that only looks like a theme', async () => {
 test('unknown preset throws and writes nothing', async () => {
   const cwd = await initApp();
   const before = read(cwd, 'components.json');
-  await assert.rejects(runApply('nope', opts(cwd)), /^Error: unknown theme "nope" \(available: bento, clay, glass, /);
+  await assert.rejects(runApply('nope', opts(cwd)), /^Error: unknown theme "nope" \(available: bento, clay, frame, glass, /);
   assert.equal(read(cwd, 'components.json'), before);
 });
 
@@ -117,16 +117,16 @@ test('apply a tabler code: copies the set, wires app.config.ts, notes migrate ic
 
 test('a dial the theme does not take: one note, nothing written for it', async () => {
   const cwd = await initApp();
-  const report = await runApply(encodePreset({ ...PRESET_GOLDEN.preset, rim: 'strong' }), opts(cwd));
-  assert.deepEqual(report.notes.filter((n) => n.startsWith('dial ')), ['dial "rim" does nothing on theme "nova"']);
+  const report = await runApply(encodePreset({ ...PRESET_GOLDEN.preset, theme: 'mono', rim: 'strong' }), opts(cwd));
+  assert.deepEqual(report.notes.filter((n) => n.startsWith('dial ')), ['dial "rim" does nothing on theme "mono"']);
   assert.doesNotMatch(read(cwd, 'src/app/ui/styles/theme.css'), /--iv-rim/);
 });
 
 test('apply a theme by name; an unknown name lists the themes', async () => {
   const cwd = await initApp();
   await runApply('mono', opts(cwd));
-  assert.match(read(cwd, 'src/app/ui/styles/theme-mono.css'), /:is\(\.theme-mono, \.style-mono\)/);
-  await assert.rejects(runApply('frost', opts(cwd)), /unknown theme "frost" \(available: .*\bglass\b.*\bsera\b/);
+  assert.match(read(cwd, 'src/app/ui/styles/theme-mono.css'), /^  \.theme-mono \{$/m);
+  await assert.rejects(runApply('frost', opts(cwd)), /unknown theme "frost" \(available: .*\bglass\b.*\btint\b/);
 });
 
 test('an old Mist-like code still applies exactly as encoded', async () => {
@@ -134,25 +134,6 @@ test('an old Mist-like code still applies exactly as encoded', async () => {
   await runApply(encodePreset({ ...FILL_PRESET, theme: 'glass', baseColor: 'mist', accent: 'teal', ambient: 'vivid' }), opts(cwd));
   assert.match(read(cwd, 'src/app/ui/styles/theme.css'), /--iv-ambient: 2\.5;/);
   assert.equal(JSON.parse(read(cwd, 'components.json')).accent, 'teal');
-});
-
-test('a 1.5 app: components.json style/theme keys, style-<name>.css import and class move to the theme names', async () => {
-  // 1.5 apps started on glass, its default then.
-  const cwd = await initApp('glass');
-  const config = JSON.parse(read(cwd, 'components.json'));
-  const { theme, ...rest } = config;
-  writeFileSync(join(cwd, 'components.json'), JSON.stringify({ ...rest, style: theme, theme: 'rose' }, null, 2));
-  writeFileSync(join(cwd, 'src/styles.css'), read(cwd, 'src/styles.css').replace('theme-glass.css', 'style-glass.css'));
-  writeFileSync(join(cwd, 'src/app/ui/styles/style-glass.css'), read(cwd, 'src/app/ui/styles/theme-glass.css'));
-  writeFileSync(join(cwd, 'src/index.html'), read(cwd, 'src/index.html').replace('theme-glass', 'style-glass'));
-  const report = await runApply('mira', opts(cwd));
-  const next = JSON.parse(read(cwd, 'components.json'));
-  assert.equal(next.theme, 'mira');
-  assert.equal(next.style, undefined);
-  assert.match(read(cwd, 'src/styles.css'), /theme-mira\.css/);
-  assert.doesNotMatch(read(cwd, 'src/styles.css'), /style-glass\.css/);
-  assert.match(read(cwd, 'src/index.html'), /<body class="theme-mira">/);
-  assert.ok(report.notes.includes('style-glass.css is no longer used; delete it if you did not change it'));
 });
 
 test('dials are kept in components.json "preset" and survive apply <theme>', async () => {
@@ -167,9 +148,9 @@ test('dials are kept in components.json "preset" and survive apply <theme>', asy
   assert.match(read(cwd, 'src/app/ui/styles/theme.css'), /--iv-rim: 2\.2;/);
   assert.ok(!report.notes.some((n) => n.startsWith('dial ')), report.notes.join('\n'));
 
-  const toNova = await runApply('nova', opts(cwd));
+  const toNova = await runApply('mono', opts(cwd));
   assert.match(read(cwd, 'src/app/ui/styles/theme.css'), /--spacing: 0\.3rem;/);
-  assert.ok(toNova.notes.includes('dial "rim" does nothing on theme "nova"'), toNova.notes.join('\n'));
+  assert.ok(toNova.notes.includes('dial "rim" does nothing on theme "mono"'), toNova.notes.join('\n'));
 });
 
 test("apply mono then apply slate: mono's snappy motion does not follow (not a user dial)", async () => {
@@ -193,7 +174,7 @@ test('apply leaves a styles file that is not UTF-8 alone, with a note', async ()
   const cwd = await initApp();
   const bytes = Buffer.from('\uFEFFbody { color: red; }\n', 'utf16le');
   writeFileSync(join(cwd, 'src/styles.css'), bytes);
-  const r = await runApply('nova', { cwd, registry, skipInstall: true });
+  const r = await runApply('slate', { cwd, registry, skipInstall: true });
   assert.ok(readFileSync(join(cwd, 'src/styles.css')).equals(bytes));
   assert.ok(r.notes.includes('src/styles.css is not UTF-8: not updated'));
 });

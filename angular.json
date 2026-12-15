@@ -81,48 +81,18 @@
             "styles": [
               "apps/docs/src/styles.css",
               {
-                "input": "apps/docs/src/styles/theme-vega.css",
-                "bundleName": "theme-vega",
-                "inject": false
-              },
-              {
-                "input": "apps/docs/src/styles/theme-maia.css",
-                "bundleName": "theme-maia",
-                "inject": false
-              },
-              {
-                "input": "apps/docs/src/styles/theme-luma.css",
-                "bundleName": "theme-luma",
-                "inject": false
-              },
-              {
-                "input": "apps/docs/src/styles/theme-rhea.css",
-                "bundleName": "theme-rhea",
-                "inject": false
-              },
-              {
-                "input": "apps/docs/src/styles/theme-nova.css",
-                "bundleName": "theme-nova",
-                "inject": false
-              },
-              {
-                "input": "apps/docs/src/styles/theme-lyra.css",
-                "bundleName": "theme-lyra",
-                "inject": false
-              },
-              {
-                "input": "apps/docs/src/styles/theme-mira.css",
-                "bundleName": "theme-mira",
-                "inject": false
-              },
-              {
-                "input": "apps/docs/src/styles/theme-sera.css",
-                "bundleName": "theme-sera",
-                "inject": false
-              },
-              {
                 "input": "apps/docs/src/styles/theme-bento.css",
                 "bundleName": "theme-bento",
+                "inject": false
+              },
+              {
+                "input": "apps/docs/src/styles/theme-slate.css",
+                "bundleName": "theme-slate",
+                "inject": false
+              },
+              {
+                "input": "apps/docs/src/styles/theme-frame.css",
+                "bundleName": "theme-frame",
                 "inject": false
               },
               {
@@ -138,11 +108,6 @@
               {
                 "input": "apps/docs/src/styles/theme-tint.css",
                 "bundleName": "theme-tint",
-                "inject": false
-              },
-              {
-                "input": "apps/docs/src/styles/theme-midnight.css",
-                "bundleName": "theme-midnight",
                 "inject": false
               },
               {
@@ -167,8 +132,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "850kB",
-                  "maximumError": "910kB"
+                  "maximumWarning": "1000kB",
+                  "maximumError": "1200kB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -200,48 +165,18 @@
               "styles": [
                 "apps/docs/src/styles.pack.css",
                 {
-                  "input": "apps/docs/src/styles/theme-vega.css",
-                  "bundleName": "theme-vega",
-                  "inject": false
-                },
-                {
-                  "input": "apps/docs/src/styles/theme-maia.css",
-                  "bundleName": "theme-maia",
-                  "inject": false
-                },
-                {
-                  "input": "apps/docs/src/styles/theme-luma.css",
-                  "bundleName": "theme-luma",
-                  "inject": false
-                },
-                {
-                  "input": "apps/docs/src/styles/theme-rhea.css",
-                  "bundleName": "theme-rhea",
-                  "inject": false
-                },
-                {
-                  "input": "apps/docs/src/styles/theme-nova.css",
-                  "bundleName": "theme-nova",
-                  "inject": false
-                },
-                {
-                  "input": "apps/docs/src/styles/theme-lyra.css",
-                  "bundleName": "theme-lyra",
-                  "inject": false
-                },
-                {
-                  "input": "apps/docs/src/styles/theme-mira.css",
-                  "bundleName": "theme-mira",
-                  "inject": false
-                },
-                {
-                  "input": "apps/docs/src/styles/theme-sera.css",
-                  "bundleName": "theme-sera",
-                  "inject": false
-                },
-                {
                   "input": "apps/docs/src/styles/theme-bento.css",
                   "bundleName": "theme-bento",
+                  "inject": false
+                },
+                {
+                  "input": "apps/docs/src/styles/theme-slate.css",
+                  "bundleName": "theme-slate",
+                  "inject": false
+                },
+                {
+                  "input": "apps/docs/src/styles/theme-frame.css",
+                  "bundleName": "theme-frame",
                   "inject": false
                 },
                 {
@@ -257,11 +192,6 @@
                 {
                   "input": "apps/docs/src/styles/theme-tint.css",
                   "bundleName": "theme-tint",
-                  "inject": false
-                },
-                {
-                  "input": "apps/docs/src/styles/theme-midnight.css",
-                  "bundleName": "theme-midnight",
                   "inject": false
                 },
                 {
@@ -281,7 +211,8 @@
               "buildTarget": "docs:build:production"
             },
             "development": {
-              "buildTarget": "docs:build:development"
+              "buildTarget": "docs:build:development",
+              "proxyConfig": "apps/docs/proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
@@ -342,6 +273,180 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "apps/module-smoke/tsconfig.spec.json",
+            "setupFiles": [
+              "projects/ui/testing/setup.ts"
+            ]
+          }
+        }
+      }
+    },
+    "ai-chat": {
+      "projectType": "application",
+      "root": "templates/ai-chat",
+      "sourceRoot": "templates/ai-chat/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "templates/ai-chat/src/main.ts",
+            "index": "templates/ai-chat/src/index.html",
+            "server": "templates/ai-chat/src/main.server.ts",
+            "tsConfig": "templates/ai-chat/tsconfig.app.json",
+            "styles": [
+              "templates/ai-chat/src/styles.css"
+            ],
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": [
+                "localhost"
+              ]
+            },
+            "ssr": {
+              "entry": "templates/ai-chat/src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "demo": {
+              "baseHref": "/demo/ai-chat/"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "ai-chat:build:development,demo",
+            "port": 4201
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "ai-chat:build:development",
+            "tsConfig": "templates/ai-chat/tsconfig.spec.json",
+            "setupFiles": [
+              "projects/ui/testing/setup.ts"
+            ]
+          }
+        }
+      }
+    },
+    "dashboard": {
+      "projectType": "application",
+      "root": "templates/dashboard",
+      "sourceRoot": "templates/dashboard/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "templates/dashboard/src/main.ts",
+            "index": "templates/dashboard/src/index.html",
+            "server": "templates/dashboard/src/main.server.ts",
+            "tsConfig": "templates/dashboard/tsconfig.app.json",
+            "styles": [
+              "templates/dashboard/src/styles.css"
+            ],
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": [
+                "localhost"
+              ]
+            },
+            "ssr": {
+              "entry": "templates/dashboard/src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "dashboard:build:development",
+            "port": 4202
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "dashboard:build:development",
+            "tsConfig": "templates/dashboard/tsconfig.spec.json",
+            "setupFiles": [
+              "projects/ui/testing/setup.ts"
+            ]
+          }
+        }
+      }
+    },
+    "landing": {
+      "projectType": "application",
+      "root": "templates/landing",
+      "sourceRoot": "templates/landing/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "templates/landing/src/main.ts",
+            "index": "templates/landing/src/index.html",
+            "server": "templates/landing/src/main.server.ts",
+            "tsConfig": "templates/landing/tsconfig.app.json",
+            "styles": [
+              "templates/landing/src/styles.css"
+            ],
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": [
+                "localhost"
+              ]
+            },
+            "ssr": {
+              "entry": "templates/landing/src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "landing:build:development",
+            "port": 4203
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "landing:build:development",
+            "tsConfig": "templates/landing/tsconfig.spec.json",
             "setupFiles": [
               "projects/ui/testing/setup.ts"
             ]

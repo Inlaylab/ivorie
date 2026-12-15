@@ -24,6 +24,8 @@ export interface DocPage {
   section: DocSection;
   /** '@inlaylab/ivorie/tabs' for components, null for guides. */
   entry: string | null;
+  /** The page's first `import { … } from '<entry>';` line, copied from the header. Null for guides. */
+  importLine: string | null;
   segments: DocSegment[];
   toc: TocItem[];
   /** Only the demos used on this page. */
@@ -48,7 +50,12 @@ export interface BlockEntry {
   name: string;
   title: string;
   description: string;
-  group: 'Login' | 'Sign up' | 'Sidebar' | 'Dashboard' | 'Data';
+  /** meta.category: the `?category=` of /blocks. */
+  category: string;
+  /** The category's label, from GROUPS in tools/docs/build.ts. */
+  group: string;
+  /** meta.tags: extra words for the search of /blocks. */
+  tags: string[];
   load: () => Promise<Type<unknown>>;
   files: () => Promise<{ path: string; code: string; html: string }[]>;
 }

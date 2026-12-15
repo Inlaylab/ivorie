@@ -1,17 +1,18 @@
-// ivorie init: components.json, theme CSS, core, styles.css imports, body class, Tailwind PostCSS, AGENTS.md section.
+// ivorie init: components.json, theme CSS, core, styles.css imports, body class, Tailwind PostCSS, AGENTS.md section and agent skill.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { agentsSection } from '../agents.ts';
+import { SKILL_FILE, agentSkill, agentsSection } from '../agents.ts';
 import { CONFIG_FILE, SCHEMA_URL, validateConfig, type ComponentsJson } from '../config.ts';
-import { ensureCssImports, setBodyThemeClass, setMarkedSection } from '../edit.ts';
+import { ensureCssImports, ensureFirstLine, setBodyThemeClass, setMarkedSection } from '../edit.ts';
 import { installCommand, runInstall } from '../install.ts';
-import { THEME_ALIASES, checkPreset, knownThemes, resolvePreset, savedLook } from '../preset.ts';
+import { checkPreset, knownThemes, resolvePreset, savedLook } from '../preset.ts';
 import { detectProject } from '../project.ts';
-import { bundledRegistry, openRegistry, packageName, type RegistryIndex } from '../registry.ts';
+import { bundledRegistry, openRegistry, packageName } from '../registry.ts';
 import { renderLook } from '../look.ts';
+import { LAYER_FIRST } from '../theme.ts';
 import { editFile, runAdd, writeFile } from './add.ts';
-import { setIconLibrary } from './apply.ts';
+import { setIconLibrary, swapLookImports } from './apply.ts';
 import type { IconLibrary } from '../icons.ts';
 import { emptyReport, type CommonOptions, type Report } from './report.ts';
 
@@ -21,10 +22,6 @@ export interface InitOptions extends CommonOptions {
   prefix?: string;
   /** A theme name or an ivp1_ code. */
   theme?: string;
-  /** Deprecated (1.5): the same as `theme`. */
-  preset?: string;
-  /** Deprecated (1.5): swaps only the theme CSS, keeping the other defaults. */
-  style?: string;
   baseColor?: string;
   font?: string;
   fontHeading?: string;
@@ -59,42 +56,21 @@ function hasTailwindPostcss(root: string): boolean {
     .some((f) => readFileSync(join(root, f), 'utf8').includes('@tailwindcss/postcss'));
 }
 
-/**
- * 1.5 flags, kept until 2.0: `--preset` is `--theme`; `--theme <accent>` (an accent, not a theme) is `--accent`.
- * Accent and theme names do not overlap, so the old meaning is read from the value.
- */
-export function legacyFlags(o: InitOptions, index: RegistryIndex, report: Report): { theme?: string; accent?: string } {
-  let { theme, accent } = o;
-  if (o.preset !== undefined) {
-    report.notes.push('--preset is now --theme; --preset leaves in 2.0');
-    theme ??= o.preset;
-  }
-  if (o.style !== undefined) report.notes.push('--style leaves in 2.0; use --theme');
-  const isTheme = (t: string) => t.startsWith('ivp1_') || t in index.presets || index.themes.includes(t);
-  if (o.theme !== undefined && !isTheme(o.theme) && ['base', ...(index.accents ?? [])].includes(o.theme)) {
-    report.notes.push(`--theme ${o.theme} is an accent: use --accent ${o.theme}; the old meaning leaves in 2.0`);
-    accent ??= o.theme;
-    theme = o.preset;
-  }
-  return { theme, accent };
-}
-
 export async function runInit(o: InitOptions): Promise<Report> {
   const report = emptyReport();
   const project = detectProject(o.cwd, { project: o.project });
-  if (existsSync(join(o.cwd, CONFIG_FILE)) && !o.force) throw new Error('already initialized — use --force');
+  const again = existsSync(join(o.cwd, CONFIG_FILE));
+  if (again && !o.force) throw new Error('already initialized — use --force');
 
   const reg = openRegistry(o.registry ?? bundledRegistry());
   const index = await reg.index();
-  const { theme, accent } = legacyFlags(o, index, report);
-  const preset = { ...resolvePreset(theme, index) };
-  if (o.style) preset.theme = THEME_ALIASES[o.style] ?? o.style;
+  const preset = { ...resolvePreset(o.theme, index) };
   if (o.baseColor) preset.baseColor = o.baseColor;
   if (o.font) preset.font = o.font;
   if (o.fontHeading) preset.fontHeading = o.fontHeading;
   if (o.radius) preset.radius = o.radius;
   if (o.iconLibrary) preset.iconLibrary = o.iconLibrary;
-  if (accent) preset.accent = accent;
+  if (o.accent) preset.accent = o.accent;
   if (o.chartColor) preset.chartColor = o.chartColor;
   if (o.menuAccent) preset.menuAccent = o.menuAccent;
   checkPreset(preset, index);
@@ -133,7 +109,9 @@ export async function runInit(o: InitOptions): Promise<Report> {
 
   // User files: the edits are idempotent, so they are always applied.
   const edit = (file: string, change: (text: string) => string) => editFile(report, o, file, change);
-  edit(project.stylesFile, (css) => ensureCssImports(css, look.imports));
+  edit(project.stylesFile, (css) =>
+    again ? swapLookImports(css, look.imports, knownThemes(index)) : ensureFirstLine(ensureCssImports(css, look.imports), LAYER_FIRST),
+  );
   if (existsSync(join(o.cwd, project.indexHtml))) edit(project.indexHtml, (html) => setBodyThemeClass(html, preset.theme, knownThemes(index)));
   else report.notes.push(`add class="theme-${preset.theme}" to <body> (no ${project.indexHtml})`);
 
@@ -150,6 +128,8 @@ export async function runInit(o: InitOptions): Promise<Report> {
   if (existsSync(claude) && !readFileSync(claude, 'utf8').includes('AGENTS.md')) {
     report.notes.push('add "@AGENTS.md" to CLAUDE.md so Claude Code reads it');
   }
+
+  write(SKILL_FILE, agentSkill(config));
 
   const iconDeps = await setIconLibrary(config.iconLibrary, o, config, project, report, edit);
 

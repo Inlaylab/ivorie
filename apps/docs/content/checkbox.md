@@ -53,6 +53,8 @@ Every part also accepts `class`.
 | `id` | `string \| null` | `null` | Set on the inner button, so `<label for>` works. |
 | `aria-label` | `string \| null` | `null` | Set on the inner button. |
 | `aria-labelledby` | `string \| null` | `null` | Set on the inner button. |
+| `aria-describedby` | `string \| null` | `null` | Set on the inner button. Point it at the error text. |
+| `aria-invalid` | `boolean \| null` | `null` | Set on the inner button. Pair with `aria-describedby`. |
 
 Outputs:
 

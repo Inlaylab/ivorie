@@ -89,7 +89,7 @@ export class IvCarouselContent {
   readonly class = input('')
 
   protected readonly classes = computed(() =>
-    cn('flex', this.carousel.orientation() === 'horizontal' ? '-ml-4' : '-mt-4 h-full flex-col', this.class())
+    cn('flex', this.carousel.orientation() === 'horizontal' ? '-mr-4' : '-mb-4 h-full flex-col', this.class())
   )
 
   constructor() {
@@ -116,7 +116,7 @@ export class IvCarouselItem {
   readonly class = input('')
 
   protected readonly classes = computed(() =>
-    cn('block min-w-0 shrink-0 grow-0 basis-full snap-start', this.carousel.orientation() === 'horizontal' ? 'pl-4' : 'pt-4', this.class())
+    cn('block min-w-0 shrink-0 grow-0 basis-full snap-start', this.carousel.orientation() === 'horizontal' ? 'pr-4' : 'pb-4', this.class())
   )
 }
 

@@ -28,7 +28,7 @@ const FENCE = /^(```|~~~)/;
 const LANGS = ['ts', 'html', 'css', 'bash', 'json'];
 
 export function createHighlighter(): Promise<Highlighter> {
-  return shiki({ themes: ['github-light', 'github-dark'], langs: LANGS });
+  return shiki({ themes: ['github-light-high-contrast', 'github-dark-high-contrast'], langs: LANGS });
 }
 
 export function parseFrontmatter(md: string, file: string): { data: Frontmatter; body: string } {
@@ -119,12 +119,14 @@ export function createRenderer(highlighter: Highlighter): Render {
           const name = (lang ?? '').split(/\s/)[0];
           return highlighter.codeToHtml(text, {
             lang: loaded.has(name) ? name : 'text',
-            themes: { light: 'github-light', dark: 'github-dark' },
+            themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
+            // The theme's comment grey is 4.49:1 on the code pane. This is its next darker grey.
+            colorReplacements: { 'github-light-high-contrast': { '#66707b': '#4b535d' } },
             defaultColor: false,
           });
         },
         table(token: Tokens.Table) {
-          return `<div class="docs-table">${Renderer.prototype.table.call(this, token)}</div>\n`;
+          return `<div class="docs-table" role="group" aria-label="Table" tabindex="0">${Renderer.prototype.table.call(this, token)}</div>\n`;
         },
       },
     });
@@ -142,6 +144,10 @@ export function buildPage(input: {
   const { slug, file, render } = input;
   const { data, body } = parseFrontmatter(input.md, file);
   const parts = splitDemos(body);
+  // The header copies the page's own import line, so it names the real exports.
+  const esc = data.entry?.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  const importLine = esc ? (new RegExp(`^import \\{[^}]+\\} from '${esc}';`, 'm').exec(body)?.[0] ?? null) : null;
+  if (data.entry && !importLine) throw new Error(`${file}: no import from '${data.entry}' to copy`);
   if (data.section === 'component') {
     if (!input.demos.has(slug)) {
       throw new Error(`missing main demo: apps/docs/src/app/demos/${slug}/${slug}.ts`);
@@ -176,6 +182,7 @@ export function buildPage(input: {
     description: data.description,
     section: data.section,
     entry: data.entry ?? null,
+    importLine,
     segments,
     toc,
     demos,

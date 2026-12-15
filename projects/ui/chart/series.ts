@@ -87,6 +87,8 @@ export abstract class IvCartesianSeries {
   readonly dataKey = input.required<string>()
   readonly curve = input<IvCurve>('linear')
   readonly stroke = input<string>()
+  /** Draws on the value scale of the `g[ivYAxis]` with this id. */
+  readonly yAxisId = input('')
   /** The dot at the active row: on, off, or circle props over `r` 4, the series color and a background stroke. */
   readonly activeDot = input<boolean | IvDotProps, unknown>(true, {
     transform: ivActiveDotAttribute,
@@ -108,6 +110,7 @@ export abstract class IvCartesianSeries {
         key: this.dataKey(),
         stackId: this.stackKey(),
         kind: this.kind,
+        axis: this.yAxisId(),
         color: this.color,
         el: this.el,
       }

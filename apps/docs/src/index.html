@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <title>Ivorie</title>
   <meta name="description" content="Angular components with the shadcn/ui look and behavior.">
+  <!-- The picture a shared link shows. Full address: crawlers do not read <base>. The title and text are added per page by tools/docs/postbuild.ts. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ivorie">
+  <meta property="og:image" content="https://inlaylab.github.io/ivorie/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="The Ivorie name beside a dashboard made from its parts">
+  <meta name="twitter:card" content="summary_large_image">
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any">
@@ -11,14 +19,14 @@
   <link rel="alternate" type="text/markdown" title="llms.txt" href="llms.txt">
   <link rel="icon" type="image/svg+xml" href="app.svg">
 </head>
-<body class="theme-slate">
+<body class="theme-nacre">
   <!-- Apply the saved appearance before first paint. Must never throw. -->
   <script>
     (function () {
       try {
         var s = JSON.parse(localStorage.getItem('ivorie-docs:appearance') || 'null') || {};
-        // No saved mode means system. The server markup is light; dark is added before first paint.
-        var dark = s.mode === 'dark' || (s.mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        // The server markup is light. It turns dark for a saved "dark", or "system" on a dark OS, before first paint.
+        var dark = s.mode === 'dark' || (s.mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) document.documentElement.classList.add('dark');
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
       } catch (e) {}

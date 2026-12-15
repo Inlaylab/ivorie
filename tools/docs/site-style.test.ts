@@ -7,7 +7,7 @@ import { THEMES } from '../registry/themes.ts';
 
 const read = (name: string) => readFileSync(`projects/ui/styles/theme-${name}.css`, 'utf8');
 
-for (const name of ['nova', 'glass']) {
+for (const name of ['slate', 'glass']) {
   test(`site ${name}: every hook rule skips previews of another style, nothing else changes`, () => {
     const css = read(name);
     const site = siteStyle(name, css);
@@ -16,13 +16,13 @@ for (const name of ['nova', 'glass']) {
     assert.ok(selectors > 250);
     assert.equal(site.split(NOT_PREVIEW).length - 1, selectors);
     const restored = site.replaceAll(NOT_PREVIEW, '').replaceAll(EVERY_ELEMENT, '& :where(*) {');
-    assert.equal(restored.replace(`  .theme-${name} {`, `  :is(.theme-${name}, .style-${name}) {`), css);
+    assert.equal(restored, css);
   });
 }
 
 test('site style: a demo card (docs-preview with no docs-other mark) keeps the site style', () => {
   // Only a preview marked docs-other is skipped; the component page's demo frame has no mark.
-  assert.equal(siteStyle('nova', '    .cn-button {\n'), '    .cn-button:not(.docs-other *) {\n');
+  assert.equal(siteStyle('slate', '    .cn-button {\n'), '    .cn-button:not(.docs-other *) {\n');
 });
 
 test('site style: lists, nested hooks and the every-element token rule are covered', () => {
@@ -33,32 +33,28 @@ test('site style: lists, nested hooks and the every-element token rule are cover
   );
 });
 
-test('the site copy scopes to .theme-<name> only, without the 1.5 alias', () => {
-  const css = siteStyle('glass', read('glass'));
-  assert.ok(css.includes('  .theme-glass {\n'));
-  assert.ok(!css.includes('.style-glass'));
-});
-
 const block = (css: string, sel: ':root' | '.dark') => {
   const start = css.indexOf(`${sel} {`);
   assert.ok(start >= 0, `no ${sel} block`);
   return css.slice(start, css.indexOf('}', start));
 };
 
-test('the site, the demos and ivorie init share one default: slate with the blue accent', () => {
-  assert.equal(DEFAULT_PRESET.theme, 'slate');
-  assert.equal(DEFAULT_PRESET.accent, 'blue');
-  assert.deepEqual(THEMES.slate, DEFAULT_PRESET);
-  assert.equal(THEMES.glass.accent, 'violet');
-  assert.match(readFileSync('apps/docs/src/index.html', 'utf8'), /<body class="theme-slate">/);
+test('ivorie init and the site run on Nacre with the saffron accent, the site light first', () => {
+  assert.equal(DEFAULT_PRESET.theme, 'nacre');
+  assert.equal(DEFAULT_PRESET.accent, 'saffron');
+  assert.deepEqual(THEMES.nacre, DEFAULT_PRESET);
+  assert.equal(THEMES.glass.accent, 'sky');
+  const html = readFileSync('apps/docs/src/index.html', 'utf8');
+  assert.match(html, /<body class="theme-nacre">/);
+  assert.match(html, /<html lang="en" style="color-scheme: light">/);
 });
 
-test('siteLook: the preset colors on :root and .dark, the blue accent as primary, the preset radius', () => {
-  const blue = JSON.parse(readFileSync('tools/registry/accent-colors/blue.json', 'utf8'));
+test('siteLook: the preset colors on :root and .dark, the saffron accent as primary, the preset radius', () => {
+  const saffron = JSON.parse(readFileSync('tools/registry/accent-colors/saffron.json', 'utf8'));
   const css = siteLook(DEFAULT_PRESET);
-  assert.ok(block(css, ':root').includes(`--primary: ${blue.light['--primary']};`));
-  assert.ok(block(css, '.dark').includes(`--primary: ${blue.dark['--primary']};`));
-  assert.ok(block(css, ':root').includes(`--radius: ${RADII[DEFAULT_PRESET.radius]};`));
+  assert.ok(block(css, ':root').includes(`--primary: ${saffron.light['--primary']};`));
+  assert.ok(block(css, '.dark').includes(`--primary: ${saffron.dark['--primary']};`));
+  assert.ok(block(css, ':root').includes(`--radius: ${RADII[DEFAULT_PRESET.radius] ?? '0.625rem'};`));
 });
 
 test('styles.css takes the generated site look and carries no glow, beam, blur or gradient decoration', () => {
@@ -68,17 +64,11 @@ test('styles.css takes the generated site look and carries no glow, beam, blur o
   assert.doesNotMatch(css, /oklch\([^)]*29\d\.\d+\)/, 'no hand-copied violet tokens');
 });
 
-test('the site copy of a renamed theme drops its old classes (slate: no .theme-graphite in selectors)', () => {
-  const css = siteStyle('slate', readFileSync('projects/ui/styles/theme-slate.css', 'utf8'));
-  assert.ok(css.includes('  .theme-slate {\n'));
-  assert.ok(!/\.(theme|style)-graphite/.test(css));
-});
-
 // The pack build must be the site's own stylesheet with the library taken from the tarball (M7).
 test('styles.pack.css is styles.css with the library from the package', () => {
   const pack = readFileSync('apps/docs/src/styles.pack.css', 'utf8');
-  assert.equal(pack, packStyles(readFileSync('apps/docs/src/styles.css', 'utf8'), DEFAULT_PRESET.theme));
-  assert.match(pack, /@import "@inlaylab\/ivorie\/styles\/theme-slate\.css";/);
+  assert.equal(pack, packStyles(readFileSync('apps/docs/src/styles.css', 'utf8'), 'nacre'));
+  assert.match(pack, /@import "@inlaylab\/ivorie\/styles\/theme-nacre\.css";/);
   assert.match(pack, /@source not "\.\.\/\.\.\/\.\.\/projects\/ui";/);
   assert.doesNotMatch(pack, /@import "[^"]*(projects\/ui\/styles|generated\/site-style)/);
 });

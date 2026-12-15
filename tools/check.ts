@@ -8,8 +8,6 @@ import { DOM_GLOBALS, codeOf } from './dom-globals.ts';
 interface Step {
   name: string;
   cmd: string;
-  /** Extra environment for this step only. */
-  env?: Record<string, string>;
 }
 
 interface Rule {
@@ -24,17 +22,36 @@ interface Rule {
   ignoreComments?: boolean;
 }
 
+// The `ivorie create` templates and their first-load budgets: JS, gzipped kB. Landing is nearly all Angular, its
+// router and hydration: 111 kB, of which the app's own code is about 5.
+const templates: [name: string, kb: number][] = [
+  ['ai-chat', 170],
+  ['dashboard', 180],
+  ['landing', 115],
+];
+
+/** Specs, first-load JS within budget, then every route in a browser with axe. */
+const templateSteps = (name: string, kb: number): Step[] => [
+  { name: `test-${name}`, cmd: `npx ng test ${name} --watch=false` },
+  { name: `build-${name}`, cmd: `npx ng build ${name}` },
+  { name: `size-${name}`, cmd: `node tools/size/docs.ts dist/${name}/browser ${kb}` },
+  {
+    name: `smoke-${name}`,
+    cmd: `npx ng build ${name} -c development --output-path dist/${name}-dev && node tools/smoke/template.ts ${name} dist/${name}-dev`,
+  },
+];
+
 export const steps: Step[] = [
   { name: 'build-ui', cmd: 'npx ng build ui' },
-  // Chart entry plus d3, gzipped, under 45 kB. Reads dist/ui.
-  { name: 'size-chart', cmd: 'node tools/size/chart.ts' },
+  // Every entry, gzipped, within its budget in tools/size/budgets.json. Reads dist/ui.
+  { name: 'size', cmd: 'node tools/size/entries.ts' },
   // Tools tests; some read dist/ui, so they run after build-ui.
   { name: 'test-tools', cmd: 'node --test "tools/**/*.test.ts"' },
   { name: 'publint', cmd: 'npx publint dist/ui --strict' },
   // Angular packages are ESM-only. The styles are CSS exports, not JS entries.
   {
     name: 'attw',
-    cmd: 'npx attw --pack dist/ui --profile esm-only --exclude-entrypoints ./styles/theme.css ./styles/theme-vega.css ./styles/theme-nova.css ./styles/theme-maia.css ./styles/theme-luma.css ./styles/theme-rhea.css ./styles/theme-glass.css ./styles/theme-lyra.css ./styles/theme-mira.css ./styles/theme-sera.css ./styles/theme-bento.css ./styles/theme-mono.css ./styles/theme-slate.css ./styles/style-slate.css ./styles/theme-graphite.css ./styles/theme-tint.css ./styles/theme-midnight.css ./styles/theme-clay.css ./styles/style-vega.css ./styles/style-nova.css ./styles/style-maia.css ./styles/style-luma.css ./styles/style-rhea.css ./styles/style-glass.css ./styles/style-lyra.css ./styles/style-mira.css ./styles/style-sera.css ./styles/style-bento.css ./styles/style-mono.css ./styles/style-graphite.css ./styles/style-tint.css ./styles/style-midnight.css ./styles/style-clay.css',
+    cmd: 'npx attw --pack dist/ui --profile esm-only --exclude-entrypoints ./styles/theme.css ./styles/theme-glass.css ./styles/theme-bento.css ./styles/theme-mono.css ./styles/theme-slate.css ./styles/theme-tint.css ./styles/theme-clay.css ./styles/theme-nacre.css ./styles/theme-frame.css',
   },
   { name: 'test-ui', cmd: 'npx ng test ui --watch=false' },
   { name: 'test-blocks', cmd: 'npx ng test blocks --watch=false' },
@@ -45,17 +62,23 @@ export const steps: Step[] = [
   { name: 'test-cli-bin', cmd: 'node --test projects/cli/test/bin.e2e.ts' },
   { name: 'publint-cli', cmd: 'npx publint dist/cli --strict' },
   { name: 'build-docs', cmd: 'node tools/docs/build.ts && npx ng build docs' },
+  // The home page's first load, gzipped, under its budget. Reads dist/docs.
+  { name: 'size-docs', cmd: 'node tools/size/docs.ts' },
+  // Every /preview/ page against the accepted screenshots in .vr/. Reads dist/docs.
+  { name: 'vr', cmd: 'node tools/vr/vr.ts' },
   // Dev build: Angular reports hydration mismatches (NG0500) only in dev mode.
   {
     name: 'smoke-ssr',
-    cmd: 'npx ng build docs -c development --output-path dist/docs-dev && node tools/smoke/ssr.ts dist/docs-dev',
-    // Dev-mode prerender is slow. One worker per core starves each render past its timeout (seen on 12 cores).
-    env: { NG_BUILD_MAX_WORKERS: '2' },
+    // ivNoPrerender: the server renders each page the smoke opens, so a slow dev-mode prerender adds nothing.
+    cmd: 'npx ng build docs -c development --define ivNoPrerender=true --output-path dist/docs-dev && node tools/smoke/ssr.ts dist/docs-dev',
   },
   // Docs specs import the generated pages, so they run after build-docs.
   { name: 'test-docs', cmd: 'npx ng test docs --watch=false' },
   { name: 'build-module-smoke', cmd: 'npx ng build module-smoke' },
   { name: 'test-module-smoke', cmd: 'npx ng test module-smoke --watch=false' },
+  // The landing pages' HTML is built from Markdown and committed.
+  { name: 'landing-content', cmd: 'node templates/landing/src/content/build.mjs --check' },
+  ...templates.flatMap(([name, kb]) => templateSteps(name, kb)),
 ];
 
 // Grep gates: a rule passes when the pattern has zero matches. Later phases append here.
@@ -64,8 +87,8 @@ export const rules: Rule[] = [
     name: 'no-ui-prefix',
     pattern: /(?<![\w-])(ui-[a-z]|ui[A-Z]|Ui[A-Z]|UI_[A-Z])/,
     paths: ['projects/ui', 'apps/docs/src', 'apps/module-smoke/src'],
-    // Generated pages quote the old ui-* names in the migrate docs.
-    exclude: /[\\/]generated[\\/]/,
+    // Generated pages quote the old ui-* names in the migrate docs. Pictures are not text.
+    exclude: /[\\/]generated[\\/]|\.webp$/,
   },
   // Import from entry points (@inlaylab/ivorie/<name>), never the empty root barrel.
   { name: 'no-root-import', pattern: /from '@inlaylab\/ivorie'/, paths: ['apps/docs', 'apps/module-smoke', 'projects/ui'] },
@@ -87,8 +110,8 @@ export const rules: Rule[] = [
     name: 'no-dom-globals',
     pattern: DOM_GLOBALS,
     paths: ['projects/ui', 'projects/blocks'],
-    // Specs and the blocks' shared spec helpers run in jsdom.
-    exclude: /\.spec\.ts$|[\\/]blocks[\\/]testing[\\/]/,
+    // Specs and the blocks' shared spec helpers run in jsdom. Markdown is prose, not code.
+    exclude: /\.spec\.ts$|\.md$|[\\/]blocks[\\/]testing[\\/]/,
     ignoreComments: true,
   },
 ];
@@ -131,7 +154,7 @@ if (only && (!only.size || unknown.length)) {
 }
 
 for (const step of steps.filter((s) => picked(s.name))) {
-  const run = spawnSync(step.cmd, { shell: true, encoding: 'utf8', env: { ...process.env, ...step.env } });
+  const run = spawnSync(step.cmd, { shell: true, encoding: 'utf8' });
   const log = join(LOG_DIR, `${step.name}.log`);
   writeFileSync(log, `${run.stdout ?? ''}${run.stderr ?? ''}`);
   if (run.status === 0) {

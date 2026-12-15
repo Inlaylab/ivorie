@@ -1,28 +1,29 @@
 # Version support
 
-**Target: latest versions.** Checked 2026-11-30.
+Ivorie targets the latest versions. Checked 2026-11-30.
 
 | Package | Latest | Our range |
 |---|---|---|
 | `@angular/core`, `common`, `forms`, `cdk` | 22.3 | `>=22.0.0 <23.0.0` |
+| `@angular/aria` (optional peer, for `tree` and `toolbar`) | 22.3 | `>=22.0.0 <23.0.0`. Each aria release needs the same `cdk` release |
 | `tailwindcss` | 4.3.3 | `^4.0.0` |
 | `tw-animate-css` | 1.4.0 | `^1.0.0` |
 | `tailwind-merge` (dep) | 3.7.0 | `^3.0.0` |
 | Node | 24 (dev) | `^22.22.3` or `^24.15.0` (Angular 22 needs it) |
 | TypeScript | 6.0 | `>=6.0 <6.1` (Angular 22 needs it) |
 
-The library has no icon peer: components draw icons with `IvIcon`. The docs app uses `@lucide/angular` (not the old `lucide-angular`, which stops at Angular 21).
+The library has no icon peer: components draw icons with `IvIcon`. The docs app and the blocks use `@ng-icons`.
 
 ## Minimum versions
 
-Angular 22 is the floor. Angular 21 and older are not supported: the build, tests and CLI only run on 22. Support for older versions was parked on 2026-11-06 (see [DECISIONS.md](DECISIONS.md)). Estimate if it comes back: 2 to 3 days for Angular 21+, 3 to 5 days for 20+.
+Angular 22 is the minimum. The build, the tests and the CLI run only on 22. Support for older versions was parked on 2026-11-06 (see [DECISIONS.md](DECISIONS.md)). If it comes back, the estimate is 2 to 3 days for Angular 21, or 3 to 5 days for 20 and up.
 
 ## New Angular major (23 is due about June 2027; majors are yearly since 22)
 
-1. The `angular-next` CI job runs on `@angular/core@next` every Monday and by hand, not on PRs. It may fail; its job is to warn early.
+1. The `angular-next` CI job runs on `@angular/core@next` every Monday and by hand, not on PRs. It may fail. It is there to warn early.
 2. When the new major ships: `ng update` the workspace, `npm run check`, fix.
 3. Raise the peer range to the new major. Release.
-4. We support the latest major, plus the one before it while it works in CI without code forks.
+4. We support the latest major. We also support the one before it, as long as CI passes on it with the same code.
 
 ## Code rules (stay working on new versions)
 

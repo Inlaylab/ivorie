@@ -5,6 +5,7 @@ import {
   Directive,
   ElementRef,
   Injector,
+  booleanAttribute,
   computed,
   contentChildren,
   forwardRef,
@@ -45,6 +46,8 @@ export class IvToggleGroup implements ControlValueAccessor {
   readonly type = input<ToggleGroupType>('single')
   readonly value = input<ToggleGroupValue>(null)
   readonly disabled = input(false)
+  /** `single` only: whether a second click releases the pressed item. */
+  readonly deselectable = input(true, { transform: booleanAttribute })
   readonly variant = input<ToggleVariants['variant']>('default')
   readonly size = input<ToggleVariants['size']>('default')
   readonly spacing = input(2, { transform: numberAttribute })
@@ -64,7 +67,7 @@ export class IvToggleGroup implements ControlValueAccessor {
   /** Roving tabindex: the first pressed item, else the first enabled one. */
   readonly tabStop = computed(() => {
     const enabled = this.items().filter((i) => !i.isDisabled())
-    return enabled.find((i) => this.isPressed(i.value())) ?? enabled[0]
+    return enabled.find((i) => i.ready() && this.isPressed(i.value())) ?? enabled[0]
   })
 
   protected readonly classes = computed(() =>
@@ -92,8 +95,12 @@ export class IvToggleGroup implements ControlValueAccessor {
     if (this.type() === 'multiple') {
       const list = Array.isArray(this._value()) ? (this._value() as string[]) : []
       next = list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
+    } else if (this._value() !== value) {
+      next = value
+    } else if (this.deselectable()) {
+      next = null
     } else {
-      next = this._value() === value ? null : value
+      return
     }
     this._value.set(next)
     this.onChange(next)
@@ -143,6 +150,8 @@ export class IvToggleGroup implements ControlValueAccessor {
 })
 export class IvToggleGroupItem implements FocusableOption {
   protected readonly group = inject(IvToggleGroup)
+  // Set once inputs are bound: the group must not read `value` of an item rendered later in the same pass.
+  readonly ready = signal(false)
   private readonly host: ElementRef<HTMLButtonElement> = inject(ElementRef)
 
   readonly value = input.required<string>()
@@ -163,6 +172,8 @@ export class IvToggleGroupItem implements FocusableOption {
       this.class()
     )
   )
+
+  ngOnInit() { this.ready.set(true) }
 
   focus() { this.host.nativeElement.focus() }
 }

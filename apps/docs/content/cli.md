@@ -19,10 +19,10 @@ npx ivorie init
 It does this, and never overwrites a file you changed:
 
 1. Writes `components.json`.
-2. Writes `<path>/styles/theme.css` (your colors, fonts and dials) and the theme file, for example `theme-slate.css`.
+2. Writes `<path>/styles/theme.css` (your colors, fonts and dials) and the theme file, for example `theme-nacre.css`.
 3. Copies `core` (`cn`, ids, positions, the Ivorie config).
 4. Adds `@import` lines to your styles file: Tailwind, `tw-animate-css`, the theme's fonts, `theme.css` and the theme file.
-5. Adds `class="theme-slate"` to `<body>` in `index.html`.
+5. Adds `class="theme-nacre"` to `<body>` in `index.html`.
 6. Writes `.postcssrc.json` for `@tailwindcss/postcss`, if no PostCSS config loads it yet.
 7. Adds the Ivorie section to `AGENTS.md`, for [AI tools](docs/mcp#agentsmd).
 8. Installs `@angular/cdk`, `tw-animate-css`, the `core` deps, the font packages and Tailwind.
@@ -32,8 +32,8 @@ It does this, and never overwrites a file you changed:
 | `--project <name>` | the only app | App in `angular.json`. Needed when there are several. |
 | `--path <dir>` | `src/app/ui` | Where components go. |
 | `--prefix <prefix>` | `iv` | Selector and class prefix: `acme` gives `<acme-tabs>`, `acmeButton`, `AcmeButton`. |
-| `--theme <name\|code>` | `slate` | A theme (`glass`, `bento`, `midnight`, `clay`, `slate`, `mono`, `tint`, `nova`, `luma`, `mira`, `sera`) or a code from the playground. |
-| `--accent <name>` | the theme's | Accent color over the base color: `base` (none) or `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`. |
+| `--theme <name\|code>` | `nacre` | A theme (`nacre`, `slate`, `frame`, `glass`, `bento`, `clay`, `mono`, `tint`) or a code from the playground. |
+| `--accent <name>` | the theme's | Accent color over the base color: `base` (none) or `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`, `saffron`. |
 | `--base-color <name>` | the theme's | `neutral`, `stone`, `zinc`, `mauve`, `olive`, `mist` or `taupe`. |
 | `--font <name>` | the theme's | `system` or a font name, for example `inter`. |
 | `--font-heading <name>` | the theme's | `inherit` (same as `--font`) or a font name. |
@@ -76,14 +76,45 @@ npx ivorie add login-01
 - Icons are renamed to your `iconLibrary`. Blocks draw app icons with `@ng-icons/core`, which is installed.
 - `--all` adds components only, never blocks.
 
-## migrate
+## list
 
-Updates code written for the old `ui-*` components:
+Lists the components and blocks in the registry. It needs no `components.json`.
 
 ```bash
-npx ivorie migrate src
+npx ivorie list
+npx ivorie list --type block --category ai
 ```
 
+| Flag | Description |
+|---|---|
+| `--type <type>` | `component` or `block`. |
+| `--category <name>` | Blocks of one category, for example `ai`, `login` or `pricing`. A wrong name lists them all. |
+| `--tag <tag>` | Blocks with this tag, for example `chat` or `form`. |
+| `--json` | Print JSON: name, kind, title, description, and for blocks the category and tags. |
+
+## diff
+
+Shows how the copies in your app differ from the registry:
+
+```bash
+npx ivorie diff
+npx ivorie diff button
+```
+
+- With no name, it lists each component and block in your app that differs, with its files.
+- With a name, it prints a unified diff: your copy is `a/`, the registry version is `b/`. A file your copy lacks shows as new.
+- It compares with what `add` would write: your path, prefix and icon library. Line endings do not count.
+- It changes nothing. To take the registry version, run `npx ivorie add <name> --overwrite`. That replaces your edits too.
+
+## migrate
+
+Updates an app written for Ivorie 1.x, or for the old `ui-*` components:
+
+```bash
+npx ivorie migrate
+```
+
+- From 1.x: `components.json`, theme names, the carousel gutter and one renamed input. See [Migrate to 2.0](docs/migrate-2).
 - Renames symbols, selectors and import paths (`UiButtonComponent` → `IvButton`, `ui-card` → `iv-card`, `.../ui-card/...` → `@inlaylab/ivorie/card`).
 - Turns `<ui-button>` into `<button ivButton>`.
 - Lists what it cannot fix as `file:line note`, for example `IvTabs.setActive → select`.
@@ -150,18 +181,9 @@ Your AI tool runs it for you. See [AI tools](docs/mcp). `--registry <dir|url>` u
 
 ## Themes and codes
 
-A theme comes with its own accent, base color, fonts, radius, icon library and dials. Change any of them with the flags above, or in the [playground](playground), which gives a code (`ivp1_…`) for the whole setup. `default` is the slate theme with the blue accent. From 1.3 to 1.5 the default was nova; before 1.3 it was maia. Old codes still work. A legacy theme (vega, maia, rhea, lyra) still works, with a note that it leaves in 2.0. A dial the theme does not take is dropped, with a note. See [Theming](docs/theming).
+A theme comes with its own accent, base color, fonts, radius, icon library and dials. Change any of them with the flags above, or in the [playground](playground), which gives a code (`ivp1_…`) for the whole setup. `default` is the Nacre theme with the saffron accent. Old codes still work: a theme that 2.0 removed gives its replacement. A dial the theme does not take is dropped, with a note. See [Theming](docs/theming).
 
-### Names before 1.6
-
-1.6 calls everything a theme. The old names work until 2.0, each with a note:
-
-- `--theme graphite` and `theme-graphite` are slate, its 1.5 name. They work until 2.0.
-- `--preset <name|code>` is `--theme`.
-- `--style <name>` swaps only the theme file and keeps the other settings.
-- `--theme <accent>` (an accent name, like `blue`) is `--accent`.
-- `styles/style-<name>.css` and `class="style-<name>"` still work. `apply` moves an app to `theme-<name>`.
-- A `components.json` with `style` and `theme` (the accent) is read as `theme` and `accent`. `apply` rewrites it.
+Coming from 1.x? `npx ivorie migrate` moves the old names. See [Migrate to 2.0](docs/migrate-2).
 
 ## Registry
 
@@ -170,5 +192,3 @@ The CLI ships its registry. A hosted copy lives on this site at `/r/`:
 ```bash
 npx ivorie add badge --registry https://inlaylab.github.io/ivorie/r
 ```
-
-The items use the shadcn registry format, so `npx shadcn add https://inlaylab.github.io/ivorie/r/r/badge.json` also works.

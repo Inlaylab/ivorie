@@ -14,7 +14,7 @@ import { cn } from '@inlaylab/ivorie/core'
 })
 export class IvCard {
   readonly size = input<'default' | 'sm'>('default');
-  /** 'hero' marks the lead card. Ivorie styles give it a stronger look; Classic styles show a normal card. */
+  /** 'hero' marks the lead card. Themes give it a stronger look. */
   readonly emphasis = input<'default' | 'hero'>('default');
   readonly class = input('');
 

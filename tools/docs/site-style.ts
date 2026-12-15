@@ -1,7 +1,7 @@
 // The docs site's own copy of its default style, kept out of previews of another style. The site sets
 // `theme-<default>` on <body>, and a preview (Home wall, playground stage, their overlays) is a
 // `.docs-preview.theme-<name>` element inside it, marked `docs-other` when its theme is not the site's (PlaygroundLook). The library style would still match inside, and fill in
-// what the previewed style leaves out (a rounded thumb in sera, glass panes under nova). Every rule here
+// what the previewed style leaves out (a square thumb in mono, glass panes under slate). Every rule here
 // skips those previews. A component page's demo card is a `.docs-preview` with no mark: it keeps the site style.
 // The mark is one short class on purpose: it is repeated on every generated rule, and the initial CSS has a budget.
 import { readFileSync } from 'node:fs';
@@ -20,10 +20,7 @@ const HOOK_SELECTOR = /^(\s+(?:& )?[^@\n]*\.cn-[a-z0-9-]+)( \{|,)$/gm;
 export function siteStyle(name: string, css = readFileSync(`projects/ui/styles/theme-${name}.css`, 'utf8')): string {
   return css
     .replace(HOOK_SELECTOR, `$1${NOT_PREVIEW}$2`)
-    .replaceAll('& :where(*) {', EVERY_ELEMENT)
-    // The site never uses the 1.5 class or a renamed theme's old classes; each alias in every compiled
-    // selector costs initial CSS.
-    .replace(new RegExp(`:is\\(\\.theme-${name}, \\.style-${name}(, \\.(theme|style)-[a-z]+)*\\) \\{`), `.theme-${name} {`);
+    .replaceAll('& :where(*) {', EVERY_ELEMENT);
 }
 
 type Vars = Record<string, string>;

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -9,11 +9,18 @@ import { DOCS_PRESET } from './playground-look';
 import { THEMES, THEME_ORDER } from '../../generated/looks';
 import { Appearance } from '../shell/appearance';
 
-// The playground starts on the glass theme, which is also what `ivorie init` gives on its own.
+// The playground starts on the default theme, which is also what `ivorie init` gives on its own.
 const START = encodePreset(DOCS_PRESET);
 
 @Component({ template: '' })
 class Empty {}
+
+/** Opens the bar's More menu and clicks one of its items; the menu renders outside the page. */
+async function fromMore(el: HTMLElement, testid: string) {
+  el.querySelector<HTMLButtonElement>('[data-testid="more"]')!.click();
+  await TestBed.inject(ApplicationRef).whenStable();
+  document.querySelector<HTMLElement>(`[role="menuitem"][data-testid="${testid}"]`)!.click();
+}
 
 async function render(url = '/playground') {
   Object.defineProperty(document.defaultView!, 'matchMedia', {
@@ -47,7 +54,7 @@ async function openCode(el: HTMLElement, fixture: { whenStable(): Promise<unknow
     await fixture.whenStable();
   }
 }
-const command = () => document.querySelector('[data-testid="command"]')!.textContent!.trim();
+const command = () => document.querySelector('[data-testid="command"] [data-slot=command-value]')!.textContent!.trim();
 const existing = () => document.querySelector<HTMLInputElement>('input[name="code-target"][value="existing"]')!;
 
 /** The theme tiles above the preview: pick by value. */
@@ -75,18 +82,43 @@ describe('PlaygroundPage', () => {
     document.querySelectorAll('.cdk-overlay-container').forEach((c) => (c.innerHTML = ''));
   });
 
-  it('the themes are tiles above the preview; the rail holds color, type and shape, dials; no "look" anywhere', async () => {
+  it('the themes are tiles above the preview; the panel holds color, type and shape, dials; no "look" anywhere', async () => {
     const { el } = await render();
-    expect(rail(el).querySelector('h1')!.textContent!.trim()).toBe('Customize');
-    expect([...stage(el).querySelectorAll<HTMLInputElement>('input[name="pg-theme"]')].map((i) => i.value)).toEqual([...THEME_ORDER]);
+    expect(rail(el).querySelector('h2')!.textContent!.trim()).toBe('Customize');
+    const title = el.querySelector('h1')!;
+    expect(title.textContent).toBe('Playground');
+    expect(rail(el).contains(title)).toBe(false);
+    expect([...el.querySelectorAll<HTMLInputElement>('input[name="pg-theme"]')].map((i) => i.value)).toEqual([...THEME_ORDER]);
     expect(rail(el).querySelector('[data-testid="theme-select"]')).toBeNull();
+    // Light tiles: colors from vars, no live parts, so no theme sheet loads for them.
+    const frames = [...el.querySelectorAll<HTMLElement>('[data-testid="theme-preview"]')];
+    expect(frames.map((f) => f.dataset['theme'])).toEqual([...THEME_ORDER]);
+    for (const frame of frames) {
+      expect(frame.style.getPropertyValue('--primary')).not.toBe('');
+      expect(frame.style.getPropertyValue('--radius')).not.toBe('');
+      const name = frame.dataset['theme']!;
+      expect(frame.closest('label')!.querySelector('.docs-theme-name')!.textContent!.trim()).toBe(name[0].toUpperCase() + name.slice(1));
+    }
+    expect(el.querySelector('[data-testid="theme-preview"] button')).toBeNull();
     const titles = [...rail(el).querySelectorAll('.docs-rail-title')].map((t) => t.textContent!.trim());
     expect(titles).toEqual(['Color', 'Type and shape', 'Dials']);
     expect([...rail(el).querySelectorAll('[data-dial]')].map((d) => d.getAttribute('data-dial'))).toEqual([
       'density', 'contrast', 'motion', 'panels', 'rim', 'shadow', 'blur', 'ambient',
     ]);
     expect(rail(el).textContent).not.toMatch(/\blooks?\b/i);
-    expect(rail(el).querySelector('[data-testid="panel-command"]')!.textContent!.trim()).toBe('npx ivorie@1.7 init');
+  });
+
+  it('the panel is closed at first, so the preview has the full width; Customize opens it', async () => {
+    const { el, fixture } = await render();
+    const toggle = el.querySelector<HTMLButtonElement>('[data-testid="customize"]')!;
+    expect(toggle.getAttribute('aria-controls')).toBe(rail(el).id);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(rail(el).classList).toContain('hidden');
+    expect(rail(el).classList).not.toContain('lg:flex');
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(rail(el).classList).toContain('lg:flex');
   });
 
   it('the control lists hold their sr-only inputs: positioned, so the page itself never scrolls', async () => {
@@ -96,7 +128,7 @@ describe('PlaygroundPage', () => {
     expect(el.querySelector('[data-testid="controls-scroll"]')!.classList).toContain('relative');
   });
 
-  it('tiles, swatches and segments change the preset; mode and width sit on the preview', async () => {
+  it('tiles, swatches and segments change the preset; the width sits on the bar', async () => {
     const { el, fixture } = await render();
     const look = fixture.debugElement.injector.get(PlaygroundLook);
     const click = async (sel: string) => {
@@ -111,33 +143,28 @@ describe('PlaygroundPage', () => {
     await click('input[name="rail-density"][value="compact"]');
     expect(look.preset()).toMatchObject({ theme: 'bento', accent: 'red', baseColor: 'olive', radius: 'small', density: 'compact' });
     expect(look.themeName()).toBe('bento');
-    await click('input[name="pg-mode"][value="light"]');
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
     await click('input[name="pg-width"][value="mobile"]');
     fixture.detectChanges();
     expect(frame(el).style.width).toBe('390px');
   });
 
-  it('the chrome is square and hairline: the panel and the code boxes, no shadows', async () => {
+  it('the code dialog uses the shared command box for the command and the preset code, and no shadows', async () => {
     const { el, fixture } = await render();
-    expect(el.querySelector('aside[aria-labelledby="pg-title"]')!.className).not.toMatch(/rounded/);
+    expect(rail(el).className).not.toMatch(/rounded/);
     await openCode(el, fixture);
-    const boxes = [...document.querySelectorAll('[data-testid="code-box"]')];
-    expect(boxes.length).toBe(3);
-    for (const b of boxes) {
-      expect(b.classList).toContain('docs-pane');
-      expect(b.className).not.toMatch(/rounded|bg-muted/);
-    }
+    expect(document.querySelector('docs-command[data-testid="command"]')).not.toBeNull();
+    expect(document.querySelector('docs-command[data-testid="preset-code"]')).not.toBeNull();
+    expect(document.querySelector('pre[data-testid="code-box"]')!.classList).toContain('docs-pane');
     expect(el.querySelector('[class*="shadow-"]:not(.docs-stage *)')).toBeNull();
   });
 
   it('the start theme is slate: the plain commands', async () => {
     const { el, fixture } = await render();
     await openCode(el, fixture);
-    expect(command()).toBe('npx ivorie@1.7 init');
+    expect(command()).toBe('npx ivorie@2.0 init');
     existing().click();
     await fixture.whenStable();
-    expect(command()).toBe('npx ivorie@1.7 apply default');
+    expect(command()).toBe('npx ivorie@2.0 apply default');
   });
 
   it('picking the slate theme disables the dials slate keeps fixed', async () => {
@@ -150,12 +177,11 @@ describe('PlaygroundPage', () => {
     expect(row('rim').disabled).toBe(false);
   });
 
-  it('a legacy theme in the URL loads: no tile is picked, its note shows', async () => {
+  it('a removed theme in the URL picks its replacement', async () => {
     const code = encodePreset({ ...DEFAULT_PRESET, theme: 'maia' });
     const { el, fixture } = await render(`/playground?preset=${code}`);
     fixture.detectChanges();
-    expect(stage(el).querySelector('input[name="pg-theme"]:checked')).toBeNull();
-    expect(stage(el).querySelector('[data-testid="theme-note"]')!.textContent).toContain('Rounded, with generous spacing.');
+    expect(el.querySelector<HTMLInputElement>('input[name="pg-theme"]:checked')!.value).toBe('clay');
   });
 
   it('picking Olive puts its code in the commands and the URL', async () => {
@@ -165,18 +191,18 @@ describe('PlaygroundPage', () => {
     fixture.detectChanges();
     const code = encodePreset({ ...DOCS_PRESET, baseColor: 'olive' });
     await openCode(el, fixture);
-    expect(command()).toBe(`npx ivorie@1.7 init --theme ${code}`);
-    expect(document.querySelector('[data-testid="preset-code"]')!.textContent!.trim()).toBe(code);
+    expect(command()).toBe(`npx ivorie@2.0 init --theme ${code}`);
+    expect(document.querySelector('[data-testid="preset-code"] [data-slot=command-value]')!.textContent!.trim()).toBe(code);
     existing().click();
     await fixture.whenStable();
-    expect(command()).toBe(`npx ivorie@1.7 apply ${code}`);
+    expect(command()).toBe(`npx ivorie@2.0 apply ${code}`);
     expect(router.url).toBe(`/playground?preset=${code}`);
   });
 
   it('a preset in the URL is applied; a bad one gives the defaults', async () => {
     const code = encodePreset({
       ...DEFAULT_PRESET,
-      theme: 'nova',
+      theme: 'slate',
       baseColor: 'olive',
       font: 'inter',
       fontHeading: 'lora',
@@ -206,7 +232,7 @@ describe('PlaygroundPage', () => {
     const look = fixture.debugElement.injector.get(PlaygroundLook);
     look.set({ iconLibrary: 'tabler' });
     const before = look.code();
-    el.querySelector<HTMLElement>('[data-testid="shuffle"]')!.click();
+    await fromMore(el, 'shuffle');
     await fixture.whenStable();
     expect(look.code()).not.toBe(before);
     expect(look.preset().iconLibrary).toBe('tabler');
@@ -215,32 +241,41 @@ describe('PlaygroundPage', () => {
 
   it('a theme tile picks the theme and keeps your other choices out of it', async () => {
     const { el, fixture } = await render();
-    expect(tile(el, 'slate').checked).toBe(true);
+    expect(tile(el, 'nacre').checked).toBe(true);
     await pickTheme(el, fixture, 'bento');
     expect(fixture.debugElement.injector.get(PlaygroundLook).themeName()).toBe('bento');
     expect(tile(el, 'bento').checked).toBe(true);
   });
 
-  it('screen tabs switch the preview between the wall and real blocks', async () => {
+  it('the screen list switches the preview between the wall, real blocks and whole apps', async () => {
     const { el, fixture } = await render();
-    const tabs = [...stage(el).querySelectorAll<HTMLInputElement>('[role="radiogroup"][aria-label="Screen"] input')];
-    expect(tabs.map((t) => t.value)).toEqual(['wall', 'dashboard-01', 'login-03', 'sidebar-07']);
+    const pick = async (label: string) => {
+      el.querySelector<HTMLButtonElement>('[data-testid="screen"] [data-slot="select-trigger"]')!.click();
+      await fixture.whenStable();
+      option(label).click();
+      await fixture.whenStable();
+    };
     expect(frame(el).getAttribute('src')).toBe('preview/scene/wall?preset=' + START);
-    tabs[1].click();
-    await fixture.whenStable();
+    await pick('Dashboard');
     expect(frame(el).getAttribute('src')).toBe('preview/block/dashboard-01?preset=' + START);
+    await pick('AI chat app');
+    expect(frame(el).getAttribute('src')).toBe('demo/ai-chat/');
+    // Compare works on an app too.
+    el.querySelector<HTMLButtonElement>('[data-testid="compare"]')!.click();
+    await fixture.whenStable();
+    expect([...stage(el).querySelectorAll('iframe')].map((f) => f.getAttribute('src'))).toEqual(['demo/ai-chat/', 'demo/ai-chat/']);
   });
 
   it('compare splits the preview: your look left, another theme right, a divider you can move by key', async () => {
     const { el, fixture } = await render();
-    const toggle = stage(el).querySelector<HTMLButtonElement>('[data-testid="compare"]')!;
+    const toggle = el.querySelector<HTMLButtonElement>('[data-testid="compare"]')!;
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     toggle.click();
     await fixture.whenStable();
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     const frames = [...stage(el).querySelectorAll<HTMLIFrameElement>('iframe')];
     expect(frames.length).toBe(2);
-    expect(frames[1].getAttribute('src')).toBe('preview/scene/wall?preset=' + encodePreset(THEMES.glass));
+    expect(frames[1].getAttribute('src')).toBe('preview/scene/wall?preset=' + encodePreset(THEMES.slate));
     const divider = stage(el).querySelector<HTMLElement>('[role="separator"]')!;
     expect(divider.getAttribute('aria-valuenow')).toBe('50');
     divider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
@@ -260,7 +295,7 @@ describe('PlaygroundPage', () => {
     expect(chips[0].textContent).toContain('Rose');
     chips[0].querySelector<HTMLButtonElement>('button')!.click();
     await fixture.whenStable();
-    expect(look.preset().accent).toBe(THEMES.slate.accent);
+    expect(look.preset().accent).toBe(THEMES.nacre.accent);
     expect(look.preset().radius).toBe('large');
   });
 
@@ -305,29 +340,36 @@ describe('PlaygroundPage', () => {
     await fixture.whenStable();
     expect(look.preset().chartColor).toBe('base');
     // A color pick keeps the theme selected.
-    expect(look.themeName()).toBe('slate');
-    expect(tile(el, 'slate').checked).toBe(true);
+    expect(look.themeName()).toBe('nacre');
+    expect(tile(el, 'nacre').checked).toBe(true);
   });
 
-  it('the primary action copies the init command', async () => {
+  it('the bar has one main action, Get code; the C key still copies the init command', async () => {
     const { el, fixture } = await render();
     let copied = '';
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void (copied = t) } });
     const look = fixture.debugElement.injector.get(PlaygroundLook);
     look.pickTheme('bento');
     await fixture.whenStable();
-    const button = rail(el).querySelector<HTMLButtonElement>('[data-testid="copy-init"]')!;
-    expect(button.textContent!.trim()).toBe('Copy init command');
-    button.click();
+    const bar = el.querySelector('[data-testid="pg-bar"]')!;
+    expect(bar.querySelector('[data-testid="copy-init"]')).toBeNull();
+    const main = [...bar.querySelectorAll<HTMLButtonElement>('button[data-variant="default"]')];
+    expect(main.map((b) => b.textContent!.trim())).toEqual(['Get code']);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
     await fixture.whenStable();
-    expect(copied).toBe(`npx ivorie@1.7 init --theme ${look.code()}`);
+    expect(copied).toBe(`npx ivorie@2.0 init --theme ${look.code()}`);
+  });
+
+  it('Compare is labelled with text, not only an icon', async () => {
+    const { el } = await render();
+    expect(el.querySelector('[data-testid="compare"]')!.textContent!.trim()).toBe('Compare');
   });
 
   it('Copy link copies the page URL', async () => {
     const { el, fixture } = await render();
     let copied = '';
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void (copied = t) } });
-    el.querySelector<HTMLElement>('[data-testid="copy-link"]')!.click();
+    await fromMore(el, 'copy-link');
     await fixture.whenStable();
     expect(copied).toBe(location.href);
   });

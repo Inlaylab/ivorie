@@ -11,6 +11,8 @@ import { conversions, devices, sessions } from './data'
 export const meta = {
   title: 'Dashboard 02',
   description: 'An analytics dashboard with KPI cards, an interactive area chart, a stacked bar chart and a line chart.',
+  category: 'dashboard',
+  tags: ['layout', 'metrics', 'chart'],
 }
 
 /** The analytics page. */

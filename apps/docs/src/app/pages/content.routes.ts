@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
 import { provideIvToast } from '@inlaylab/ivorie/toast';
 import { allDemosResolver } from './all.resolver';
+import { blockTitle } from './block.resolver';
 import { docPageResolver } from './doc-page.resolver';
 
 @Component({ template: '' })
@@ -21,7 +22,7 @@ export const contentRoutes: Routes = [
         title: 'Playground · Ivorie',
       },
       { path: 'blocks', loadComponent: () => import('./blocks'), title: 'Blocks · Ivorie' },
-      { path: 'blocks/:name', loadComponent: () => import('./block'), title: 'Block · Ivorie' },
+      { path: 'blocks/:name', loadComponent: () => import('./block'), title: blockTitle },
       { path: 'changelog', loadComponent: () => import('./changelog'), title: 'Changelog · Ivorie' },
       // The 1.6 roadmap page became the changelog; old links still land.
       { path: 'roadmap', pathMatch: 'full', redirectTo: 'changelog' },
@@ -32,6 +33,7 @@ export const contentRoutes: Routes = [
         // Block nav links are relative: they land here and stay inside the frame.
         children: [{ path: '**', component: Blank }],
       },
+      { path: 'view/:kind/:name', loadComponent: () => import('../preview/view'), title: 'Preview · Ivorie' },
       {
         path: 'docs/:slug',
         loadComponent: () => import('./doc-page'),

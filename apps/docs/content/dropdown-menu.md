@@ -142,7 +142,7 @@ Panel of a sub menu. Opens to the right, and flips to the left when there is no 
 - A sub-trigger has `aria-haspopup="menu"` and `aria-expanded`.
 - Focus moves into the menu on open: to the first or last item for keyboard, to the menu for pointer. Closing returns focus to the trigger.
 - A click outside the menu closes it. A transparent backdrop catches the click.
-- A mouse click on a link inside an item follows the link.
+- An item with a link inside follows the link on a click and on Enter or Space.
 
 | Key | Where | Does |
 |---|---|---|

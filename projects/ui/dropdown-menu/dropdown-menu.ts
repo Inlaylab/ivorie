@@ -263,6 +263,7 @@ abstract class IvMenuContentBase {
   selector: 'iv-dropdown-menu-content',
   standalone: true,
   imports: [OverlayModule],
+  host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (origin()) {
@@ -283,6 +284,7 @@ abstract class IvMenuContentBase {
           #menu
           role="menu"
           tabindex="-1"
+          animate.leave="iv-leave"
           data-slot="dropdown-menu-content"
           data-state="open"
           [class]="classes()"
@@ -381,6 +383,9 @@ export class IvDropdownMenuItem extends IvMenuItemBase {
     // Keyboard only: a mouse click must still follow a link inside the item.
     if (event instanceof KeyboardEvent) event.preventDefault()
     if (this.disabled()) return
+    // Enter, and a click beside the text, follow the link too: that click comes back here.
+    const link = this.host.nativeElement.querySelector('a')
+    if (link && !link.contains(event.target as Node)) return link.click()
     this.select.emit(event as MouseEvent | KeyboardEvent)
     if (this.closeOnSelect()) this.store.closeAll()
   }
@@ -600,6 +605,7 @@ export class IvDropdownMenuSubTrigger extends IvMenuItemBase implements AfterVie
   selector: 'iv-dropdown-menu-sub-content',
   standalone: true,
   imports: [OverlayModule],
+  host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (originRef()) {
@@ -617,6 +623,7 @@ export class IvDropdownMenuSubTrigger extends IvMenuItemBase implements AfterVie
           #menu
           role="menu"
           tabindex="-1"
+          animate.leave="iv-leave"
           data-slot="dropdown-menu-sub-content"
           data-state="open"
           data-side="right"

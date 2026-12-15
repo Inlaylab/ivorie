@@ -16,7 +16,7 @@ import { IV_EMPTY_IMPORTS } from '@inlaylab/ivorie/empty';
 ```html
 <iv-empty>
   <iv-empty-header>
-    <iv-empty-media variant="icon"><svg lucideInbox aria-hidden="true"></svg></iv-empty-media>
+    <iv-empty-media variant="icon"><ng-icon [svg]="inbox" size="16" /></iv-empty-media>
     <iv-empty-title>No messages</iv-empty-title>
     <iv-empty-description>New messages show up here.</iv-empty-description>
   </iv-empty-header>
