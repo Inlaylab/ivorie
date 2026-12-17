@@ -14,8 +14,8 @@
     "--sidebar-primary-foreground": "oklch(0.98 0.016 73.684)"
   },
   "dark": {
-    "--primary": "oklch(0.47 0.157 37.304)",
-    "--primary-foreground": "oklch(0.98 0.016 73.684)",
+    "--primary": "oklch(0.705 0.213 47.604)",
+    "--primary-foreground": "oklch(0.266 0.079 36.259)",
     "--secondary": "oklch(0.274 0.006 286.033)",
     "--secondary-foreground": "oklch(0.985 0 0)",
     "--chart-1": "oklch(0.837 0.128 66.29)",
@@ -24,6 +24,6 @@
     "--chart-4": "oklch(0.553 0.195 38.402)",
     "--chart-5": "oklch(0.47 0.157 37.304)",
     "--sidebar-primary": "oklch(0.705 0.213 47.604)",
-    "--sidebar-primary-foreground": "oklch(0.98 0.016 73.684)"
+    "--sidebar-primary-foreground": "oklch(0.266 0.079 36.259)"
   }
 }

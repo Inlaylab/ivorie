@@ -7,7 +7,6 @@ import * as docs from '../../apps/docs/src/app/playground/preset-code.ts';
 import { PRESET_GOLDEN } from '../../projects/cli/test/preset.fixture.ts';
 import { THEMES, THEME_ORDER } from '../registry/themes.ts';
 import { themeNames } from '../styles/hooks.ts';
-import { LEGACY_THEMES } from '../registry/build.ts';
 
 test('docs share codes are the CLI share codes', () => {
   assert.deepEqual(docs.DEFAULT_PRESET, cli.DEFAULT_PRESET);
@@ -47,18 +46,18 @@ test('docs dial CSS is the CLI dial CSS', () => {
   assert.deepEqual(docs.SHARED_DIALS, cli.SHARED_DIALS);
 });
 
-test('looks data: 17 accents, every accent file listed', () => {
+test('looks data: 18 accents, every accent file listed', () => {
   const d = looksData();
-  assert.equal(d.accents.length, 17);
+  assert.equal(d.accents.length, 18);
   assert.deepEqual(d.accents.map((a) => a.name).sort(), readdirSync('tools/registry/accent-colors').map((f) => f.slice(0, -5)).sort());
 });
 
-test('looks data: 7 base colors, 26 fonts, the CLI radii', () => {
+test('looks data: 7 base colors, 29 fonts, the CLI radii', () => {
   const d = looksData();
   assert.deepEqual(d.baseColors.map((c) => c.name), ['neutral', 'stone', 'zinc', 'mauve', 'olive', 'mist', 'taupe']);
   const olive = JSON.parse(readFileSync('tools/registry/base-colors/olive.json', 'utf8'));
   assert.deepEqual(d.baseColors[4].light, olive.light);
-  assert.equal(d.fonts.length, 26);
+  assert.equal(d.fonts.length, 29);
   assert.deepEqual(d.radii, cli.RADII);
 });
 
@@ -71,20 +70,18 @@ test('looks module is TS that exports the data', () => {
   assert.match(src, /export const RADII: Record<string, string \| null> = \{/);
 });
 
-test('looks data: the themes, dials per theme and legacy themes come from the registry', () => {
+test('looks data: the themes, dials per theme come from the registry', () => {
   const d = looksData();
   assert.deepEqual(d.themes, THEMES);
   assert.deepEqual(d.themeOrder, THEME_ORDER);
   assert.deepEqual(d.themeDials.glass, ['density', 'contrast', 'motion', 'panels', 'rim', 'shadow', 'blur', 'ambient']);
-  assert.deepEqual(d.themeDials.nova, ['density', 'contrast', 'motion']);
-  // One per theme; a renamed theme's old file (theme-graphite.css) is an alias, not a theme.
+  assert.deepEqual(d.themeDials.mono, ['density', 'contrast', 'motion']);
+  // One per theme.
   assert.equal(Object.keys(d.themeDials).length, themeNames().length);
-  assert.deepEqual(d.legacyThemes, LEGACY_THEMES);
   const src = looksModule();
   assert.match(src, /export const THEME_ORDER = \[/);
   assert.match(src, /export const THEMES: Record<ThemeName, Preset> = \{/);
   assert.match(src, /export const THEME_DIALS: Record<string, DialKey\[\]> = \{/);
-  assert.match(src, /export const LEGACY_THEMES: string\[\] = \[/);
 });
 
 // Every constant the docs copy shares with the CLI is the same value, so the copy cannot drift.

@@ -6,6 +6,7 @@ import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { BLOCKS } from '../../generated/blocks';
+import { DEMOS } from '../../generated/demos';
 import { PREVIEW_ICONS, PlaygroundLook } from '../playground/playground-look';
 import { SCENES } from '../playground/scenes';
 import { SceneWall } from '../playground/scenes/wall';
@@ -32,15 +33,21 @@ export interface ReadyMessage {
   imports: [NgComponentOutlet, SceneWall],
   providers: [PlaygroundLook, PREVIEW_ICONS],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // A block is a whole page: no stage padding or dots around it.
-  host: { '[class]': "blockEntry() ? 'block min-h-svh bg-background' : 'docs-stage block min-h-svh p-4 sm:p-6 lg:p-8'" },
+  // A block is a whole page: no stage padding or dots around it. A demo sits in the middle, for its thumbnail.
+  host: { '[class]': 'classes()' },
   template: `
     @switch (scene()) {
       @case ('wall') {
         <docs-scene-wall />
       }
       @default {
-        @if (blockEntry()) {
+        @if (demoLoader()) {
+          @if (demo.value(); as d) {
+            <div class="docs-demo w-full max-w-md *:grid *:w-full *:grid-cols-1 *:justify-items-center">
+              <ng-container *ngComponentOutlet="d" />
+            </div>
+          }
+        } @else if (blockEntry()) {
           @if (block.value(); as b) {
             <ng-container *ngComponentOutlet="b" />
           }
@@ -61,6 +68,16 @@ export default class PreviewPage {
   protected readonly blockEntry = computed(() => {
     const p = this.params();
     return p?.kind === 'block' ? BLOCKS.find((b) => b.name === p.name) : undefined;
+  });
+  protected readonly demoLoader = computed(() => {
+    const p = this.params();
+    return p?.kind === 'demo' ? DEMOS[p.name ?? ''] : undefined;
+  });
+  protected readonly demo = resource({ params: () => this.demoLoader(), loader: ({ params }) => params() });
+  protected readonly classes = computed(() => {
+    if (this.blockEntry()) return 'block min-h-svh bg-background';
+    if (this.demoLoader()) return 'flex min-h-svh items-center justify-center overflow-hidden bg-background p-6';
+    return 'docs-stage block min-h-svh p-4 sm:p-6 lg:p-8';
   });
   /** The block's page component, loaded lazily (the server waits for it). */
   protected readonly block = resource({ params: () => this.blockEntry(), loader: ({ params }) => params.load() });

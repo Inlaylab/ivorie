@@ -105,6 +105,8 @@ export function ivBarPath(
 export class IvBar {
   readonly dataKey = input.required<string>()
   readonly stackId = input<string>()
+  /** Draws on the value scale of the `g[ivYAxis]` with this id. */
+  readonly yAxisId = input('')
   /** Corner radius: one number, or `[topLeft, topRight, bottomRight, bottomLeft]`. */
   readonly radius = input<IvBarRadius>(0)
   readonly fill = input<string>()
@@ -125,6 +127,7 @@ export class IvBar {
         key: this.dataKey(),
         stackId: this.stackId(),
         kind: 'bar' as const,
+        axis: this.yAxisId(),
         color: this.color,
         el: this.el,
       }
@@ -136,14 +139,14 @@ export class IvBar {
   private readonly slot = computed(() => {
     const category = this.ctx.category()
     if (!category) return null
-    const slotOf = (key: string, stackId?: string) =>
-      stackId === undefined ? `key:${key}` : `stack:${stackId}`
+    const slotOf = (key: string, stackId?: string, axis = '') =>
+      stackId === undefined ? `key:${key}` : `stack:${axis}:${stackId}`
     const slots: string[] = []
     for (const s of this.ctx.series()) {
-      const id = slotOf(s.key, s.stackId)
+      const id = slotOf(s.key, s.stackId, s.axis)
       if (s.kind === 'bar' && !slots.includes(id)) slots.push(id)
     }
-    const index = slots.indexOf(slotOf(this.dataKey(), this.stackId()))
+    const index = slots.indexOf(slotOf(this.dataKey(), this.stackId(), this.yAxisId()))
     if (index < 0) return null
     const band = category.scale.bandwidth()
     return ivBarPosition(band, slots.length, index, this.ctx.barGap(), this.ctx.barCategoryGap())

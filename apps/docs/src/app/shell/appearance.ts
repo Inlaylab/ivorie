@@ -20,8 +20,8 @@ export interface AppearanceState {
 export const APPEARANCE_KEY = 'ivorie-docs:appearance';
 
 const MODES: readonly ColorMode[] = ['light', 'dark', 'system'];
-/** With no saved choice the site follows the OS. */
-const DEFAULTS: AppearanceState = { mode: 'system' };
+/** With no saved choice the site is light. */
+const DEFAULTS: AppearanceState = { mode: 'light' };
 
 function parse(raw: string | null): AppearanceState {
   try {

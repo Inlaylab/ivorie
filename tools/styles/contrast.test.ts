@@ -29,7 +29,7 @@ test('color: mix() interpolates in oklab; half white, half black is L 0.5', () =
 
 type Mode = 'light' | 'dark';
 /** Own styles that must define a hero surface (`--<style>-hero`). Grows as each material gets its hero card. */
-const HERO_STYLES = ['glass', 'bento', 'tint', 'mono', 'midnight', 'clay'];
+const HERO_STYLES = ['glass', 'bento', 'tint', 'mono', 'clay'];
 const ACCENTS = 'tools/registry/accent-colors';
 const COLORS = 'tools/registry/base-colors';
 /** Text pairs: foreground token on surface token. */
@@ -59,6 +59,9 @@ function resolve(value: string, base: Record<string, string>, own: (n: string) =
   const v = NAMED[value.trim()] ?? value.trim();
   const ref = /^var\(--([a-z0-9-]+)\)$/.exec(v);
   if (ref) return resolve(own(ref[1]) ?? base[`--${ref[1]}`], base, own);
+  // Relative color: the source's chroma and hue at a new lightness.
+  const from = /^oklch\(from (var\(--[a-z0-9-]+\)) ([\d.]+) c h\)$/.exec(v);
+  if (from) return resolve(from[1], base, own).replace(/oklch\(\s*[\d.]+%?/, `oklch(${from[2]}`);
   const m = /^color-mix\(in oklab, (.+?)(?: ([\d.]+)%)?, (.+?)(?: ([\d.]+)%)?\)$/.exec(v);
   if (!m) return v;
   const p = m[2] ? Number(m[2]) / 100 : m[4] ? 1 - Number(m[4]) / 100 : 0.5;
@@ -228,4 +231,91 @@ test('own themes: muted text follows the contrast dial (--iv-muted-keep)', () =>
       assert.match(m[0], /var\(--iv-muted-keep, 1\)/, file);
     }
   }
+});
+
+// Nacre's main button and focus ring are ink, not the accent: they have to read for every base and accent.
+// The chosen item is filled with the accent, and its text has to read on that.
+const nacre = readFileSync(join(STYLES, 'theme-nacre.css'), 'utf8');
+test('nacre: button, chosen item and focus ring for every base and accent', () => {
+  const low: string[] = [];
+  for (const colorFile of readdirSync(COLORS).filter((f) => f.endsWith('.json'))) {
+    const color = JSON.parse(readFileSync(join(COLORS, colorFile), 'utf8')) as Record<Mode, Record<string, string>>;
+    for (const accentFile of [null, ...readdirSync(ACCENTS)]) {
+      const accent = accentFile ? (JSON.parse(readFileSync(join(ACCENTS, accentFile), 'utf8')) as Record<Mode, Record<string, string>>) : null;
+      for (const mode of ['light', 'dark'] as const) {
+        const base = { ...color[mode], ...accent?.[mode] };
+        const own = (x: string) => (x.startsWith('nacre-') ? token(nacre, mode, x) : undefined);
+        const c = (n: string) => toRgb(resolve(`var(--nacre-${n})`, base, own));
+        const where = `${colorFile.slice(0, -5)} / ${accentFile?.slice(0, -5) ?? 'base'} / ${mode}`;
+        const button = contrast(c('button-foreground'), c('button'));
+        if (button < 4.5) low.push(`${where}: button ${button.toFixed(2)}`);
+        const chosen = contrast(c('chosen-foreground'), c('chosen'));
+        if (chosen < 4.5) low.push(`${where}: chosen item ${chosen.toFixed(2)}`);
+        const muted = mix(base['--foreground'], base['--background'], Number(token(nacre, mode, 'nacre-muted-mix')));
+        for (const ground of ['page', 'pane']) {
+          const ratio = contrast(c('focus'), c(ground));
+          if (ratio < 3) low.push(`${where}: focus on ${ground} ${ratio.toFixed(2)}`);
+          for (const [name, text] of [['text', oklch(base['--foreground'])], ['muted text', muted]] as const) {
+            const read = contrast(text, c(ground));
+            if (read < 4.5) low.push(`${where}: ${name} on ${ground} ${read.toFixed(2)}`);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(low, []);
+});
+
+// Frame puts small muted text on its wells (sidebar, keys) and red text on a red tint.
+const frame = readFileSync(join(STYLES, 'theme-frame.css'), 'utf8');
+test('frame: muted text reads on the wells, red text on its tint', () => {
+  const low: string[] = [];
+  for (const colorFile of readdirSync(COLORS).filter((f) => f.endsWith('.json'))) {
+    const color = JSON.parse(readFileSync(join(COLORS, colorFile), 'utf8')) as Record<Mode, Record<string, string>>;
+    for (const mode of ['light', 'dark'] as const) {
+      const base = color[mode];
+      const well = toRgb(resolve(token(frame, mode, 'frame-well')!, base, () => undefined));
+      const mixed = token(frame, mode, 'frame-muted-mix');
+      const muted = mixed ? mix(base['--foreground'], base['--background'], Number(mixed)) : oklch(base['--muted-foreground']);
+      const card = oklch(base['--card']);
+      const red = over(oklch(base['--destructive']), mode === 'light' ? 0.1 : 0.2, card);
+      const redText = /cn-badge-variant-destructive[^}]*text-\[color-mix\(in_oklab,var\(--destructive\),var\(--foreground\)_28%\)\]/.test(frame)
+        ? mix(base['--destructive'], base['--foreground'], 0.72)
+        : oklch(base['--destructive']);
+      for (const [name, ratio] of [['muted on well', contrast(muted, well)], ['red on tint', contrast(redText, red)]] as const) {
+        if (ratio < 4.5) low.push(`${colorFile} ${mode}: ${name} ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+  assert.deepEqual(low, []);
+});
+
+// Dark accents are deep fills. As text they need their own lightness (derive.ts ACCENT_TEXT).
+test('accent text (link, soft secondary) reads in every own style and accent', () => {
+  const low: string[] = [];
+  for (const file of readdirSync(OWN).filter((f) => f.endsWith('.css'))) {
+    const css = readFileSync(join(STYLES, `theme-${file}`), 'utf8');
+    assert.match(css, /& \.cn-button-variant-link,\s*& \.cn-badge-variant-link \{\s*@apply text-\(--iv-accent-text\);/, file);
+    assert.doesNotMatch(css, /variant-secondary \{\s*@apply[^;]* text-primary /, file);
+    const max = Number(/--iv-accent-text: oklch\(from var\(--primary\) min\(l, ([\d.]+)\) c h\)/.exec(css)?.[1]);
+    const min = Number(/--iv-accent-text: oklch\(from var\(--primary\) max\(l, ([\d.]+)\) c h\)/.exec(css)?.[1]);
+    for (const accentFile of readdirSync(ACCENTS).filter((f) => f.endsWith('.json'))) {
+      const accent = JSON.parse(readFileSync(join(ACCENTS, accentFile), 'utf8')) as Record<Mode, Record<string, string>>;
+      for (const colorFile of readdirSync(COLORS).filter((f) => f.endsWith('.json'))) {
+        const color = JSON.parse(readFileSync(join(COLORS, colorFile), 'utf8')) as Record<Mode, Record<string, string>>;
+        for (const mode of ['light', 'dark'] as const) {
+          const primary = accent[mode]['--primary'] ?? color[mode]['--primary'];
+          const l = Number(/oklch\(([\d.]+)/.exec(primary)![1]);
+          const text = oklch(primary.replace(/oklch\([\d.]+/, `oklch(${mode === 'light' ? Math.min(l, max) : Math.max(l, min)}`));
+          const card = oklch(color[mode]['--card']);
+          const grounds = { background: oklch(color[mode]['--background']), card, hover: mix(primary, color[mode]['--card'], mode === 'light' ? 0.18 : 0.26) };
+          for (const [name, ground] of Object.entries(grounds)) {
+            const ratio = contrast(text, ground);
+            if (!(ratio >= 4.5)) low.push(`${file} ${accentFile} ${colorFile} ${mode} ${name}: ${ratio.toFixed(2)}`);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(low, []);
 });

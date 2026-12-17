@@ -6,7 +6,7 @@ import { routes } from '../app.routes';
 import { DEFAULT_PRESET, encodePreset } from '../playground/preset-code';
 
 const glass = encodePreset({ ...DEFAULT_PRESET, theme: 'glass' });
-const maia = encodePreset({ ...DEFAULT_PRESET, theme: 'maia' });
+const clay = encodePreset({ ...DEFAULT_PRESET, theme: 'clay' });
 
 /** The whole site at a URL: App with its shell, routed like the real thing. */
 async function open(url: string) {
@@ -14,7 +14,7 @@ async function open(url: string) {
     configurable: true,
     value: () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} }),
   });
-  document.body.className = 'theme-nova';
+  document.body.className = 'theme-slate';
   TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   const fixture = TestBed.createComponent(App);
   await TestBed.inject(Router).navigateByUrl(url);
@@ -48,7 +48,7 @@ describe('PreviewPage', () => {
   it('the look is on body, in place of the site style', async () => {
     await open(`/preview/scene/wall?preset=${glass}`);
     expect(document.body.classList.contains('theme-glass')).toBe(true);
-    expect(document.body.classList.contains('theme-nova')).toBe(false);
+    expect(document.body.classList.contains('theme-slate')).toBe(false);
   });
 
   it('the wall opens with the theme: its style and fonts named, its colors as swatches, on a color backdrop', async () => {
@@ -64,13 +64,13 @@ describe('PreviewPage', () => {
 
   it('applies a look message from the same origin', async () => {
     await open(`/preview/scene/wall?preset=${glass}`);
-    post(location.origin, maia);
-    expect(document.body.classList.contains('theme-maia')).toBe(true);
+    post(location.origin, clay);
+    expect(document.body.classList.contains('theme-clay')).toBe(true);
   });
 
   it('ignores messages from other origins', async () => {
     await open(`/preview/scene/wall?preset=${glass}`);
-    post('https://evil.test', maia);
+    post('https://evil.test', clay);
     expect(document.body.classList.contains('theme-glass')).toBe(true);
   });
 
@@ -89,6 +89,18 @@ describe('PreviewPage', () => {
     expect(el.querySelector('app-login-01')).not.toBeNull();
     expect(el.querySelector('docs-preview')!.classList).not.toContain('docs-stage');
   }, 60_000);
+
+  it('a demo preview renders one demo, centered and alone, for its thumbnail', async () => {
+    const { el } = await open('/preview/demo/button');
+    await new Promise((r) => setTimeout(r, 100));
+    TestBed.tick();
+    const host = el.querySelector('docs-preview')!;
+    expect(host.className).toContain('justify-center');
+    expect(host.querySelector('button[ivButton], button[data-slot="button"]')).not.toBeNull();
+    // the demo stage rule, as on the doc pages: a shrunk host squashes w-full children
+    expect(host.querySelector('.docs-demo')!.className).toContain('*:w-full');
+    expect(el.querySelector('docs-site-header')).toBeNull();
+  });
 
   it('a link inside a block stays in the frame route', async () => {
     const { el, fixture } = await open('/preview/block/sidebar-01/data-fetching');

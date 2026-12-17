@@ -6,6 +6,8 @@ import { SignupForm, SignupValue } from './components/signup-form'
 export const meta = {
   title: 'Signup 02',
   description: 'A two-column sign-up page with a cover panel and a GitHub button.',
+  category: 'signup',
+  tags: ['auth', 'sign up', 'form'],
 }
 
 /** The page. Replace the handlers with your auth calls. */

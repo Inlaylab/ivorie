@@ -4,8 +4,11 @@ import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirS
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { build } from '../../../tools/registry/build.ts';
+import { blockMeta, listBlocks } from '../../../tools/registry/items.ts';
+import { BLOCK_CATEGORIES } from '../src/registry.ts';
 import type { ComponentsJson } from '../src/config.ts';
 import { docsForApp } from '../src/mcp.ts';
+import { AGENT_RUNS } from '../../../apps/docs/src/app/pages/home-agent-runs.ts';
 import { MODERN, startMcp } from './mcp-client.ts';
 
 const temps: string[] = [];
@@ -25,7 +28,7 @@ const config = (over: Partial<ComponentsJson> = {}): ComponentsJson => ({
   $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
   path: 'src/app/ui',
   prefix: 'iv',
-  theme: 'nova',
+  theme: 'slate',
   tailwind: { css: 'src/styles.css', baseColor: 'neutral' },
   font: 'system',
   radius: 'default',
@@ -84,11 +87,25 @@ test('list_components filters by text and kind', async () => {
   const all = await c.call('list_components', {});
   assert.match(all.text, /^button \(component\): A styled button/m);
   assert.match(all.text, /^login-01 \(block\): /m);
-  assert.doesNotMatch(all.text, /^theme-|^font-/m);
+  assert.doesNotMatch(all.text, /^theme-(?!switcher)|^font-/m);
   const some = await c.call('list_components', { query: 'BUTTON', kind: 'component' });
   assert.match(some.text, /^button \(component\)/m);
   assert.doesNotMatch(some.text, /^accordion|\(block\)/m);
   assert.match((await c.call('list_components', { query: 'zzz' })).text, /no match/i);
+  const ai = await c.call('list_components', { category: 'ai' });
+  assert.match(ai.text, /^chat-02 \(block\)/m);
+  assert.doesNotMatch(ai.text, /^login-01|\(component\)/m);
+  assert.match((await c.call('list_components', { query: 'approval' })).text, /^agent-01 \(block\)/m);
+  await c.close();
+});
+
+test('the category text names every category the blocks have', async () => {
+  const real = [...new Set(listBlocks().map((b) => blockMeta(b).category))].sort();
+  assert.deepEqual([...BLOCK_CATEGORIES], real);
+  const c = await start(app()).legacy();
+  const { tools } = await c.request('tools/list');
+  const text = tools.find((t: { name: string }) => t.name === 'list_components').inputSchema.properties.category.description;
+  for (const name of real) assert.ok(text.includes(name), name);
   await c.close();
 });
 
@@ -173,3 +190,22 @@ test('docsForApp: no real page keeps an import from the package', () => {
     assert.doesNotMatch(md, /(?:from|@import) ["']@inlaylab/, f);
   }
 });
+
+// The home page replays these calls as real ones, so they have to be real.
+for (const run of AGENT_RUNS) {
+  test(`the home demo "${run.id}": the server returns what the page shows`, async () => {
+    const c = start(app({ theme: 'nacre' }));
+    await c.legacy();
+    for (const call of run.calls) {
+      const reply = await c.call(call.tool, call.args);
+      assert.equal(reply.isError, false, reply.text);
+      const lines = reply.text.split('\n');
+      for (const line of call.result.split('\n')) assert.ok(lines.includes(line), `${call.tool}: no line "${line}"`);
+      if (call.tool === 'add_components') {
+        const wrote = lines.filter((l) => l.startsWith('wrote ')).length;
+        assert.ok(run.done.includes(`${wrote} files`), `the server wrote ${wrote} files`);
+      }
+    }
+    await c.close();
+  });
+}

@@ -27,7 +27,7 @@ const RANGES: Record<string, { days: number; label: string }> = {
           <span class="@[540px]/card:hidden">{{ label() }}</span>
         </iv-card-description>
         <iv-card-action>
-          <iv-toggle-group
+          <iv-toggle-group [deselectable]="false"
             variant="outline"
             [value]="range()"
             (valueChange)="range.set($any($event))"

@@ -121,11 +121,12 @@ test('renderer: unknown language falls back to text', () => {
 
 test('renderer: tables are wrapped', () => {
   const { html } = render('| A | B |\n|---|---|\n| 1 | 2 |');
-  assert.match(html, /<div class="docs-table"><table>/);
+  assert.match(html, /<div class="docs-table" role="group" aria-label="Table" tabindex="0"><table>/);
 });
 
-const page = (body: string, demos: Map<string, string>) =>
-  buildPage({ slug: 'tabs', file: 'tabs.md', md: md(TABS_FM, body), demos, render });
+const IMPORT = "```ts\nimport { IV_TABS_IMPORTS } from '@inlaylab/ivorie/tabs';\n```\n\n";
+const page = (body: string, demos: Map<string, string>, head = IMPORT) =>
+  buildPage({ slug: 'tabs', file: 'tabs.md', md: md(TABS_FM, head + body), demos, render });
 
 test('buildPage: component without main demo throws', () => {
   assert.throws(() => page('Hi.', new Map()), {
@@ -144,6 +145,17 @@ test('buildPage: component page starts with its main demo', () => {
   assert.deepEqual(p.segments[0], { kind: 'demo', name: 'tabs' });
   assert.deepEqual(p.segments[1], { kind: 'install', slug: 'tabs', entry: '@inlaylab/ivorie/tabs' });
   assert.equal(p.entry, '@inlaylab/ivorie/tabs');
+});
+
+test('buildPage: the import line is the first import from the entry in the page', () => {
+  const p = page('Hi.', new Map([['tabs', 'x']]));
+  assert.equal(p.importLine, "import { IV_TABS_IMPORTS } from '@inlaylab/ivorie/tabs';");
+});
+
+test('buildPage: a component page without an import from its entry throws', () => {
+  assert.throws(() => page('Hi.', new Map([['tabs', 'x']]), ''), {
+    message: "tabs.md: no import from '@inlaylab/ivorie/tabs' to copy",
+  });
 });
 
 test('buildPage: a charts page has no main demo and no install, only its markers', () => {

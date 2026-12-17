@@ -52,10 +52,11 @@ test('every registry dependency exists and there are no cycles', () => {
 test('index.json lists every item and the preset axes', () => {
   const index = JSON.parse(readFileSync(join(dirA, 'index.json'), 'utf8'));
   assert.equal(index.items.length, items.length);
-  assert.ok(index.themes.includes('maia'));
+  assert.ok(index.themes.includes('clay'));
+  assert.deepEqual(index.themes.filter((t: string) => ['vega', 'maia', 'rhea', 'lyra', 'graphite', 'nova', 'luma', 'mira', 'sera', 'midnight', 'pearl'].includes(t)), []);
   assert.deepEqual(index.baseColors, ['mauve', 'mist', 'neutral', 'olive', 'stone', 'taupe', 'zinc']);
-  assert.equal(index.presets.default.theme, 'slate');
-  assert.equal(index.fonts.length, 27);
+  assert.equal(index.presets.default.theme, 'nacre');
+  assert.equal(index.fonts.length, 30);
   assert.equal(index.fonts[0], 'system');
   assert.deepEqual(index.radii, ['default', 'none', 'small', 'medium', 'large']);
 });
@@ -65,7 +66,7 @@ test('one font item per font, with family and package', () => {
   assert.equal(inter.type, 'registry:font');
   assert.equal(inter.font.family, "'Inter Variable', sans-serif");
   assert.equal(inter.font.dependency, '@fontsource-variable/inter');
-  assert.equal(items.filter((i) => i.meta.ivorie.kind === 'font').length, 26);
+  assert.equal(items.filter((i) => i.meta.ivorie.kind === 'font').length, 29);
 });
 
 test('building twice gives byte-identical output', () => {
@@ -88,7 +89,7 @@ test('a block lists the npm deps of the components it reaches, transitively', ()
   assert.ok(login.dependencies.some((d: string) => d.startsWith('class-variance-authority@')), login.dependencies.join());
 });
 
-test('themeDials matches the dial table; legacy themes listed', () => {
+test('themeDials matches the dial table', () => {
   const index = JSON.parse(readFileSync(join(dirA, 'index.json'), 'utf8'));
   assert.deepEqual(Object.keys(index.themeDials).sort(), [...index.themes].sort());
   assert.deepEqual(index.themeDials.glass, ['density', 'contrast', 'motion', 'panels', 'rim', 'shadow', 'blur', 'ambient']);
@@ -98,18 +99,13 @@ test('themeDials matches the dial table; legacy themes listed', () => {
   assert.deepEqual(index.themeDials.mono, ['density', 'contrast', 'motion']);
   assert.deepEqual(index.themeDials.clay, ['density', 'contrast', 'motion', 'panels', 'rim', 'shadow']);
   assert.equal(index.presets.clay.theme, 'clay');
-  assert.deepEqual(index.themeDials.midnight, ['density', 'contrast', 'motion', 'panels', 'rim', 'shadow', 'blur']);
-  assert.deepEqual(index.themeDials.nova, ['density', 'contrast', 'motion']);
-  assert.deepEqual(index.legacyThemes, ['vega', 'maia', 'rhea', 'lyra']);
 });
 
-test('themes: one per theme file, default is slate, each resolves and only sets dials its theme takes', () => {
+test('themes: one per theme file, default is nacre, each resolves and only sets dials its theme takes', () => {
   const index = JSON.parse(readFileSync(join(dirA, 'index.json'), 'utf8'));
-  assert.deepEqual([...THEME_ORDER], ['slate', 'glass', 'bento', 'midnight', 'clay', 'mono', 'tint', 'nova', 'luma', 'mira', 'sera']);
-  assert.deepEqual(Object.keys(index.presets).sort(), ['default', 'graphite', ...THEME_ORDER].sort());
-  assert.deepEqual(index.presets.default, index.presets.slate);
-  // graphite: the 1.5 name, kept for 1.5 CLIs until 2.0.
-  assert.deepEqual(index.presets.graphite, index.presets.slate);
+  assert.deepEqual([...THEME_ORDER], ['nacre', 'slate', 'frame', 'glass', 'bento', 'clay', 'mono', 'tint']);
+  assert.deepEqual(Object.keys(index.presets).sort(), ['default', ...THEME_ORDER].sort());
+  assert.deepEqual(index.presets.default, index.presets.nacre);
   for (const name of THEME_ORDER) {
     const theme = index.presets[name];
     assert.equal(theme.theme, name);
@@ -120,12 +116,9 @@ test('themes: one per theme file, default is slate, each resolves and only sets 
   }
   const pick = (p: Record<string, string>) => [p.baseColor, p.accent, p.font, p.fontHeading, p.radius];
   assert.deepEqual(pick(index.presets.slate), ['zinc', 'blue', 'geist', 'inherit', 'small']);
-  assert.deepEqual(pick(index.presets.glass), ['neutral', 'violet', 'inter', 'inherit', 'large']);
-  assert.deepEqual(pick(index.presets.nova), ['zinc', 'indigo', 'dm-sans', 'inherit', 'default']);
-  assert.deepEqual(pick(index.presets.luma), ['mist', 'cyan', 'nunito-sans', 'inherit', 'large']);
-  assert.deepEqual(pick(index.presets.mira), ['neutral', 'emerald', 'ibm-plex-sans', 'inherit', 'small']);
-  assert.deepEqual(pick(index.presets.sera), ['taupe', 'red', 'source-sans-3', 'playfair-display', 'none']);
-  assert.equal(index.presets.mira.density, 'compact');
+  assert.deepEqual(pick(index.presets.glass), ['neutral', 'sky', 'inter', 'inherit', 'large']);
+  assert.deepEqual(pick(index.presets.nacre), ['neutral', 'saffron', 'atkinson-hyperlegible-next', 'inherit', 'small']);
+  assert.equal(index.presets.frame.density, 'compact');
 });
 
 test('docs: a page per component and per guide that is out, the same in every build', () => {

@@ -43,24 +43,10 @@ export function readConfig(root: string): ComponentsJson {
   return validateConfig(value);
 }
 
-/**
- * A 1.5 file names the theme `style` and the accent `theme` (chartColor 'theme' = follow the accent).
- * Read it in today's names; `ivorie apply` writes them back. shortcut: drop in 2.0 with the other aliases.
- */
-export function migrateConfig(value: Record<string, unknown>): Record<string, unknown> {
-  if (value['style'] === undefined) return value;
-  const { style, theme, ...rest } = value;
-  return {
-    ...rest,
-    theme: style,
-    ...(theme !== undefined && { accent: theme }),
-    ...(rest['chartColor'] !== undefined && { chartColor: rest['chartColor'] === 'theme' ? 'accent' : rest['chartColor'] }),
-  };
-}
-
 export function validateConfig(value: unknown): ComponentsJson {
   if (!value || typeof value !== 'object') throw new Error('components.json: expected an object');
-  const v = migrateConfig(value as Record<string, unknown>);
+  const v = value as Record<string, unknown>;
+  if (v['style'] !== undefined) throw new Error('components.json uses the 1.5 keys: run "npx ivorie migrate"');
   const str = (obj: Record<string, unknown>, key: string, name = key) => {
     if (typeof obj[key] !== 'string' || obj[key] === '') {
       throw new Error(`components.json: "${name}" must be a non-empty string`);

@@ -161,6 +161,7 @@ type InputGroupButtonVariants = VariantProps<typeof inputGroupButtonVariants>
       [attr.type]="type()"
       [disabled]="disabled()"
       [attr.aria-label]="ariaLabel()"
+      [attr.aria-pressed]="ariaPressed()"
       [attr.data-variant]="variant() ?? 'default'"
       [attr.data-size]="size() ?? 'xs'"
       [class]="classes()"
@@ -175,6 +176,8 @@ export class IvInputGroupButton {
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   readonly disabled = input(false);
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+  /** Set for a toggle button, such as show password. */
+  readonly ariaPressed = input<boolean | null>(null, { alias: 'aria-pressed' });
   readonly class = input('');
 
   protected readonly classes = computed(() =>

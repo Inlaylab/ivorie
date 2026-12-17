@@ -66,14 +66,14 @@ const AXIS_TEMPLATE = `
         <svg:text
           [attr.x]="g.horizontal ? tick.pos : g.text"
           [attr.y]="g.horizontal ? g.text : tick.pos"
-          [attr.text-anchor]="g.horizontal ? 'middle' : 'end'"
+          [attr.text-anchor]="g.anchor"
           [attr.dy]="g.horizontal ? '0.71em' : '0.355em'">{{ tick.label }}</svg:text>
       </svg:g>
     }
   }
 `
 
-/** Shared axis logic. X sits under the plot, Y on its left. */
+/** Shared axis logic. X sits under the plot, Y on its left or right. */
 @Directive({
   host: { '[class]': 'classes()' },
 })
@@ -94,6 +94,12 @@ export abstract class IvCartesianAxis {
   protected abstract readonly side: 'x' | 'y'
   /** Space the axis takes across the plot. */
   protected abstract reserve(): number
+  protected axisId(): string {
+    return ''
+  }
+  protected onRight(): boolean {
+    return false
+  }
 
   protected readonly tickSize = TICK_SIZE
   protected readonly ctx = inject(IV_CARTESIAN)
@@ -103,14 +109,18 @@ export abstract class IvCartesianAxis {
       const category = this.type() === 'category'
       const reserve = this.hide() || !Number.isFinite(this.reserve()) ? 0 : this.reserve()
       const tickCount = category ? undefined : this.tickCount()
-      onCleanup(this.ctx.setCategory(category ? this.dataKey() : '', this.side, reserve, tickCount))
+      const key = category ? this.dataKey() : ''
+      onCleanup(
+        this.ctx.setCategory(key, this.side, reserve, tickCount, this.axisId(), this.onRight()),
+      )
     })
   }
 
   protected readonly ticks = computed<Tick[]>(() => {
     const format = this.tickFormatter()
     const categorySide = this.ctx.layout() === 'horizontal' ? 'x' : 'y'
-    if (this.type() === 'category') {
+    // A scatter chart has numbers along X, whatever the axis type says.
+    if (this.type() === 'category' && !this.ctx.x()) {
       const category = this.ctx.category()
       if (!category || this.side !== categorySide) return []
       const key = this.dataKey()
@@ -126,21 +136,24 @@ export abstract class IvCartesianAxis {
         this.side === 'x' ? tick.label.length * CHAR_WIDTH : LINE_HEIGHT
       return spaced(ticks, Number.isFinite(gap) ? gap : 0, size)
     }
-    if (this.side === categorySide) return []
-    const value = this.ctx.value()
-    return this.ctx
-      .ticks()
-      .map((t, i) => ({ pos: value(t), label: format ? format(t, i) : String(t) }))
+    const numbers = this.side === categorySide ? this.ctx.x() : this.ctx.scaleOf(this.axisId())
+    if (!numbers) return []
+    return numbers.ticks.map((t, i) => ({
+      pos: numbers.scale(t),
+      label: format ? format(t, i) : String(t),
+    }))
   })
 
   protected readonly geometry = computed(() => {
     const p = this.ctx.plot()
     const horizontal = this.side === 'x'
-    // X: the axis line is the plot's bottom edge, ticks go down. Y: its left edge, ticks go left.
-    const at = horizontal ? p.y + p.height : p.x
-    const sign = horizontal ? 1 : -1
+    const right = this.onRight()
+    // X: the axis line is the plot's bottom edge, ticks go down. Y: its left or right edge.
+    const at = horizontal ? p.y + p.height : right ? p.x + p.width : p.x
+    const sign = horizontal || right ? 1 : -1
+    const anchor = horizontal ? 'middle' : right ? 'start' : 'end'
     const line = horizontal ? [p.x, at, p.x + p.width, at] : [at, p.y, at, p.y + p.height]
-    return { horizontal, at, sign, line, text: at + sign * (TICK_SIZE + this.tickMargin()) }
+    return { horizontal, at, sign, anchor, line, text: at + sign * (TICK_SIZE + this.tickMargin()) }
   })
 
   protected readonly classes = computed(() => cn('iv-chart-axis', this.class()))
@@ -172,9 +185,18 @@ export class IvYAxis extends IvCartesianAxis {
   readonly type = input<IvAxisType>('number')
   /** Space for the tick labels. */
   readonly width = input(60)
+  /** A second value scale: series with the same `yAxisId` are drawn on it. */
+  readonly yAxisId = input('')
+  readonly orientation = input<'left' | 'right'>('left')
   protected readonly side = 'y'
   protected reserve(): number {
     return this.width()
+  }
+  protected override axisId(): string {
+    return this.yAxisId()
+  }
+  protected override onRight(): boolean {
+    return this.orientation() === 'right'
   }
 }
 
@@ -221,6 +243,8 @@ export class IvCartesianGrid {
   protected readonly lines = computed(() => {
     const value = this.ctx.value()
     const values = this.ctx.ticks().map((t) => value(t))
+    const x = this.ctx.x()
+    if (x) return { horizontal: values, vertical: x.ticks.map((t) => x.scale(t)) }
     const category = this.ctx.category()
     const categories: number[] = []
     if (category) {

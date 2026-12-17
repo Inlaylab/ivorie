@@ -3,7 +3,7 @@
 } @else {
   <iv-sidebar-provider class="docs-shell flex-col">
     <docs-site-header [docs]="docs()" />
-    <div class="flex flex-1">
+    <div class="flex flex-1" [class.docs-frame]="docs()">
       <!-- Class, not @if: the server and the client must render the same markup. -->
       <div class="contents" [class.hidden]="!docs()">
         <iv-sidebar>
@@ -18,7 +18,7 @@
         </iv-sidebar>
       </div>
       <div ivSidebarInset class="min-w-0">
-        <main class="w-full" [class]="docs() ? 'docs-rail flex-1 md:border-l-0 px-4 py-8 sm:px-6 lg:px-10 lg:py-10' : ''">
+        <main class="w-full" [class]="docs() ? 'docs-rail flex-1 px-(--docs-gutter) py-8 lg:py-10' : ''">
           <router-outlet />
         </main>
         <!-- The playground fills the screen and scrolls inside its panes; a footer would add a second page scroll. -->

@@ -1,7 +1,7 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import DocPageView from './doc-page';
 import { loadDocPage } from './doc-page.resolver';
 import { PAGES } from '../../generated/pages';
@@ -16,54 +16,90 @@ async function render(slug: string) {
 }
 
 describe('DocPage', () => {
-  it('sets the title in the Inlay type: medium weight, tight tracking', async () => {
+  it('offers the page as Markdown, fetched from docs/<slug>.md on click', async () => {
     const { el } = await render('tabs');
-    const h1 = el.querySelector('h1')!;
-    expect(h1.className).toContain('font-medium');
-    expect(h1.className).toContain('tracking-[-0.03em]');
+    const button = el.querySelector('[data-copy-page] button')!;
+    expect(button.textContent?.trim()).toBe('Copy as Markdown');
+    const fetch = vi.fn(async () => new Response('# Tabs\n'));
+    vi.stubGlobal('fetch', fetch);
+    const write = vi.fn(async (items: { data: Promise<Blob> }[]) => void (await items[0].data));
+    Object.defineProperty(navigator, 'clipboard', { value: { write }, configurable: true });
+    vi.stubGlobal('ClipboardItem', class { readonly data: Promise<Blob>; constructor(i: Record<string, Promise<Blob>>) { this.data = i['text/plain']; } });
+    (button as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(write).toHaveBeenCalled());
+    expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(new URL('docs/tabs.md', document.baseURI).href);
+    vi.unstubAllGlobals();
   });
 
-  it('runs the side table of contents down a hairline rail', async () => {
+  it('opens the page in an AI chat with only its public address', async () => {
+    const { el } = await render('tabs');
+    el.querySelector<HTMLButtonElement>('button[aria-label="More page actions"]')!.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[role="menuitem"] a')];
+    expect(links.map((a) => a.textContent!.trim())).toEqual(['View as Markdown', 'Open in Claude', 'Open in ChatGPT']);
+    expect(links[0].getAttribute('href')).toBe('docs/tabs.md');
+    for (const a of links.slice(1)) {
+      const url = new URL(a.href);
+      expect([...url.searchParams.keys()]).toEqual(['q']);
+      expect(url.searchParams.get('q')).toBe('Read https://inlaylab.github.io/ivorie/docs/tabs.md so I can ask questions about it.');
+    }
+    expect(links.map((a) => a.rel)).toEqual(['noreferrer', 'noreferrer', 'noreferrer']);
+  });
+
+  it('opens with the shared page header: title, lead, import line and Copy as Markdown', async () => {
+    const { el } = await render('tabs');
+    expect(el.querySelector('docs-page-header h1')!.textContent!.trim()).toBe('Tabs');
+    const actions = el.querySelector('[data-slot=page-header-actions]')!;
+    expect(actions.querySelector('docs-command[data-entry]')).not.toBeNull();
+    expect(actions.querySelector('[data-copy-page]')).not.toBeNull();
+  });
+
+  it('a component page header jumps to its API', async () => {
+    const { el } = await render('tabs');
+    const api = el.querySelector<HTMLAnchorElement>('[data-slot=page-header-actions] a[data-testid="api-jump"]')!;
+    expect(api.getAttribute('href')).toMatch(/#api$/);
+    expect(api.textContent!.trim()).toBe('API');
+  });
+
+  it('a guide without an API section has no API jump', async () => {
+    const { el } = await render('installation');
+    expect(el.querySelector('[data-testid="api-jump"]')).toBeNull();
+  });
+
+  it('the side table of contents is plain links, no rail', async () => {
     const { el } = await render('installation');
     const list = el.querySelector('aside docs-toc ul')!;
-    expect(list.className).toContain('border-l');
+    expect(list.className).not.toContain('border');
   });
 
-  it('frames each demo as a square hairline cell with + marks at its top corners', async () => {
+  it('each demo stands on the default theme, with no outline around it', async () => {
     const { el } = await render('tabs');
     const frame = el.querySelector('docs-demo-frame')!;
-    expect(frame.classList).toContain('docs-sec');
-    expect(frame.classList).toContain('docs-pane');
-    expect(frame.className).not.toMatch(/rounded|overflow-hidden/);
+    expect(frame.className).not.toMatch(/docs-pane|border/);
+    expect(frame.querySelector('.docs-demo')!.classList).toContain('theme-nacre');
   });
 
-  it('on the last page the empty pager cell is on the page ground, not a grey block', async () => {
+  it('the last page has only a Previous link', async () => {
     const { el } = await render(PAGES.at(-1)!.slug);
-    const pager = el.querySelector('nav[aria-label="Pages"]')!;
-    const cells = [...pager.children];
-    expect(cells.length).toBe(2);
-    expect(cells[1].className).toContain('bg-(--docs-ground)');
+    const links = [...el.querySelectorAll('nav[aria-label="Pages"] > a')];
+    expect(links.map((a) => a.textContent)).toEqual([expect.stringContaining('Previous')]);
   });
 
-  it('pager links draw their focus ring inside, so the clipped pager never hides it', async () => {
-    const { el } = await render('tabs');
-    for (const a of el.querySelectorAll('nav[aria-label="Pages"] a')) expect(a.className).toContain('focus-visible:ring-inset');
-  });
-
-  it('shows Previous and Next as two hairline cells', async () => {
+  it('shows Previous and Next as two text links, no boxes', async () => {
     const { el } = await render('tabs');
     const pager = el.querySelector('nav[aria-label="Pages"]')!;
-    expect(pager.className).toContain('gap-px');
-    expect(pager.className).toContain('bg-(--docs-line)');
+    expect(pager.outerHTML).not.toMatch(/border|bg-\(/);
     const cells = [...pager.querySelectorAll(':scope > a')];
     expect(cells.length).toBe(2);
     expect(cells.map((c) => c.textContent)).toEqual([expect.stringContaining('Previous'), expect.stringContaining('Next')]);
   });
-  it('keeps prose to a readable measure, near 70 characters', async () => {
+  // Text keeps a 70ch measure from styles.css (`.docs-prose > :not(pre, table)`); the block itself is
+  // unbounded, so code blocks are as wide as the demos and the install box.
+  it('lets prose blocks span the column, so code is as wide as the demos', async () => {
     const { el } = await render('installation');
     const prose = el.querySelectorAll('.docs-prose');
     expect(prose.length).toBeGreaterThan(0);
-    for (const p of prose) expect(p.className).toContain('max-w-[70ch]');
+    for (const p of prose) expect([p.className.includes('max-w-none'), p.className.includes('max-w-[70ch]')]).toEqual([true, false]);
   });
 
   it('below xl the table of contents folds into a details element at the top', async () => {
@@ -71,6 +107,10 @@ describe('DocPage', () => {
     const folded = el.querySelector<HTMLDetailsElement>('details[data-toc]')!;
     expect(folded).not.toBeNull();
     expect(folded.className).toContain('xl:hidden');
+    // A flat pane, no outline.
+    expect(folded.className).toContain('docs-pane');
+    expect(folded.className).not.toMatch(/border/);
+    expect(folded.querySelector('summary')!.className).toContain('min-h-10');
     expect(folded.querySelector('summary')!.textContent).toContain('On this page');
     expect(folded.querySelectorAll('a').length).toBe(data.page.toc.length);
   });
@@ -78,10 +118,10 @@ describe('DocPage', () => {
   it('renders title, entry chip, demo frames and toc links', async () => {
     const { el, data } = await render('tabs');
     expect(el.querySelector('h1')?.textContent).toContain('Tabs');
-    expect(el.querySelector('[data-entry]')?.textContent).toContain("from '@inlaylab/ivorie/tabs'");
+    expect(el.querySelector('[data-entry]')?.textContent).toContain("import { IV_TABS_IMPORTS } from '@inlaylab/ivorie/tabs';");
     const demoSegments = data.page.segments.filter((s) => s.kind === 'demo').length;
     expect(el.querySelectorAll('docs-demo-frame').length).toBe(demoSegments);
-    expect(el.querySelector('docs-install')?.textContent).toContain('npx ivorie@1.7 add tabs');
+    expect(el.querySelector('docs-install')?.textContent).toContain('npx ivorie@2.0 add tabs');
     for (const item of data.page.toc) {
       expect(el.querySelector(`a[href$="#${item.id}"]`), item.id).not.toBeNull();
     }

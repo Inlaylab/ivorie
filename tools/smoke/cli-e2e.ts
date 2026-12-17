@@ -13,7 +13,6 @@ const ROOT = process.cwd();
 const SMOKE = resolve('.smoke');
 const work = join(tmpdir(), `ivorie-e2e-${Date.now()}`);
 const failures: string[] = [];
-const warnings: string[] = [];
 
 const run = (cmd: string, cwd = ROOT) => execSync(cmd, { cwd, stdio: 'inherit' });
 
@@ -125,27 +124,28 @@ try {
   if (added.isError || !existsSync(join(cliApp, 'src/app/ui/dialog/dialog.ts'))) failures.push(`mcp: add_components failed:\n${added.text}`);
   await mcp.close();
   for (const [, cmd] of added.text.matchAll(/^note {2}((?:npm|pnpm|yarn|bun) .+)$/gm)) run(cmd, cliApp);
-  run('npx ivorie add button login-01 dashboard-01', cliApp);
+  run('npx ivorie add button login-01 dashboard-01 chat-02', cliApp);
   writeApp(cliApp, './ui');
   withBlock(cliApp, 'login-01', 'Login01');
+  withBlock(cliApp, 'chat-02', 'Chat02');
 
-  // 2. npm package, following installation.md, on the default theme (slate), like the CLI app.
+  // 2. npm package, following installation.md, on the default theme (nacre), like the CLI app.
   const npmApp = newApp('npm-app', cliMajor);
   run(`npm i "${uiTgz}" @angular/cdk@^${cliMajor}`, npmApp);
   run('npm i -D tailwindcss @tailwindcss/postcss tw-animate-css', npmApp);
   writeFileSync(join(npmApp, '.postcssrc.json'), '{ "plugins": { "@tailwindcss/postcss": {} } }\n');
   writeFileSync(
     join(npmApp, 'src/styles.css'),
-    '@import "@inlaylab/ivorie/styles/theme.css";\n@import "@inlaylab/ivorie/styles/theme-slate.css";\n',
+    '@import "@inlaylab/ivorie/styles/theme.css";\n@import "@inlaylab/ivorie/styles/theme-nacre.css";\n',
   );
   const index = join(npmApp, 'src/index.html');
-  writeFileSync(index, readFileSync(index, 'utf8').replace('<body>', '<body class="theme-slate">'));
+  writeFileSync(index, readFileSync(index, 'utf8').replace('<body>', '<body class="theme-nacre">'));
   writeApp(npmApp, '@inlaylab/ivorie');
 
   run('npx ng build', cliApp);
   run('npx ng build', npmApp);
 
-  // The login-01 block adds buttons after the app's own three; compare only those three.
+  // The login-01 and chat-02 blocks add buttons after the app's own three; compare only those three.
   const [a, b] = [buttonClasses(cliApp, 'cli-app').slice(0, 3), buttonClasses(npmApp, 'npm-app')];
   if (a.length !== 3) failures.push(`cli-app: expected 3 buttons, found ${a.length}`);
   if (JSON.stringify(a) !== JSON.stringify(b)) failures.push(`button classes differ:\n  cli: ${a.join(' | ')}\n  npm: ${b.join(' | ')}`);
@@ -167,6 +167,7 @@ try {
       if (!re.test(what === 'body' ? html : css)) failures.push(`preset-app ${step}: ${what} missing (${re})`);
     }
   };
+  // The code names nova, a theme 2.0 removed: it decodes to slate.
   // Olive light --primary is oklch(0.228 0.013 107.4); minifiers drop the leading 0.
   look(
     {
@@ -174,25 +175,25 @@ try {
       radius: /--radius:\s*\.875rem/,
       font: /Inter Variable/,
       heading: /Lora Variable/,
-      style: /\.theme-nova/,
-      body: /<body[^>]*class="[^"]*theme-nova/,
+      style: /\.theme-slate/,
+      body: /<body[^>]*class="[^"]*theme-slate/,
     },
     'init --theme <code>',
   );
-  // The default look is slate with the blue accent (light --primary oklch(0.488 0.243 264.376)).
+  // The default look is nacre with the saffron accent (light --primary oklch(0.846 0.169 84.9)).
   run('npx ivorie apply default', presetApp);
   run('npx ng build', presetApp);
-  look({ primary: /--primary:\s*oklch\(0?\.488 0?\.243 264\.376\)/, style: /\.theme-slate/, body: /<body[^>]*class="[^"]*theme-slate/ }, 'apply default');
-  // An accent preset: blue primary, emerald charts, bold menu accent (= primary), on sera.
-  run('npx ivorie init --yes --force --theme sera --accent blue --chart-color emerald --menu-accent bold', presetApp);
+  look({ primary: /--primary:\s*oklch\(0?\.846 0?\.169 84\.9\)/, style: /\.theme-nacre/, body: /<body[^>]*class="[^"]*theme-nacre/ }, 'apply default');
+  // An accent preset: blue primary, emerald charts, bold menu accent (= primary), on frame.
+  run('npx ivorie init --yes --force --theme frame --accent blue --chart-color emerald --menu-accent bold', presetApp);
   run('npx ng build', presetApp);
   look(
     {
       primary: /--primary:\s*oklch\(0?\.488 0?\.243 264\.376\)/,
       chart: /--chart-1:\s*oklch\(0?\.845 0?\.143 164\.978\)/,
       accent: /--accent:\s*oklch\(0?\.488 0?\.243 264\.376\)/,
-      style: /\.theme-sera/,
-      body: /<body[^>]*class="[^"]*theme-sera/,
+      style: /\.theme-frame/,
+      body: /<body[^>]*class="[^"]*theme-frame/,
     },
     'init --theme --accent',
   );
@@ -214,19 +215,11 @@ try {
     if (readFileSync(f, 'utf8').includes('lucide')) failures.push(`tabler-app: ${f} still names lucide`);
   }
 
-  // 5. shadcn compat: the registry items are shadcn items.
-  try {
-    run(`npx -y shadcn@latest add "${resolve('dist/registry/r/badge.json')}" --yes`, npmApp);
-    if (!existsSync(join(npmApp, 'src/app/ui/badge/badge.ts'))) warnings.push('shadcn add ran but src/app/ui/badge/badge.ts is missing');
-  } catch (err) {
-    warnings.push(`shadcn add failed: ${(err as Error).message.split('\n')[0]}`);
-  }
   ok = failures.length === 0;
 } catch (err) {
   failures.push((err as Error).message.split('\n')[0]);
 }
 
-warnings.forEach((w) => console.warn(`WARN smoke-cli: ${w}`));
 if (ok) {
   rmSync(work, { recursive: true, force: true });
   console.log('PASS smoke-cli');

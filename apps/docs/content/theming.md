@@ -12,26 +12,23 @@ Ivorie colors are CSS variables set in `theme.css`. Change a variable and every 
 A theme is what you pick. Each comes with its own accent, base color, font and radius. Change any of them, and set the dials.
 
 ```
-Theme   slate, glass, bento …   the look of every component, plus its own defaults
+Theme   nacre, slate, glass …   the look of every component, plus its own defaults
 Change  accent, base color, chart color, menu highlight, font, heading font, radius, icons
 Dials   density, contrast, motion …   tune the theme inside its signature
 ```
 
-`npx ivorie init` gives the slate theme with the blue accent. Slate was called graphite in 1.5; `graphite` still works until 2.0. Pass another with `--theme <name>`, or switch later with `npx ivorie apply <name>`.
+`npx ivorie init` gives the nacre theme with the saffron accent, the look of this site. Pass another with `--theme <name>`, or switch later with `npx ivorie apply <name>`.
 
 | Theme | Base color, accent | Font | Radius | Dials |
 |---|---|---|---|---|
+| `nacre` | neutral, saffron | Atkinson Hyperlegible Next | small | none |
 | `slate` | zinc, blue | Geist | small | none |
-| `glass` | neutral, violet | Inter | large | none |
+| `frame` | neutral, orange | IBM Plex Sans | small | density compact |
+| `glass` | neutral, sky | Inter | large | none |
 | `bento` | neutral, lime | Outfit | large | none |
-| `midnight` | zinc, sky | Geist | medium | none |
 | `clay` | taupe, rose, accent menus | Figtree | medium | none |
 | `mono` | neutral, amber | Geist Mono | none | motion snappy |
-| `tint` | mauve, fuchsia | Figtree | default | none |
-| `nova` | zinc, indigo | DM Sans | default | none |
-| `luma` | mist, cyan | Nunito Sans | large | none |
-| `mira` | neutral, emerald | IBM Plex Sans | small | density compact |
-| `sera` | taupe, red | Source Sans 3, Playfair Display headings | none | none |
+| `tint` | olive, emerald | Figtree | default | none |
 
 Each theme has a signature that no dial removes, and takes only the dials that fit it:
 
@@ -40,11 +37,11 @@ Each theme has a signature that no dial removes, and takes only the dials that f
 | Glass | Translucent panes. Edges drawn with light. Page light from the accent and its chart colors. | density, contrast, motion, panels, rim, shadow, blur, ambient |
 | Bento | Tonal tiles, no outlines. The chosen item is an ink pill. The hero card is filled. | density, contrast, motion, panels, rim, shadow |
 | Clay | Warm tiles with a fine inner rim and light titles. The chosen item takes the accent. The hero card is a well. | density, contrast, motion, panels, rim, shadow |
-| Midnight | Deep panes and hairlines. The accent shows as light under the hero card, the primary button and chart bars. | density, contrast, motion, panels, rim, shadow, blur |
 | Slate | Matte and solid. A lit top edge, pressed-in fields. | density, contrast, motion, rim, shadow |
 | Tint | Every surface takes a wash of `--primary`. | density, contrast, motion, panels, shadow |
 | Mono | A terminal. Flat hairlines, a block caret. | density, contrast, motion |
-| Classic | shadcn/ui's own looks: nova, luma, mira, sera. | density, contrast, motion |
+| Nacre | Flat panes and ink buttons. The accent fills the chosen item. | density, contrast, motion, shadow |
+| Frame | Hairline panels and wells. A rail marks the chosen item. | density, contrast, motion, rim |
 
 | Dial | Values (default first) | What it does |
 |---|---|---|
@@ -112,37 +109,28 @@ Add the class `dark` to `<html>`.
 
 ## Theme class
 
-A theme class on `<body>` (or any element) turns the theme on: spacing, radius, borders and shadows. Ivorie ships seven themes of its own and shadcn/ui's, copied rule for rule. Vega, Maia, Rhea and Lyra are legacy: they still work, are hidden from pickers, and leave in 2.0.
+A theme class on `<body>` (or any element) turns the theme on: spacing, radius, borders and shadows. Ivorie ships eight themes of its own, built on shadcn/ui's rules.
 
 | Theme | Class | Signature |
 |---|---|---|
+| Nacre | `theme-nacre` | Flat panes one step from the page, with no outline and no shadow. Buttons are ink. The accent fills the chosen item. |
+| Slate | `theme-slate` | Matte solid panes, no blur. A fine line of light on the top edge, a hairline round, a short shadow below. Fields and tracks are pressed in. |
+| Frame | `theme-frame` | Panes split by hairlines, wells for fields, a 2 px accent rail on the chosen item. Compact. |
 | Glass | `theme-glass` | Thick panes of neutral glass. Edges drawn with light: a rim on top, a hairline, a shadow below. The faint light under the glass follows `--primary`. Solid when the browser has no backdrop blur or the user asks for less transparency. |
 | Bento | `theme-bento` | Tonal tiles on a toned page, no outlines, big type. The chosen tab, toggle and page are ink pills. |
 | Clay | `theme-clay` | Bento's tiles and wells, with a fine inner rim, light titles, accent pills for the chosen item and a hero card sunk into a well. |
-| Midnight | `theme-midnight` | Deep neutral panes and hairlines. The accent shows as light: it pools under the hero card, glows under the primary button, lights the top of chart bars. Made for dark; light mode is a calm dusk. |
-| Slate | `theme-slate` | Matte solid panes, no blur. A fine line of light on the top edge, a hairline round, a short shadow below. Fields and tracks are pressed in. |
 | Tint | `theme-tint` | Page, panes, lines and states take a light wash of `--primary`. Pick an accent and the whole UI carries its hue. |
 | Mono | `theme-mono` | A terminal: flat, with hairlines, a block caret, inverted selection and spaced capital labels. Made for a mono font (the playground picks Geist Mono). |
-| Nova | `theme-nova` | Reduced padding and margins. |
-| Luma | `theme-luma` | Fluid, luminous and soft. |
-| Mira | `theme-mira` | Made for compact interfaces. |
-| Sera | `theme-sera` | Editorial and typographic. |
-| Vega (legacy) | `theme-vega` | Clean, neutral and familiar. |
-| Maia (legacy) | `theme-maia` | Rounded, with generous spacing. |
-| Rhea (legacy) | `theme-rhea` | Like Luma, but compact. |
-| Lyra (legacy) | `theme-lyra` | Boxy and sharp. For mono fonts. |
 
 Import the file for each theme you use, then set its class:
 
 ```css
-@import "@inlaylab/ivorie/styles/theme-nova.css";
+@import "@inlaylab/ivorie/styles/theme-nacre.css";
 ```
 
 ```html
-<body class="theme-nova">
+<body class="theme-nacre">
 ```
-
-Before 1.6 these were called styles: `style-nova.css` and `class="style-nova"`. Both still work until 2.0.
 
 Try each theme, with your colors and radius, in the [playground](playground).
 
@@ -152,7 +140,7 @@ Declare your values after the imports. Use `:root` for light and `.dark` for dar
 
 ```css
 @import "@inlaylab/ivorie/styles/theme.css";
-@import "@inlaylab/ivorie/styles/theme-nova.css";
+@import "@inlaylab/ivorie/styles/theme-nacre.css";
 
 :root {
   --primary: oklch(0.55 0.2 260);
@@ -187,7 +175,7 @@ Set `--radius` once. Other radii derive from it in `theme.css`.
 
 ## Accent and chart colors
 
-The base colors are near-gray, so charts are gray too. An accent adds color: it sets `--primary`, `--secondary`, `--sidebar-primary` and the chart colors `--chart-1` to `--chart-5` over the base color. The 17 accents are shadcn/ui's: red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink and rose.
+The base colors are near-gray, so charts are gray too. An accent adds color: it sets `--primary`, `--secondary`, `--sidebar-primary` and the chart colors `--chart-1` to `--chart-5` over the base color. There are 18 accents. `saffron` is ours, the other 17 are shadcn/ui's: red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink and rose.
 
 - **Chart color** picks where `--chart-1…5` come from: the accent (default), the base color's grays, or another accent.
 - **Menu accent** `bold` paints menu and list highlights (`--accent`) in the primary color. `subtle` keeps the base color's.

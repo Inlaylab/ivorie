@@ -66,7 +66,7 @@ The value is `string[]`. It works with `ngModel` and `formControlName`.
 | `emptyMessage` | `string` | `'No data found'` | Shown when no row matches. |
 | `minSelection` | `number` | `0` | Save stays disabled below this count. |
 | `disabled` | `boolean` | `false` | Also set by the form through `setDisabledState`. |
-| `ariaLabel` | `string` | `''` | Set it when there is no `<label ivLabel>`. |
+| `aria-label` | `string` | `''` | Set it when there is no `<label ivLabel>`. |
 | `id` | `string \| null` | `null` | Goes on the inner button, so `<label for>` works. |
 
 Outputs:
@@ -78,7 +78,7 @@ Outputs:
 ## Accessibility
 
 - The whole control is one `<button>` with `aria-haspopup="dialog"` and `aria-expanded`.
-- Set `ariaLabel`, or link a `<label>` with `id`.
+- Set `aria-label`, or link a `<label>` with `id`.
 - The dialog traps focus. Escape acts as Cancel; a backdrop click does nothing (`disableBackdropClose`), so an accidental click outside doesn't discard the selection.
 - The offscreen chip measuring row is `aria-hidden`.
 

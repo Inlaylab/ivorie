@@ -14,8 +14,8 @@
     "--sidebar-primary-foreground": "oklch(0.984 0.019 200.873)"
   },
   "dark": {
-    "--primary": "oklch(0.45 0.085 224.283)",
-    "--primary-foreground": "oklch(0.984 0.019 200.873)",
+    "--primary": "oklch(0.715 0.143 215.221)",
+    "--primary-foreground": "oklch(0.302 0.056 229.695)",
     "--secondary": "oklch(0.274 0.006 286.033)",
     "--secondary-foreground": "oklch(0.985 0 0)",
     "--chart-1": "oklch(0.865 0.127 207.078)",

@@ -45,7 +45,7 @@ const DIAL_DEFAULTS = Object.fromEntries(Object.entries(DIALS).map(([dial, value
 
 /** Neutral values for fields a preset leaves out. */
 export const FILL_PRESET: Preset = {
-  theme: 'nova',
+  theme: 'slate',
   baseColor: 'neutral',
   font: 'system',
   fontHeading: 'inherit',
@@ -57,11 +57,20 @@ export const FILL_PRESET: Preset = {
   ...DIAL_DEFAULTS,
 };
 
-/** Renamed themes: the old name keeps working until 2.0 (CLI name, share code, class, file). shortcut: alias until 2.0. */
-export const THEME_ALIASES: Record<string, string> = { graphite: 'slate' };
+/** Themes renamed or removed by 2.0, and what replaces each. Old share codes decode to the replacement. */
+export const RETIRED_THEMES: Record<string, string> = {
+  graphite: 'slate', vega: 'slate', nova: 'slate', midnight: 'nacre',
+  maia: 'clay', rhea: 'clay', luma: 'clay', lyra: 'frame', mira: 'frame', sera: 'frame',
+};
 
-/** The default theme, slate: zinc with the blue accent, Geist and a small radius. `ivorie init` and the docs use it. */
-export const DEFAULT_PRESET: Preset = { ...FILL_PRESET, theme: 'slate', baseColor: 'zinc', accent: 'blue', font: 'geist', radius: 'small' };
+/** The default theme, nacre: the look of Ivorie's own site. `ivorie init` and the docs use it. */
+export const DEFAULT_PRESET: Preset = {
+  ...FILL_PRESET,
+  theme: 'nacre',
+  accent: 'saffron',
+  font: 'atkinson-hyperlegible-next',
+  radius: 'small',
+};
 
 const PREFIX = 'ivp1_';
 // The code's JSON keys never change, so every old code stays valid: wire `style` is the theme,
@@ -109,7 +118,7 @@ const DIAL_VARS: Partial<Record<DialKey, Record<string, Vars>>> = {
   // Own themes re-declare --muted-foreground on every descendant; they keep this share of it (CONTRAST_MIX.high.muted).
   contrast: { high: { '--iv-muted-keep': String(CONTRAST_MIX['high'].muted! / 100) } },
   motion: {
-    snappy: { '--default-transition-duration': '120ms', '--default-transition-timing-function': 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+    snappy: { '--iv-duration-fast': '90ms', '--iv-duration': '120ms', '--default-transition-duration': '120ms', '--default-transition-timing-function': 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
   },
   panels: { solid: { '--iv-panel-solid': '1' }, translucent: { '--iv-panel-solid': '0' } },
   rim: { none: { '--iv-rim': '0' }, subtle: { '--iv-rim': '0.5' }, strong: { '--iv-rim': '2.2' } },
@@ -161,7 +170,9 @@ function toWire(p: Preset): Record<WireKey, string> {
 
 function fromWire(w: Record<WireKey, string>): Preset {
   const { style, theme, ...rest } = w;
-  return { ...rest, theme: THEME_ALIASES[style] ?? style, accent: theme, chartColor: w.chartColor === 'theme' ? 'accent' : w.chartColor };
+  // rhea was compact.
+  const density = style === 'rhea' && rest.density === DIAL_DEFAULTS.density ? 'compact' : rest.density;
+  return { ...rest, density, theme: RETIRED_THEMES[style] ?? style, accent: theme, chartColor: w.chartColor === 'theme' ? 'accent' : w.chartColor };
 }
 
 export function encodePreset(p: Preset): string {

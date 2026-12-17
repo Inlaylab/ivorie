@@ -48,6 +48,7 @@ Template-driven and reactive forms work with every control:
 - [Checkbox](docs/checkbox), [Switch](docs/switch) and [Radio Group](docs/radio-group)
 - [Select](docs/select) and [Combobox](docs/combobox)
 - [Input](docs/input), [Slider](docs/slider) and [Input OTP](docs/input-otp)
+- [Number Field](docs/number-field), [Rating](docs/rating) and [Editable](docs/editable)
 
 <!-- demo: switch-reactive-forms -->
 

@@ -12,7 +12,7 @@ import { blockMeta, listBlocks } from '../registry/items.ts';
 import { looksModule } from './looks.ts';
 import { cliPin, packStyles, siteLook, siteStyle } from './site-style.ts';
 import { changelogRss, parseChangelog, splitItems } from './changelog.ts';
-import { DEFAULT_PRESET } from '../../projects/cli/src/preset.ts';
+import { THEMES } from '../registry/themes.ts';
 
 const CONTENT = 'apps/docs/content';
 const OUT = 'apps/docs/src/generated';
@@ -124,10 +124,11 @@ write('apps/docs/public/changelog.xml', changelogRss(releases, SITE));
 // The site theme is the one on <body> in index.html (DEFAULT_THEME in appearance-options.ts names the same).
 const siteStyleName = /<body class="theme-([a-z]+)"/.exec(readFileSync('apps/docs/src/index.html', 'utf8'))?.[1];
 if (!siteStyleName) throw new Error('docs: no theme-<name> class on <body> in apps/docs/src/index.html');
-if (siteStyleName !== DEFAULT_PRESET.theme) throw new Error(`docs: <body> has theme-${siteStyleName}, the default theme is ${DEFAULT_PRESET.theme}`);
+const sitePreset = THEMES[siteStyleName as keyof typeof THEMES];
+if (!sitePreset) throw new Error(`docs: <body> has theme-${siteStyleName}, which is no theme`);
 writeFileSync(join(OUT, 'site-style.css'), siteStyle(siteStyleName));
-// The site's colors: the default preset as `ivorie init` writes it (DOCS_PRESET is THEMES.slate, the same preset).
-writeFileSync(join(OUT, 'site-look.css'), siteLook(DEFAULT_PRESET));
+// The site's colors: its theme's preset as `ivorie init` writes it.
+writeFileSync(join(OUT, 'site-look.css'), siteLook(sitePreset));
 write('apps/docs/src/styles.pack.css', packStyles(readFileSync('apps/docs/src/styles.css', 'utf8'), siteStyleName));
 // Copied commands name the CLI minor: the site can deploy before npm has the release, and an older CLI
 // reads the new flags another way.
@@ -135,7 +136,44 @@ writeFileSync(join(OUT, 'cli.ts'), `${HEADER}export const IVORIE = '${cliPin(JSO
 
 // Blocks: meta and a lazy page loader in blocks.ts; the highlighted files per block in blocks/<name>.ts,
 // so the code loads only on its block page.
-const GROUPS: Record<string, string> = { login: 'Login', signup: 'Sign up', sidebar: 'Sidebar', dashboard: 'Dashboard', stats: 'Data', usage: 'Data', status: 'Data' };
+const GROUPS: Record<string, string> = {
+  login: 'Login',
+  signup: 'Sign up',
+  sidebar: 'Sidebar',
+  dashboard: 'Dashboard',
+  data: 'Data',
+  ai: 'AI',
+  onboarding: 'Onboarding',
+  settings: 'Settings',
+  tables: 'Tables',
+  boards: 'Boards',
+  calendar: 'Calendar',
+  inbox: 'Inbox',
+  files: 'Files',
+  activity: 'Activity',
+  detail: 'Detail',
+  command: 'Command',
+  errors: 'Errors',
+  navbar: 'Navbar',
+  hero: 'Hero',
+  logos: 'Logos',
+  features: 'Features',
+  'how-it-works': 'How it works',
+  code: 'Code',
+  stats: 'Stats',
+  testimonials: 'Testimonials',
+  pricing: 'Pricing',
+  faq: 'FAQ',
+  newsletter: 'Newsletter',
+  cta: 'Call to action',
+  blog: 'Blog',
+  changelog: 'Changelog',
+  contact: 'Contact',
+  team: 'Team',
+  integrations: 'Integrations',
+  waitlist: 'Waitlist',
+  footer: 'Footer',
+};
 const pascal = (name: string) => name.split('-').map((p) => p[0].toUpperCase() + p.slice(1)).join('');
 const blocks = listBlocks();
 mkdirSync(join(OUT, 'blocks'), { recursive: true });
@@ -154,10 +192,11 @@ for (const p of plain) write(`apps/docs/public/docs/${p.slug}.md`, p.md);
 write('apps/docs/public/llms.txt', llmsTxt(plain, blocks.map((b) => ({ name: b.name, ...blockMeta(b) }))));
 
 const blockEntries = blocks.map((b) => {
-  const { title, description } = blockMeta(b);
+  const { title, description, category, tags } = blockMeta(b);
+  if (!GROUPS[category]) throw new Error(`docs: block ${b.name} has category "${category}": add its label to GROUPS in tools/docs/build.ts`);
   return (
     `  {\n    name: '${b.name}',\n    title: ${JSON.stringify(title)},\n    description: ${JSON.stringify(description)},\n` +
-    `    group: '${GROUPS[b.name.split('-')[0]]}',\n` +
+    `    category: '${category}',\n    group: '${GROUPS[category]}',\n    tags: ${JSON.stringify(tags)},\n` +
     `    load: () => import('../../../../projects/blocks/${b.name}/${b.name}').then((m) => m.${pascal(b.name)}),\n` +
     `    files: () => import('./blocks/${b.name}').then((m) => m.default),\n  },`
   );
@@ -165,7 +204,35 @@ const blockEntries = blocks.map((b) => {
 writeFileSync(
   join(OUT, 'blocks.ts'),
   `${HEADER}import type { BlockEntry } from '../app/content/types';\n\n` +
-    `export const BLOCKS: BlockEntry[] = [\n${blockEntries.join('\n')}\n];\n`,
+    `export const BLOCKS: BlockEntry[] = [\n${blockEntries.join('\n')}\n];\n\n` +
+    `/** The categories that have blocks, in GROUPS order: the list on /blocks. */\n` +
+    `export const BLOCK_CATEGORIES = ${JSON.stringify(
+      Object.entries(GROUPS)
+        .filter(([value]) => blocks.some((b) => blockMeta(b).category === value))
+        .map(([value, label]) => ({ value, label })),
+    )};\n`,
+);
+
+// The header's search: every page and block, with its headings and tags as extra words. Loaded on first open.
+const search = [
+  ...pages
+    .filter((p) => !soon.has(p.slug))
+    .map((p) => ({
+      title: p.title,
+      url: `/docs/${p.slug}`,
+      group: p.section === 'component' ? 'Components' : 'Guides',
+      description: p.description,
+      keywords: [p.slug, ...p.toc.map((t) => t.text)],
+    })),
+  ...blocks.map((b) => {
+    const { title, description, category, tags } = blockMeta(b);
+    return { title, url: `/blocks?category=${category}`, group: 'Blocks', description, keywords: [b.name, ...tags] };
+  }),
+];
+writeFileSync(
+  join(OUT, 'search.ts'),
+  `${HEADER}export const SEARCH: { title: string; url: string; group: string; description: string; keywords: string[] }[] = ${JSON.stringify(search)};
+`,
 );
 
 buildRegistry('apps/docs/public/r');

@@ -12,7 +12,7 @@ import { IvToggle } from '@inlaylab/ivorie/toggle';
 ```
 
 ```html
-<button ivToggle aria-label="Toggle bold" [(pressed)]="bold"><svg lucideBold></svg></button>
+<button ivToggle aria-label="Toggle bold" [(pressed)]="bold"><ng-icon [svg]="bold" size="16" /></button>
 ```
 
 ## Examples

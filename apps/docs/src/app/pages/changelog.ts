@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, signal } from '@angular/core';
+import { PageHeader } from '../ui/page-header';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { IvButton } from '@inlaylab/ivorie/button';
+import { IV_BUBBLE_IMPORTS } from '@inlaylab/ivorie/bubble';
+import { IV_PROMPT_INPUT_IMPORTS } from '@inlaylab/ivorie/prompt-input';
+import { IvReasoning } from '@inlaylab/ivorie/reasoning';
+import { IvPlan, type IvPlanStep } from '@inlaylab/ivorie/plan';
+import { IvTool } from '@inlaylab/ivorie/tool';
 import { IvInput } from '@inlaylab/ivorie/input';
 import { IV_SELECT_IMPORTS } from '@inlaylab/ivorie/select';
 import { IvMeter } from '@inlaylab/ivorie/meter';
@@ -13,7 +19,6 @@ import { IvDelta } from '@inlaylab/ivorie/delta';
 import { IV_CHART_IMPORTS, type IvChartConfig } from '@inlaylab/ivorie/chart';
 import { IV_TABLE_IMPORTS } from '@inlaylab/ivorie/table';
 import { CHANGELOG, type ChangelogKind } from '../../generated/changelog';
-import { PAGES } from '../../generated/pages';
 import { IVORIE } from '../../generated/cli';
 import { CopyButton } from '../ui/copy-button';
 import { THEMES, THEME_INFO, type ThemeName } from '../../generated/looks';
@@ -47,57 +52,37 @@ function markHtml(html: string, q: string): string {
 
 /** What comes after the latest release. Keep in step with ROADMAP.md. */
 const NEXT = [
-  { version: '2.0.0', title: 'New themes; legacy themes and 1.x names removed', status: 'Planned' },
+  { version: '3.0.0', title: 'Angular 23', status: 'Planned' },
 ];
 
-/** The changelog: every release from CHANGELOG.md, newest first. Version and date on the left, notes on the right. */
+/** The changelog: every release from CHANGELOG.md, newest first, with a list of versions on the left. */
 @Component({
   selector: 'docs-changelog',
-  imports: [RouterLink, DatePipe, TrustedHtmlPipe, IvButton, IvInput, IV_SELECT_IMPORTS, CopyButton, IvMeter, IvSparkline, IvCalendar, IvSwitch, IvGauge, IvDelta, IV_CHART_IMPORTS, IV_TABLE_IMPORTS],
+  imports: [PageHeader, RouterLink, DatePipe, TrustedHtmlPipe, IV_BUBBLE_IMPORTS, IvReasoning, IvPlan, IvTool, IV_PROMPT_INPUT_IMPORTS, IvButton, IvInput, IV_SELECT_IMPORTS, CopyButton, IvMeter, IvSparkline, IvCalendar, IvSwitch, IvGauge, IvDelta, IV_CHART_IMPORTS, IV_TABLE_IMPORTS],
   providers: [PlaygroundLook],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
-    <div class="docs-rail px-4 py-16 sm:px-8 lg:py-24">
-      <header class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-2xl">
-          <!-- Two tones: the page's job in muted ink, the product in full ink. -->
-          <h1 class="font-display text-muted-foreground text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-medium tracking-[-0.035em]">
-            Product updates. <br class="max-sm:hidden" />What's new in <span class="text-foreground">Ivorie.</span>
-          </h1>
-          <p class="text-muted-foreground mt-5 text-lg text-pretty">
-            What changed in each release of <code class="text-foreground font-mono text-base">&#64;inlaylab/ivorie</code> and the
-            <code class="text-foreground font-mono text-base">ivorie</code> CLI. Both share one version.
-          </p>
-        </div>
+    <div class="docs-rail px-(--docs-gutter) pt-12 md:pt-16">
+      <docs-page-header heading="Changelog" [lead]="lead">
         <!-- A plain link, not the router: the feed is a file next to the pages. -->
-        <a ivButton variant="outline" size="sm" href="changelog.xml" class="self-start lg:self-auto">RSS feed</a>
-      </header>
+        <a actions ivButton variant="outline" href="changelog.xml" class="max-md:h-11 max-md:px-4">RSS feed</a>
+      </docs-page-header>
 
-      <!-- The overview: three numbers from the data, in hairline cells. -->
-      <dl class="mt-12 grid gap-px border bg-(--docs-line) sm:grid-cols-3">
-        @for (st of stats; track st.label) {
-          <div data-testid="overview-stat" class="flex flex-col gap-1 bg-(--docs-ground) px-6 py-5">
-            <dt class="text-muted-foreground font-mono text-xs">{{ st.label }}</dt>
-            <dd class="font-display text-foreground order-first text-3xl font-medium tracking-[-0.03em] tabular-nums">{{ st.value }}</dd>
-          </div>
-        }
-      </dl>
-
-      <div class="mt-14 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-16">
+      <div class="mt-12 lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-16">
         <!-- Every version, always in view on wide screens. Narrow screens scroll the list itself. -->
         <nav aria-label="Releases" class="hidden lg:block">
-          <ul class="sticky top-[calc(var(--header-height)+2rem)] flex flex-col border-l">
+          <ul class="sticky top-[calc(var(--header-height)+1rem)] -ms-3 flex flex-col gap-0.5">
             @for (r of releases; track r.version; let first = $first) {
               <li>
                 <a
                   [routerLink]="[]"
                   [fragment]="anchor(r.version)"
                   [attr.aria-current]="active() === r.version ? 'true' : null"
-                  class="text-muted-foreground hover:text-foreground aria-[current=true]:text-foreground aria-[current=true]:border-(--brand) -ml-px flex items-center gap-2 border-l-2 border-transparent py-1 pl-4 font-mono text-sm tabular-nums transition-colors duration-(--docs-dur)"
+                  class="text-muted-foreground hover:text-foreground hover:bg-muted aria-[current=true]:bg-(--docs-chosen) aria-[current=true]:text-(--docs-on-chosen) flex min-h-8 items-center justify-between gap-2 rounded-(--docs-radius) px-3 text-sm tabular-nums transition-colors duration-(--docs-dur)"
                   >{{ r.version }}
                   @if (first) {
-                    <span class="bg-primary text-primary-foreground rounded px-1.5 font-sans text-[0.6875rem] font-medium">Latest</span>
+                    <span>Latest</span>
                   }
                 </a>
               </li>
@@ -108,18 +93,18 @@ const NEXT = [
         <div class="min-w-0">
           <!-- Kinds, a search and your version: three ways to read only what you need. -->
           <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
-            <div role="radiogroup" aria-label="Show" class="docs-pane no-scrollbar flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full p-1">
+            <div role="radiogroup" aria-label="Show" class="docs-seg flex w-fit max-sm:w-full max-sm:justify-between">
               @for (k of kinds; track k.value) {
-                <label [class]="pill">
+                <label>
                   <input type="radio" class="sr-only" name="changelog-kind" [value]="k.value" [checked]="kind() === k.value" (change)="kind.set(k.value)" />
                   {{ k.label }}
                 </label>
               }
             </div>
-            <input ivInput type="search" class="md:w-56" placeholder="Search notes" aria-label="Search notes" [value]="query()" (input)="query.set($any($event.target).value)" />
+            <input ivInput type="search" class="max-md:h-11 md:w-56" placeholder="Search notes" aria-label="Search notes" [value]="query()" (input)="query.set($any($event.target).value)" />
             <iv-select data-testid="since" [(value)]="since" placeholder="I'm on…">
-              <iv-select-trigger class="w-full md:w-36" aria-label="The version you use" />
-              <iv-select-content>
+              <iv-select-trigger class="w-full max-md:!h-11 md:w-36" aria-label="The version you use" />
+              <iv-select-content class="docs-chrome">
                 @for (v of older; track v) {
                   <iv-select-item [value]="v">{{ v }}</iv-select-item>
                 }
@@ -129,41 +114,40 @@ const NEXT = [
 
           @if (since(); as from) {
             <!-- Everything since your version, Changed first: an upgrade guide in one card. -->
-            <section data-testid="digest" aria-labelledby="digest-title" class="docs-pane mt-8 p-6">
+            <section data-testid="digest" aria-labelledby="digest-title" class="docs-field mt-8 rounded-(--docs-radius) p-6 md:p-8">
               <div class="flex items-start justify-between gap-4">
                 <div>
-                  <h2 id="digest-title" class="font-display text-foreground text-2xl font-medium tracking-[-0.02em]">Upgrading from {{ from }}</h2>
-                  <p class="text-muted-foreground mt-1 text-sm">{{ behind() }} {{ behind() === 1 ? 'release' : 'releases' }} since. Read Changed first.</p>
+                  <h2 id="digest-title" class="docs-section-title">Upgrading from {{ from }}</h2>
+                  <p class="text-muted-foreground mt-4">{{ behind() }} {{ behind() === 1 ? 'release' : 'releases' }} since. Read Changed first.</p>
                 </div>
                 <button ivButton type="button" variant="ghost" size="sm" (click)="since.set(null)">Close</button>
               </div>
               <!-- Changed is open: it is what to act on. The rest folds, with its count, so the card stays short. -->
               @for (g of digest(); track g.kind) {
-                <details [attr.data-kind]="g.kind" class="group mt-5" [open]="g.kind === 'changed'">
-                  <summary class="text-foreground flex cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
-                    <span class="size-2 shrink-0 rounded-[2px]" [class]="marks[g.kind]" aria-hidden="true"></span>
+                <details [attr.data-kind]="g.kind" class="group mt-6" [open]="g.kind === 'changed'">
+                  <summary class="text-foreground flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold md:min-h-8 [&::-webkit-details-marker]:hidden">
                     {{ g.label }}
                     <span class="text-muted-foreground font-normal tabular-nums">{{ g.notes.length }}</span>
-                    <svg class="text-muted-foreground size-3.5 transition-transform duration-(--docs-dur) group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                    <svg class="text-muted-foreground size-4 transition-transform duration-(--docs-dur) group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
                   </summary>
                   <ul class="docs-prose docs-changelog-notes prose dark:prose-invert mt-2 max-w-[70ch]">
                     @for (n of g.notes; track $index) {
                       <li>
-                        <span data-testid="digest-version" class="text-muted-foreground mr-1.5 rounded border px-1.5 py-px font-mono text-xs tabular-nums">{{ n.version }}</span>
+                        <span data-testid="digest-version" class="mr-2 font-bold tabular-nums">{{ n.version }}</span>
                         <span [innerHTML]="n.html | trustedHtml"></span>
                       </li>
                     }
                   </ul>
                 </details>
               }
-              <div class="mt-6 flex flex-col gap-2 border-t pt-5 text-sm">
-                <p class="text-muted-foreground">Installed the package:</p>
-                <div data-testid="digest-command" class="docs-pane flex max-w-md items-center gap-3 py-1 pr-1 pl-4 font-mono text-[0.8125rem]">
+              <div class="mt-8 flex flex-col gap-2">
+                <p>Installed the package:</p>
+                <div data-testid="digest-command" class="docs-pane flex max-w-md items-center gap-3 rounded-(--docs-radius) py-1 pr-1 pl-4 font-mono text-sm">
                   <span class="min-w-0 flex-1 truncate">{{ npmCommand }}</span>
                   <docs-copy-button [text]="npmCommand" [label]="'Copy ' + npmCommand" />
                 </div>
-                <p class="text-muted-foreground mt-2">Copied the source: add each part again. This replaces your edits to it.</p>
-                <div data-testid="digest-command" class="docs-pane flex max-w-md items-center gap-3 py-1 pr-1 pl-4 font-mono text-[0.8125rem]">
+                <p class="mt-4">Copied the source: add each part again. This replaces your edits to it.</p>
+                <div data-testid="digest-command" class="docs-pane flex max-w-md items-center gap-3 rounded-(--docs-radius) py-1 pr-1 pl-4 font-mono text-sm">
                   <span class="min-w-0 flex-1 truncate">{{ addCommand }}</span>
                   <docs-copy-button [text]="addCommand" [label]="'Copy ' + addCommand" />
                 </div>
@@ -172,60 +156,76 @@ const NEXT = [
           }
 
           @if (!shown().length) {
-            <div data-testid="no-match" class="flex flex-col items-center gap-4 py-20 text-center">
+            <div data-testid="no-match" class="docs-pane mt-8 flex flex-col items-start gap-4 rounded-(--docs-radius) p-8">
               <p class="text-foreground">No notes match "{{ query() }}".</p>
-              <button ivButton type="button" variant="outline" size="sm" (click)="query.set('')">Clear search</button>
+              <button ivButton type="button" variant="outline" (click)="query.set('')">Clear search</button>
             </div>
           }
 
-          <!-- The timeline: one hairline down the left, a node per release; the latest node in the accent. -->
-          <div data-testid="timeline" class="relative mt-12 before:absolute before:top-2 before:bottom-0 before:left-[7px] before:w-px before:bg-(--docs-line)">
-          @for (r of shown(); track r.version; let first = $first) {
-            <article [attr.data-version]="r.version" class="relative pb-20 pl-10 last:pb-0">
-              <span
-                data-testid="node"
-                class="absolute top-1 left-0 size-4 rounded-full border-4 border-(--docs-ground) ring-1 ring-(--docs-line)"
-                [class]="r.version === latest ? 'bg-(--brand)' : 'bg-foreground'"
-                aria-hidden="true"
-              ></span>
-              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <span class="text-foreground font-mono text-sm font-medium tabular-nums">v{{ r.version }}</span>
-                <time class="text-muted-foreground font-mono text-xs tracking-[0.08em] uppercase" [attr.datetime]="r.date">{{ r.date | date: 'MMMM d, y' }}</time>
-              </div>
-              <h2 class="group font-display text-foreground mt-3 scroll-mt-24 text-2xl font-medium tracking-[-0.03em] text-balance md:text-3xl" [id]="anchor(r.version)">
-                {{ r.title }}
-                <a
-                  data-testid="permalink"
-                  [routerLink]="[]"
-                  [fragment]="anchor(r.version)"
-                  [attr.aria-label]="'Link to ' + r.version"
-                  class="text-muted-foreground hover:text-foreground ml-1 font-normal opacity-0 transition-opacity duration-(--docs-dur) group-hover:opacity-100 focus-visible:opacity-100"
-                  >#</a
-                >
+          <div data-testid="releases" class="mt-16 flex flex-col gap-20 md:gap-32">
+          @for (r of shown(); track r.version) {
+            <article [attr.data-version]="r.version">
+              <h2 class="group scroll-mt-24" [id]="anchor(r.version)">
+                <span class="docs-title block">
+                  {{ r.version }}
+                  <a
+                    data-testid="permalink"
+                    [routerLink]="[]"
+                    [fragment]="anchor(r.version)"
+                    [attr.aria-label]="'Link to ' + r.version"
+                    class="text-muted-foreground hover:text-(--brand) opacity-0 transition-opacity duration-(--docs-dur) group-hover:opacity-100 focus-visible:opacity-100"
+                    >#</a
+                  >
+                </span>
               </h2>
+              <!-- Not in the heading: a headline has one weight. -->
+              <p data-testid="release-title" class="text-foreground mt-2 max-w-[48ch] font-bold text-pretty">{{ r.title }}</p>
+              <time class="text-muted-foreground mt-4 block" [attr.datetime]="r.date">{{ r.date | date: 'MMMM d, y' }}</time>
               @if (kind() === 'all' && !query()) {
+                  @if (r.version === '2.0.0') {
+                    <!-- 2.0.0 leads with agents: one turn built from the new parts, and what else shipped. Inert: a picture. -->
+                    <div data-testid="release-visual" class="docs-preview docs-demo theme-nacre mt-8 grid gap-2 rounded-(--docs-radius) p-2 text-sm md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]" inert>
+                      <div class="flex min-w-0 flex-col gap-4 bg-card rounded-md p-5">
+                        <iv-bubble align="end"><iv-bubble-content>Why does the build fail only on Windows?</iv-bubble-content></iv-bubble>
+                        <iv-reasoning [duration]="6" />
+                        <iv-plan [steps]="planSteps" />
+                        <iv-tool name="run_command" kind="terminal" status="approval" args="npm test" />
+                        <form ivPromptInput>
+                          <textarea ivPromptInputTextarea placeholder="Reply to Acme Assistant"></textarea>
+                          <iv-prompt-input-toolbar><iv-prompt-input-tools><button ivPromptInputAttach></button></iv-prompt-input-tools><button ivPromptInputSubmit></button></iv-prompt-input-toolbar>
+                        </form>
+                      </div>
+                      <dl class="flex flex-col gap-2">
+                        @for (f of chatParts; track f.name) {
+                          <div class="min-w-0 bg-card rounded-md px-5 py-4 last:flex-1">
+                            <dt class="text-foreground font-mono text-sm break-words">{{ f.name }}</dt>
+                            <dd class="text-muted-foreground mt-1">{{ f.text }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </div>
+                  }
                   @if (r.version === '1.7.0') {
                     <!-- 1.7.0 is for AI tools: one request, the three MCP calls it takes, and the component that lands. Inert: a picture. -->
-                    <div data-testid="release-visual" class="mt-5 grid gap-px border bg-(--docs-line) text-sm md:grid-cols-[minmax(0,1fr)_auto]" inert>
-                      <div class="flex min-w-0 flex-col justify-center gap-5 bg-(--docs-pane-solid) p-5">
+                    <div data-testid="release-visual" class="docs-preview docs-demo theme-nacre mt-8 grid gap-2 rounded-(--docs-radius) p-2 text-sm md:grid-cols-[minmax(0,1fr)_auto]" inert>
+                      <div class="flex min-w-0 flex-col justify-center gap-5 bg-card rounded-md p-5">
                         <p class="bg-muted text-foreground w-fit max-w-full self-end rounded-2xl rounded-br-sm px-4 py-2">Add a calendar to the booking page</p>
-                        <ol class="flex flex-col">
+                        <ol class="flex flex-col gap-4">
                           @for (c of mcpCalls; track c.tool) {
-                            <li [attr.data-tool]="c.tool" class="relative flex flex-col gap-0.5 pb-4 pl-7 before:absolute before:top-4 before:bottom-0 before:left-[5px] before:w-px before:bg-(--docs-line) last:pb-0 last:before:hidden">
-                              <span class="absolute top-1 left-0 size-[11px] rounded-full border-2 border-(--brand)" aria-hidden="true"></span>
-                              <code class="text-foreground font-mono text-[0.8125rem] break-words">{{ c.tool }}</code>
+                            <li [attr.data-tool]="c.tool" class="flex flex-col gap-0.5">
+                              <code class="text-foreground font-mono text-sm break-words">{{ c.tool }}</code>
                               <span class="text-muted-foreground">{{ c.text }}</span>
                             </li>
                           }
                         </ol>
                       </div>
-                      <div class="flex items-center justify-center bg-(--docs-pane-solid) p-5">
+                      <div class="flex items-center justify-center bg-card rounded-md p-5">
                         <iv-calendar class="rounded-lg border" [selected]="releaseDay" [defaultMonth]="releaseDay" />
                       </div>
-                      <dl class="grid gap-px sm:grid-cols-3 md:col-span-2">
+                      <dl class="grid gap-2 sm:grid-cols-3 md:col-span-2">
                         @for (f of aiFiles; track f.name) {
-                          <div class="min-w-0 bg-(--docs-pane-solid) px-5 py-4">
-                            <dt class="text-foreground font-mono text-[0.8125rem] break-words">{{ f.name }}</dt>
+                          <div class="min-w-0 bg-card rounded-md px-5 py-4">
+                            <dt class="text-foreground font-mono text-sm break-words">{{ f.name }}</dt>
                             <dd class="text-muted-foreground mt-1">{{ f.text }}</dd>
                           </div>
                         }
@@ -234,12 +234,12 @@ const NEXT = [
                   }
                   @if (r.version === '1.6.0') {
                     <!-- Real parts from this release: the same two controls in four themes, then the rich parts. Inert: a picture, not controls. -->
-                    <div data-testid="release-visual" class="mt-5 grid gap-px border bg-(--docs-line) text-sm" inert>
-                      <div class="grid grid-cols-2 gap-px lg:grid-cols-4">
+                    <div data-testid="release-visual" class="docs-preview docs-demo theme-nacre mt-8 grid gap-2 rounded-(--docs-radius) p-2 text-sm" inert>
+                      <div class="grid grid-cols-2 gap-2 lg:grid-cols-4">
                         @for (t of themed(); track t.name) {
                           <div
                             [attr.data-theme]="t.name"
-                            class="docs-preview bg-background text-foreground flex min-w-0 flex-col items-center gap-4 px-3 py-5"
+                            class="docs-preview bg-background text-foreground flex min-w-0 flex-col items-center gap-4 rounded-md px-3 py-6"
                             [class]="'theme-' + t.name + (t.name === siteTheme ? '' : ' docs-other')"
                             [style]="t.vars"
                           >
@@ -247,18 +247,18 @@ const NEXT = [
                               <button ivButton type="button" size="sm">Save</button>
                               <iv-switch [checked]="true" [aria-label]="'Notifications, ' + t.label" />
                             </div>
-                            <span class="text-muted-foreground text-xs">{{ t.label }}</span>
+                            <span class="text-muted-foreground text-sm">{{ t.label }}</span>
                           </div>
                         }
                       </div>
-                      <div class="grid gap-px sm:grid-cols-3">
-                        <div class="flex flex-col justify-center bg-(--docs-pane-solid) p-5">
+                      <div class="grid gap-2 sm:grid-cols-3">
+                        <div class="flex flex-col justify-center bg-card rounded-md p-5">
                           <iv-meter [value]="68" label="Storage" valueText="68 of 100 GB" />
                         </div>
-                        <div class="flex items-center justify-center bg-(--docs-pane-solid) p-5">
+                        <div class="flex items-center justify-center bg-card rounded-md p-5">
                           <iv-gauge class="w-32" [value]="99.2" [min]="95" valueText="99.2%" caption="Uptime" label="Uptime" />
                         </div>
-                        <div class="flex flex-col justify-center gap-2 bg-(--docs-pane-solid) p-5">
+                        <div class="flex flex-col justify-center gap-2 bg-card rounded-md p-5">
                           <span class="text-muted-foreground">Signups</span>
                           <span class="text-foreground flex items-center gap-2 text-2xl font-medium tabular-nums">1,204 <iv-delta [value]="12" /></span>
                           <svg ivSparkline [data]="trend" type="area" class="h-8 w-full"></svg>
@@ -268,8 +268,8 @@ const NEXT = [
                   }
                   @if (r.version === '1.5.0') {
                     <!-- Charts arrived in 1.5.0: three live kinds in the site's colors. Inert: a picture, not controls. -->
-                    <div data-testid="release-visual" class="mt-5 grid gap-px border bg-(--docs-line) text-sm md:grid-cols-3" inert>
-                      <div class="min-w-0 bg-(--docs-pane-solid) p-5">
+                    <div data-testid="release-visual" class="docs-preview docs-demo theme-nacre mt-8 grid gap-2 rounded-(--docs-radius) p-2 text-sm md:grid-cols-3" inert>
+                      <div class="min-w-0 bg-card rounded-md p-5">
                         <p class="text-foreground font-medium">Deploys</p>
                         <iv-chart [config]="chartConfig" class="mt-3 h-40 w-full">
                           <svg ivBarChart [data]="chartData">
@@ -279,7 +279,7 @@ const NEXT = [
                           </svg>
                         </iv-chart>
                       </div>
-                      <div class="min-w-0 bg-(--docs-pane-solid) p-5">
+                      <div class="min-w-0 bg-card rounded-md p-5">
                         <p class="text-foreground font-medium">Response time, ms</p>
                         <iv-chart [config]="areaConfig" class="mt-3 h-40 w-full">
                           <svg ivAreaChart [data]="areaData" [margin]="{ left: 12, right: 12 }">
@@ -289,7 +289,7 @@ const NEXT = [
                           </svg>
                         </iv-chart>
                       </div>
-                      <div class="min-w-0 bg-(--docs-pane-solid) p-5">
+                      <div class="min-w-0 bg-card rounded-md p-5">
                         <p class="text-foreground font-medium">Traffic</p>
                         <iv-chart [config]="pieConfig" class="mt-3 h-40 w-full">
                           <svg ivPieChart>
@@ -302,7 +302,7 @@ const NEXT = [
                   }
                   @if (r.version === '1.4.0') {
                     <!-- Blocks arrived in 1.4.0: the first of each kind, as the CLI names them. -->
-                    <div data-testid="release-visual" class="docs-pane mt-5 p-2" inert>
+                    <div data-testid="release-visual" class="docs-preview docs-demo theme-nacre mt-8 grid gap-2 rounded-(--docs-radius) p-2 text-sm" inert>
                       <iv-table>
                         <thead ivTableHeader>
                           <tr ivTableRow>
@@ -324,15 +324,20 @@ const NEXT = [
                     </div>
                   }
               }
-              <!-- Changed first, boxed: what to do before upgrading. Then New, Improvements, Fixes; the mark's color says the kind. -->
-              <div data-testid="groups" class="mt-8 grid gap-8 sm:grid-cols-2">
+              <!-- Changed first, marked: what to do before upgrading. Then New, Improvements, Fixes. -->
+              <div data-testid="groups" class="mt-8 grid gap-x-16 gap-y-8 sm:grid-cols-2">
                 @for (s of r.sections; track s.kind) {
-                  <div [attr.data-kind]="s.kind" [class]="s.kind === 'changed' ? 'border border-amber-500/40 bg-amber-500/[0.06] p-4 sm:col-span-2' : 'min-w-0'">
-                    <h3 [id]="sectionId(r.version, s.kind)" class="text-foreground flex items-center gap-2 text-sm font-medium">
-                      <span class="size-2 shrink-0 rounded-[2px]" [class]="marks[s.kind]" aria-hidden="true"></span>
+                  <div
+                    [attr.data-kind]="s.kind"
+                    [class]="s.kind === 'changed' || s.items.length > 6 ? 'min-w-0 sm:col-span-2' : 'min-w-0'"
+                  >
+                    <h3 [id]="sectionId(r.version, s.kind)" class="w-fit font-bold" [class]="s.kind === 'changed' ? 'docs-chosen -ms-2 rounded-(--docs-radius) px-2 py-1' : ''">
                       {{ s.kind === 'changed' ? 'Before you upgrade' : s.label }}
                     </h3>
-                    <ul class="docs-prose docs-changelog-notes prose dark:prose-invert mt-2">
+                    <ul
+                      class="docs-prose docs-changelog-notes prose dark:prose-invert mt-2"
+                      [class]="s.kind !== 'changed' && s.items.length > 6 ? 'max-w-none gap-x-16 md:columns-2 *:break-inside-avoid' : ''"
+                    >
                       @for (item of s.items; track $index) {
                         <li [innerHTML]="item | trustedHtml"></li>
                       }
@@ -346,17 +351,14 @@ const NEXT = [
         </div>
       </div>
 
-      <!-- What comes next closes the page: one hairline cell per planned release. -->
-      <section aria-labelledby="next-title" class="mt-24">
-        <h2 id="next-title" class="font-display text-foreground text-3xl font-medium tracking-[-0.03em]">Up next</h2>
-        <ul data-testid="next" class="mt-6 grid gap-px border bg-(--docs-line) md:grid-cols-2">
+      <!-- What comes next closes the page, in line with the releases. -->
+      <section aria-labelledby="next-title" class="mt-20 md:mt-32 lg:ps-[14rem]">
+        <h2 id="next-title" class="docs-section-title">Up next</h2>
+        <ul data-testid="next" class="mt-6 flex flex-col gap-6">
           @for (n of next; track n.version) {
-            <li [attr.data-version]="n.version" class="flex flex-col gap-10 bg-(--docs-ground) p-6">
-              <div class="flex items-center justify-between font-mono text-xs">
-                <span class="text-foreground tabular-nums">v{{ n.version }}</span>
-                <span class="text-muted-foreground tracking-[0.08em] uppercase">{{ n.status }}</span>
-              </div>
-              <p class="font-display text-foreground text-lg font-medium tracking-[-0.02em] text-pretty">{{ n.title }}</p>
+            <li [attr.data-version]="n.version">
+              <span class="docs-title block">{{ n.version }}</span>
+              <span class="mt-2 block">{{ n.title }}. {{ n.status }}.</span>
             </li>
           }
         </ul>
@@ -367,20 +369,9 @@ const NEXT = [
 export default class ChangelogPage {
   protected readonly releases = CHANGELOG;
   protected readonly latest = CHANGELOG[0].version;
-  protected readonly stats = [
-    { value: String(CHANGELOG.length), label: 'Releases' },
-    { value: String(PAGES.filter((p) => p.section === 'component').length), label: 'Components' },
-    { value: `v${CHANGELOG[0].version}`, label: 'Latest' },
-  ];
+  protected readonly lead = `What changed in each release of @inlaylab/ivorie and the ivorie CLI. Both share one version. ${CHANGELOG.length} releases so far, the latest is ${CHANGELOG[0].version}.`;
   protected readonly next = NEXT;
   protected readonly siteTheme = DEFAULT_THEME;
-  /** One color per kind, literal classes so Tailwind finds them. */
-  protected readonly marks: Record<string, string> = {
-    new: 'bg-primary',
-    changed: 'bg-amber-500',
-    improvements: 'bg-emerald-500',
-    fixes: 'bg-muted-foreground',
-  };
   protected sectionId(version: string, kind: string): string {
     return `${this.anchor(version)}-${kind}`;
   }
@@ -411,6 +402,8 @@ export default class ChangelogPage {
     return this.releases
       .map((r) => ({
         ...r,
+        // A title is plain text here: its code marks go.
+        title: r.title.replaceAll('`', ''),
         sections: [...r.sections]
           .filter((s) => k === 'all' || s.kind === k)
           .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind))
@@ -430,8 +423,17 @@ export default class ChangelogPage {
       notes: newer.flatMap((r) => r.sections.filter((s) => s.kind === kind).flatMap((s) => s.items.map((html) => ({ version: r.version, html })))),
     })).filter((g) => g.notes.length);
   });
-  protected readonly pill =
-    'has-checked:bg-primary has-checked:text-primary-foreground text-muted-foreground hover:text-foreground has-focus-visible:outline-ring relative shrink-0 cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors duration-(--docs-dur) has-focus-visible:outline-2';
+  protected readonly planSteps: IvPlanStep[] = [
+    { title: 'Read the path helpers', status: 'done' },
+    { title: 'Join paths with path.join', status: 'done' },
+    { title: 'Run the tests', status: 'running' },
+  ];
+  protected readonly chatParts = [
+    { name: 'ivorie create my-chat', text: 'With --template ai-chat: a whole chat app.' },
+    { name: 'reasoning, plan, tool', text: 'What the agent thinks, plans and runs.' },
+    { name: 'prompt-input, response', text: 'Attachments, Stop and streamed Markdown.' },
+    { name: 'theme-nacre.css', text: 'A new theme: flat panes, ink buttons.' },
+  ];
   protected readonly mcpCalls = [
     { tool: 'list_components', text: 'Finds calendar in the list of components and blocks' },
     { tool: 'get_component_docs', text: "Reads its docs with your app's imports and prefix" },
@@ -497,7 +499,9 @@ export default class ChangelogPage {
         (entries) => {
           const hit = entries.find((e) => e.isIntersecting);
           const version = hit?.target.getAttribute('data-version');
-          if (version) this.active.set(version);
+          if (version) return this.active.set(version);
+          // A jump to the top leaves nothing in the band: the first release is still below it.
+          if ((host.querySelector('article')?.getBoundingClientRect().top ?? 0) > window.innerHeight * 0.3) this.active.set(this.latest);
         },
         { rootMargin: '-20% 0px -70% 0px' },
       );

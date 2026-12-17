@@ -104,3 +104,30 @@ describe('IvToggleGroup', () => {
     await expect(fixture.nativeElement).toHaveNoViolations()
   })
 })
+
+@Component({
+  imports: [IV_TOGGLE_GROUP_IMPORTS],
+  template: `
+    <iv-toggle-group aria-label="Range" value="30d" [deselectable]="false">
+      @for (range of ranges; track range) {
+        <button ivToggleGroupItem [value]="range">{{ range }}</button>
+      }
+    </iv-toggle-group>
+  `,
+})
+class LoopHost {
+  ranges = ['7d', '30d']
+}
+
+describe('Toggle group filter', () => {
+  it('renders items from @for and keeps one pressed', async () => {
+    const { fixture, items } = await setup(LoopHost)
+    expect(items.map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'true'])
+    items[1].click()
+    await fixture.whenStable()
+    expect(items[1].getAttribute('aria-checked')).toBe('true')
+    items[0].click()
+    await fixture.whenStable()
+    expect(items.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false'])
+  })
+})

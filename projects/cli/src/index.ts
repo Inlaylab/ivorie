@@ -4,7 +4,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parseArgs, type ParseArgsConfig } from 'node:util';
 import { runAdd } from './commands/add.ts';
 import { runApply } from './commands/apply.ts';
+import { runCreate } from './commands/create.ts';
+import { diffOutput, runDiff } from './commands/diff.ts';
 import { runInit } from './commands/init.ts';
+import { listLines, runList } from './commands/list.ts';
 import { runMigrate } from './commands/migrate.ts';
 import { runMigrateIcons } from './commands/migrate-icons.ts';
 import { printReport, red } from './log.ts';
@@ -12,10 +15,13 @@ import { printReport, red } from './log.ts';
 const HELP = `Usage: ivorie <command> [options]
 
 Commands:
+  create <dir>       Make a new app from a template: --template ai-chat (default), dashboard or landing
   init               Set up the theme and components.json in an Angular 22 app
   add <names...>     Copy components into your app (add --all for every one)
+  list               List the components and blocks
+  diff [name]        Show how your copy differs from the registry (no name: list the items with updates)
   apply <theme>      Change the theme: a theme name (glass, bento, …) or an ivp1_ code from the playground
-  migrate [paths...] Update code written for the old ui-* components (default: src)
+  migrate [paths...] Update code written for Ivorie 1.x or the old ui-* components (default: src)
   migrate icons --from <lib> --to <lib> [paths...]
                      Rename your @ng-icons icons to another library (default: src)
   mcp                Start the MCP server for AI tools (Claude Code, Cursor, VS Code)
@@ -31,8 +37,8 @@ init options:
   --project <name>      App in angular.json (needed when there are several)
   --path <dir>          Where components go (default: src/app/ui)
   --prefix <prefix>     Selector prefix (default: iv)
-  --theme <name|code>   A theme or an ivp1_ code (default: slate). Themes: slate, glass,
-                        bento, midnight, clay, mono, tint, nova, luma, mira, sera.
+  --theme <name|code>   A theme or an ivp1_ code (default: nacre). Themes: nacre, slate,
+                        frame, glass, bento, clay, mono, tint.
                         Each brings its own defaults; the options below change them.
   --accent <name>       Accent color over the base color (base = none; blue, rose, emerald, …)
   --base-color <name>   Base color (neutral, zinc, stone, …)
@@ -51,6 +57,12 @@ apply options:
 add options:
   --overwrite           Replace files you changed
   --all                 Add every component
+
+list options:
+  --type <type>         component or block
+  --category <name>     Blocks of one category, for example ai, login or pricing. A wrong name lists them all
+  --tag <tag>           Blocks with this tag
+  --json                Print JSON
 
 migrate options:
   --rename-map <file>   Use another rename map
@@ -72,9 +84,6 @@ const OPTIONS = {
     prefix: { type: 'string' },
     theme: { type: 'string' },
     accent: { type: 'string' },
-    // 1.5 names, kept until 2.0: --preset is --theme, --style swaps only the theme CSS.
-    preset: { type: 'string' },
-    style: { type: 'string' },
     'base-color': { type: 'string' },
     font: { type: 'string' },
     'font-heading': { type: 'string' },
@@ -86,8 +95,19 @@ const OPTIONS = {
     yes: { type: 'boolean', short: 'y' },
   },
   apply: { ...common, project: { type: 'string' } },
+  create: { registry: { type: 'string' }, 'skip-install': { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, template: { type: 'string' } },
   add: { ...common, overwrite: { type: 'boolean' }, all: { type: 'boolean' } },
+  list: {
+    registry: { type: 'string' },
+    help: { type: 'boolean', short: 'h' },
+    type: { type: 'string' },
+    category: { type: 'string' },
+    tag: { type: 'string' },
+    json: { type: 'boolean' },
+  },
+  diff: { registry: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
   migrate: {
+    registry: { type: 'string' },
     'dry-run': { type: 'boolean' },
     'rename-map': { type: 'string' },
     from: { type: 'string' },
@@ -136,6 +156,17 @@ async function main(argv: string[]): Promise<number | null> {
     runMcp(cwd, version(), v['registry'] as string | undefined);
     return null;
   }
+  if (command === 'list') {
+    const str = (key: string) => v[key] as string | undefined;
+    const items = await runList({ cwd, registry: str('registry'), type: str('type'), category: str('category'), tag: str('tag') });
+    console.log(v['json'] ? JSON.stringify(items, null, 2) : listLines(items).join('\n'));
+    return 0;
+  }
+  if (command === 'diff') {
+    const diffs = await runDiff(positionals[0], { cwd, registry: v['registry'] as string | undefined });
+    console.log(diffOutput(diffs, positionals[0]).join('\n'));
+    return 0;
+  }
   const dryRun = v['dry-run'] === true;
   const common = { cwd, dryRun, registry: v['registry'] as string | undefined, skipInstall: v['skip-install'] === true };
 
@@ -147,8 +178,6 @@ async function main(argv: string[]): Promise<number | null> {
       prefix: v['prefix'] as string | undefined,
       theme: v['theme'] as string | undefined,
       accent: v['accent'] as string | undefined,
-      preset: v['preset'] as string | undefined,
-      style: v['style'] as string | undefined,
       baseColor: v['base-color'] as string | undefined,
       font: v['font'] as string | undefined,
       fontHeading: v['font-heading'] as string | undefined,
@@ -160,6 +189,9 @@ async function main(argv: string[]): Promise<number | null> {
       yes: v['yes'] === true,
     });
     printReport(r, dryRun);
+  } else if (command === 'create') {
+    const r = await runCreate(positionals[0], { ...common, template: v['template'] as string | undefined });
+    printReport(r, dryRun);
   } else if (command === 'apply') {
     const r = await runApply(positionals[0], { ...common, project: v['project'] as string | undefined });
     printReport(r, dryRun);
@@ -170,7 +202,7 @@ async function main(argv: string[]): Promise<number | null> {
     const r = await runMigrateIcons(positionals.slice(1), { cwd, dryRun, from: v['from'] as string | undefined, to: v['to'] as string | undefined });
     printReport(r, dryRun);
   } else {
-    const r = await runMigrate(positionals, { cwd, dryRun, renameMap: v['rename-map'] as string | undefined });
+    const r = await runMigrate(positionals, { cwd, dryRun, registry: v['registry'] as string | undefined, renameMap: v['rename-map'] as string | undefined });
     printReport(r, dryRun);
   }
   return 0;

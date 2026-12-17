@@ -15,7 +15,7 @@
   },
   "dark": {
     "--primary": "oklch(0.768 0.233 130.85)",
-    "--primary-foreground": "oklch(0.405 0.101 131.063)",
+    "--primary-foreground": "oklch(0.274 0.072 132.109)",
     "--secondary": "oklch(0.274 0.006 286.033)",
     "--secondary-foreground": "oklch(0.985 0 0)",
     "--chart-1": "oklch(0.897 0.196 126.665)",

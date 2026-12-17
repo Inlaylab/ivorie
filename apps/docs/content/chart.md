@@ -1,13 +1,13 @@
 ---
 title: Chart
-description: SVG charts built from small parts. Line, area, bar, pie, radar and radial.
+description: SVG charts built from small parts. Line, area, bar, scatter, funnel, pie, radar, radial and heatmap.
 section: component
 entry: '@inlaylab/ivorie/chart'
 ---
 
 Charts are made of parts: a container, a chart root, then grid, axes, series, tooltip and legend. You add only the parts you need. The parts and their inputs follow [Recharts](https://recharts.org), so shadcn's chart examples port almost line by line.
 
-Browse ready-made cards in [Area Charts](docs/charts-area), [Bar Charts](docs/charts-bar), [Line Charts](docs/charts-line), [Pie Charts](docs/charts-pie), [Radar Charts](docs/charts-radar), [Radial Charts](docs/charts-radial) and [Tooltips](docs/charts-tooltip).
+Browse ready-made cards in [Area Charts](docs/charts-area), [Bar Charts](docs/charts-bar), [Line Charts](docs/charts-line), [Scatter Charts](docs/charts-scatter), [Funnel Charts](docs/charts-funnel), [Pie Charts](docs/charts-pie), [Radar Charts](docs/charts-radar), [Radial Charts](docs/charts-radial), [Heatmaps](docs/charts-heatmap) and [Tooltips](docs/charts-tooltip).
 
 ## Usage
 
@@ -275,6 +275,10 @@ Every part also accepts `class`. Boolean inputs take a bare attribute, like shad
 | `tickCount` | `number` | `5` | Number axis. About how many value ticks; the grid follows it. |
 | `height` | `number` | `30` | X only. Space for the labels. |
 | `width` | `number` | `60` | Y only. Space for the labels. |
+| `yAxisId` | `string` | `''` | Y only. A second value scale for the series with the same `yAxisId`. |
+| `orientation` | `'left' \| 'right'` | `'left'` | Y only. The side of the plot. |
+
+With two scales, both get the `tickCount` of the main axis (the one with no `yAxisId`), so their ticks meet the same grid lines. A vertical bar chart has one scale. Example: [Bar and line](docs/charts-bar).
 
 ### g[ivCartesianGrid]
 
@@ -296,6 +300,7 @@ Every part also accepts `class`. Boolean inputs take a bare attribute, like shad
 | `fill` | `string` | series color | Area only. |
 | `fillOpacity` | `number` | `0.6` | Area only, as in Recharts. |
 | `stackId` | `string` | — | Area only. Areas with the same id stack, in markup order. |
+| `yAxisId` | `string` | `''` | Draws on the scale of the `g[ivYAxis]` with this id. |
 
 ### g[ivBar]
 
@@ -306,6 +311,44 @@ Every part also accepts `class`. Boolean inputs take a bare attribute, like shad
 | `radius` | `number \| [number, number, number, number]` | `0` | Corner radius, or `[topLeft, topRight, bottomRight, bottomLeft]`. The top is the bar's tip. |
 | `fill` | `string` | series color | Bar color. |
 | `activeIndex` | `number` | — | The highlighted bar (`data-active`, or the `ivActiveShape` template). Default: the bars under the cursor. |
+| `yAxisId` | `string` | `''` | Draws on the scale of the `g[ivYAxis]` with this id. |
+
+### svg[ivScatterChart]
+
+A point per row, at two numbers. It takes the grid, both axes, the tooltip and the legend. Both axes start at 0 or below. `tickFormatter` and `tickCount` work on both.
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `xKey` | `string` | required | Row key of the number along X. |
+| `yKey` | `string` | required | Row key of the number along Y. A row without both numbers is left out. |
+| `sizeKey` | `string` | — | Row key of a third number. The area of a point follows it. |
+| `nameKey` | `string` | series | Row key that names a point in the tooltip. |
+| `data` | `IvChartDatum[]` | `[]` | Rows of the series that bring none. |
+| `margin` | `IvChartMargin` | `5` each side | Space around the plot. |
+| `aria-label` | `string` | chart type and series names | Label of the chart. |
+
+### g[ivScatter]
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `dataKey` | `string` | required | The series key in the config: its label and color. |
+| `data` | `IvChartDatum[]` | chart `data` | Rows of this series. |
+| `fill` | `string` | series color | Point color. A row's own `fill` wins. |
+
+### svg[ivFunnelChart]
+
+A step per row, as wide as its value. The name is on the left. The value and its share of the previous step are on the right.
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `data` | `IvChartDatum[]` | required | The steps, first one on top. A row without a number is left out. |
+| `dataKey` | `string` | required | Row key of the values. Color: `var(--color-<dataKey>)`. A row's own `fill` wins. |
+| `nameKey` | `string` | `'name'` | Row key of the step name. A config entry of that name gives its label. |
+| `labelWidth` | `number` | `84` | Space for the step names. |
+| `shareLabel` | `string` | `'of previous'` | Text after the percent. |
+| `formatter` | `(value) => string` | locale number | Text of a value. |
+| `margin` | `IvChartMargin` | `5` each side | Space around the steps. |
+| `aria-label` | `string` | every step with its value and share | Label of the chart. |
 
 ### g[ivLabelList]
 
@@ -452,6 +495,20 @@ Put it inside `iv-chart`. A swatch, or the config `icon`, and the config label p
 | `hideIcon` | `boolean` | `false` | Show the swatch even when the config has an `icon`. |
 | `nameKey` | `string` | — | Row key whose string value names each item's config entry (a pie's sector names). |
 
+### iv-heatmap
+
+A grid of cells shaded by value, in `calendar` or `cohort` mode. It needs no `iv-chart`. The shades are mixed from `--primary`, in four steps and zero. Examples: [Heatmaps](docs/charts-heatmap).
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `mode` | `'calendar' \| 'cohort'` | `'calendar'` | Calendar: a column per week, starting Sunday. Cohort: a row per cohort. |
+| `data` | `IvHeatmapDay[]` | `[]` | Calendar. `{ date, value }`, with `date` as `YYYY-MM-DD` or a `Date`. Missing days count as 0. Values of one date add up. |
+| `rows` | `IvHeatmapRow[]` | `[]` | Cohort. `{ label, values }`. A short row leaves its last cells empty. |
+| `columns` | `string[]` | numbers | Cohort. Column labels. |
+| `max` | `number` | largest value | The value of the strongest shade. |
+| `formatter` | `(value) => string` | locale number | Text of a value, in the cells and the tooltip. |
+| `aria-label` | `string` | `'Activity by day'` or `'Cohorts'` | Name of the grid. |
+
 ### ng-template[ivActiveShape]
 
 Draws the active item instead of its default shape, inside `g[ivBar]` or `g[ivPie]`. The active item is `activeIndex`, or the one under the cursor. `let-shape` gives `IvActiveShapeProps`: the item, `d` (its default path) and, on a pie, the sector (`cx`, `cy`, radii, angles) for `ivArc`.
@@ -476,8 +533,10 @@ Each chart root is one tab stop (`tabindex="0"`), like Recharts' `accessibilityL
 
 | Key | Action |
 |---|---|
-| ArrowRight / ArrowLeft | Next / previous row. Wraps. Vertical bar charts and polar charts use ArrowDown / ArrowUp. |
+| ArrowRight / ArrowLeft | Next / previous row. Wraps. Vertical bar charts use ArrowDown / ArrowUp. Polar, scatter and funnel charts take both pairs. Scatter points go from left to right. |
 | Home / End | First / last row. |
 | Escape | Hide the tooltip. Works while the chart has focus. |
 
 While the chart has focus, the tooltip is an `aria-live="polite"` region, so the row is read out.
+
+`iv-heatmap` is a table with `role="grid"`, with month or cohort headers. A calendar cell is named by its date and value. The grid is one tab stop: the arrow keys move between cells, Home and End go to the ends of a row. The hovered or focused cell shows a tooltip, and Escape hides it.

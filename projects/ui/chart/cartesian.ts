@@ -19,7 +19,7 @@ import {
   IvChartPayload,
   ivSeriesLabel,
 } from './types'
-import { ivBandCenter, ivMarkupOrder, ivStack, ivValueDomain } from './scales'
+import { ivBandCenter, ivMarkupOrder, ivNiceTicks, ivStack, ivValueDomain } from './scales'
 import type { IvCategoryScale, IvValueScale } from './types'
 import { IV_CHART_ROOT_CLASSES, IvChartHit, IvChartRoot, ivRange } from './interaction'
 
@@ -36,7 +36,11 @@ export interface IvCartesianPoint {
 export interface IvCartesianSeriesRef {
   key: string
   stackId?: string
-  kind: 'line' | 'area' | 'bar'
+  kind: 'line' | 'area' | 'bar' | 'scatter'
+  /** The `yAxisId` of the value scale it is drawn on. */
+  axis?: string
+  /** Scatter: the series' own rows. */
+  rows?: Signal<readonly IvChartDatum[] | undefined>
   /** The resolved series color: the stroke of a line or area, the fill of a bar. */
   color: Signal<string>
   /** The series' host. Stacks follow markup order, which an `@if` or `@for` can differ from registration order. */
@@ -51,6 +55,12 @@ export interface IvCartesianPlot {
   height: number
 }
 
+/** A number axis: its scale and ticks. */
+export interface IvAxisScale {
+  scale: IvValueScale
+  ticks: number[]
+}
+
 export interface IvCartesianContext {
   data: Signal<readonly IvChartDatum[]>
   layout: Signal<IvChartLayout>
@@ -60,6 +70,10 @@ export interface IvCartesianContext {
   value: Signal<IvValueScale>
   /** Value ticks, from the number axis' `tickCount`. Shared by that axis and the grid. */
   ticks: Signal<number[]>
+  /** The value scale of a `yAxisId`; the main one (`''`) when no series uses the id. */
+  scaleOf(id: string): IvAxisScale
+  /** Scatter: the number scale along X, in place of categories. */
+  x: Signal<IvAxisScale | null>
   /** The registered series in markup order. */
   series: Signal<readonly IvCartesianSeriesRef[]>
   /** Bar chart: gap between bars of a category, and on each side of a category (a number or a percent). */
@@ -73,7 +87,14 @@ export interface IvCartesianContext {
    * An axis gives its `dataKey` ('' for a number axis), the space it takes and, for a number axis,
    * its tick count. Returns the unregister function.
    */
-  setCategory(key: string, axis: 'x' | 'y', reserve: number, tickCount?: number): () => void
+  setCategory(
+    key: string,
+    axis: 'x' | 'y',
+    reserve: number,
+    tickCount?: number,
+    id?: string,
+    right?: boolean,
+  ): () => void
 }
 
 export const IV_CARTESIAN = new InjectionToken<IvCartesianContext>('IV_CARTESIAN')
@@ -87,6 +108,19 @@ interface AxisRef {
   axis: 'x' | 'y'
   reserve: number
   tickCount?: number
+  id: string
+  right: boolean
+}
+
+/** Exactly `count` round ticks over the values and 0, so two axes share the grid lines. */
+function sharedTicks(extents: [number, number][], count: number): number[] {
+  let lo = 0
+  let hi = 0
+  for (const [a, b] of extents) {
+    lo = Math.min(lo, a, b)
+    hi = Math.max(hi, a, b)
+  }
+  return ivNiceTicks(lo, lo === hi ? 1 : hi, count)
 }
 
 /**
@@ -151,12 +185,13 @@ export abstract class IvCartesianChart extends IvChartRoot {
     const legend = this.chart.reserve()
     let left = m.left ?? MARGIN
     let bottom = (m.bottom ?? MARGIN) + legend.bottom
+    let right = m.right ?? MARGIN
     for (const a of this.axes()) {
       if (a.axis === 'x') bottom += a.reserve
+      else if (a.right) right += a.reserve
       else left += a.reserve
     }
     const top = (m.top ?? MARGIN) + legend.top
-    const right = m.right ?? MARGIN
     return {
       x: left,
       y: top,
@@ -165,9 +200,15 @@ export abstract class IvCartesianChart extends IvChartRoot {
     }
   })
 
+  /** Scatter: a number scale along X. It replaces the category axis. */
+  protected xScale(): IvAxisScale | null {
+    return null
+  }
+  private readonly x = computed(() => this.xScale())
+
   private readonly category = computed(() => {
     const data = this.data()
-    if (!data.length) return null
+    if (!data.length || this.x()) return null
     const p = this.plot()
     const side = this.layout() === 'horizontal' ? 'x' : 'y'
     const key = this.axes().find((a) => a.axis === side && a.key)?.key ?? ''
@@ -191,7 +232,8 @@ export abstract class IvCartesianChart extends IvChartRoot {
       if (s.stackId === undefined) {
         for (const [key, values] of ivStack(data, [s.key], 'none')) out.set(key, values)
       } else {
-        groups.set(s.stackId, [...(groups.get(s.stackId) ?? []), s.key])
+        const id = `${this.axisOf(s)}:${s.stackId}`
+        groups.set(id, [...(groups.get(id) ?? []), s.key])
       }
     }
     for (const keys of groups.values()) {
@@ -200,29 +242,60 @@ export abstract class IvCartesianChart extends IvChartRoot {
     return out
   })
 
-  /** The `tickCount` of the number axis on the value side, or 5. */
-  private readonly tickCount = computed(() => {
-    const side = this.layout() === 'horizontal' ? 'y' : 'x'
-    const count = this.axes().find((a) => a.axis === side && a.tickCount !== undefined)?.tickCount
+  /** A series' value axis. A vertical layout has one. */
+  private axisOf(series: IvCartesianSeriesRef): string {
+    return this.layout() === 'horizontal' ? (series.axis ?? '') : ''
+  }
+
+  /** The `tickCount` of the main number axis on a side, or 5. */
+  protected tickCountOf(side: 'x' | 'y'): number {
+    const axis = this.axes().find((a) => a.axis === side && !a.id && a.tickCount !== undefined)
+    const count = axis?.tickCount
     return count !== undefined && Number.isFinite(count) && count > 0 ? count : TICK_COUNT
-  })
+  }
 
-  private readonly value = computed(() => {
-    const extents: [number, number][] = []
-    for (const values of this.stacks().values()) for (const v of values) if (v) extents.push(v)
+  /** `[low, high]` of every drawn value, by value axis. */
+  protected extents(): Map<string, [number, number][]> {
+    const out = new Map<string, [number, number][]>([['', []]])
+    for (const s of this.series()) {
+      const id = this.axisOf(s)
+      const list = out.get(id) ?? []
+      for (const v of this.stacks().get(s.key) ?? []) if (v) list.push(v)
+      out.set(id, list)
+    }
+    return out
+  }
+
+  private readonly scales = computed(() => {
+    const extents = this.extents()
+    const horizontal = this.layout() === 'horizontal'
+    const count = this.tickCountOf(horizontal ? 'y' : 'x')
     const p = this.plot()
-    const range = this.layout() === 'horizontal' ? [p.y + p.height, p.y] : [p.x, p.x + p.width]
-    return scaleLinear().domain(ivValueDomain(extents, this.tickCount())).range(range)
+    const range = horizontal ? [p.y + p.height, p.y] : [p.x, p.x + p.width]
+    const out = new Map<string, IvAxisScale>()
+    for (const [id, list] of extents) {
+      const shared = extents.size > 1 ? sharedTicks(list, count) : null
+      const domain = shared ? [shared[0], shared[shared.length - 1]] : ivValueDomain(list, count)
+      const scale = scaleLinear().domain(domain).range(range)
+      out.set(id, { scale, ticks: shared ?? scale.ticks(count) })
+    }
+    return out
   })
 
-  private readonly ticks = computed(() => this.value().ticks(this.tickCount()))
+  private scaleOf(id: string): IvAxisScale {
+    return this.scales().get(id) ?? this.scales().get('')!
+  }
+
+  private readonly value = computed(() => this.scaleOf('').scale)
+  private readonly ticks = computed(() => this.scaleOf('').ticks)
 
   private readonly pixels = computed(() => {
     const out = new Map<string, (IvCartesianPoint | undefined)[]>()
     const category = this.category()
     if (!category) return out
-    const value = this.value()
+    const axes = new Map(this.series().map((s) => [s.key, this.axisOf(s)]))
     for (const [key, values] of this.stacks()) {
+      const value = this.scaleOf(axes.get(key) ?? '').scale
       out.set(
         key,
         values.map((v, i) => {
@@ -236,7 +309,9 @@ export abstract class IvCartesianChart extends IvChartRoot {
 
   /** Shared with the parts through `IV_CARTESIAN`. */
   readonly context: IvCartesianContext = {
-    data: this.data,
+    data: computed(() => this.data()),
+    scaleOf: (id) => this.scaleOf(id),
+    x: this.x,
     layout: computed(() => this.layout()),
     plot: this.plot,
     category: this.category,
@@ -258,8 +333,8 @@ export abstract class IvCartesianChart extends IvChartRoot {
       }
       return points
     },
-    setCategory: (key, axis, reserve, tickCount) => {
-      const entry = { key, axis, reserve, tickCount }
+    setCategory: (key, axis, reserve, tickCount, id = '', right = false) => {
+      const entry = { key, axis, reserve, tickCount, id, right }
       this.axes.update((list) => [...list, entry])
       return () => this.axes.update((list) => list.filter((a) => a !== entry))
     },
@@ -281,7 +356,7 @@ export abstract class IvCartesianChart extends IvChartRoot {
 
   // Interaction (IvChartRoot).
 
-  protected override readonly arrows = computed<'x' | 'y'>(() =>
+  protected override readonly arrows = computed<'x' | 'y' | 'both'>(() =>
     this.layout() === 'vertical' ? 'y' : 'x',
   )
   private readonly allRows = computed(() => ivRange(this.data().length))
