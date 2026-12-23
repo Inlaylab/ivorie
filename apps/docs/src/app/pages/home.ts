@@ -199,7 +199,7 @@ const FAQ = [
         </div>
       </section>
 
-      <!-- A whole app, running: the same build as its live demo, set into a band from the left edge of the screen. -->
+      <!-- A whole app, running: the same build as its live demo, centered on a pane inside the page frame. -->
       <section aria-labelledby="templates-title" class="docs-bleed-start">
         <div class="flex min-w-0 flex-col items-start gap-4">
           <h2 id="templates-title" class="docs-section-title text-balance">Start from a whole app</h2>
@@ -221,7 +221,7 @@ const FAQ = [
             <a routerLink="/docs/templates" class="hover:text-(--brand) inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4">What is in each template</a>
           </div>
         </div>
-        <div data-testid="template-frame" class="docs-pane h-[36rem] pt-8 pe-4 sm:pe-8 lg:h-[48rem]">
+        <div data-testid="template-frame" class="docs-pane h-[36rem] px-4 pt-8 sm:px-8 lg:h-[48rem]">
           <!-- One frame per template: pointing one frame at a new page would add a step to the Back button. -->
           @for (t of [template()]; track t.name) {
             <docs-template-frame class="h-full" [name]="t.name" [code]="look.code()" [label]="t.title + ', live'" />
