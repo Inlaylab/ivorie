@@ -1,6 +1,6 @@
 // CLI end-to-end smoke (network): fresh `ng new --ssr` apps. One set up with `ivorie init + add` (dialog through the MCP server) and one
 // with the npm package must build and render the same button classes and CSS rules. A third, made with
-// `ivorie init --theme <playground code>`, must get that look, and `ivorie apply default` must switch it to the frost look.
+// `ivorie init --theme <playground code>`, must get that look, and `ivorie apply default` must switch it to the default nacre look.
 // Usage: npm run smoke:cli
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -180,10 +180,10 @@ try {
     },
     'init --theme <code>',
   );
-  // The default look is nacre with the saffron accent (light --primary oklch(0.846 0.169 84.9)).
+  // The default look is nacre with the blue accent (light --primary oklch(0.488 0.243 264.376)).
   run('npx ivorie apply default', presetApp);
   run('npx ng build', presetApp);
-  look({ primary: /--primary:\s*oklch\(0?\.846 0?\.169 84\.9\)/, style: /\.theme-nacre/, body: /<body[^>]*class="[^"]*theme-nacre/ }, 'apply default');
+  look({ primary: /--primary:\s*oklch\(0?\.488 0?\.243 264\.376\)/, style: /\.theme-nacre/, body: /<body[^>]*class="[^"]*theme-nacre/ }, 'apply default');
   // An accent preset: blue primary, emerald charts, bold menu accent (= primary), on frame.
   run('npx ivorie init --yes --force --theme frame --accent blue --chart-color emerald --menu-accent bold', presetApp);
   run('npx ng build', presetApp);

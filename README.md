@@ -7,8 +7,8 @@
 **Angular 22 components with [shadcn/ui](https://github.com/shadcn-ui/ui)'s behavior, and themes of their own.**
 Install the npm package, or copy the source into your app and own it.
 
-[![npm](https://img.shields.io/npm/v/@inlaylab/ivorie?label=%40inlaylab%2Fivorie&color=ffc21a)](https://www.npmjs.com/package/@inlaylab/ivorie)
-[![CLI](https://img.shields.io/npm/v/ivorie?label=ivorie%20CLI&color=ffc21a)](https://www.npmjs.com/package/ivorie)
+[![npm](https://img.shields.io/npm/v/@inlaylab/ivorie?label=%40inlaylab%2Fivorie&color=2563eb)](https://www.npmjs.com/package/@inlaylab/ivorie)
+[![CLI](https://img.shields.io/npm/v/ivorie?label=ivorie%20CLI&color=2563eb)](https://www.npmjs.com/package/ivorie)
 [![CI](https://github.com/Inlaylab/ivorie/actions/workflows/ci.yml/badge.svg)](https://github.com/Inlaylab/ivorie/actions/workflows/ci.yml)
 [![Angular 22](https://img.shields.io/badge/Angular-22-dd0031?logo=angular&logoColor=white)](https://angular.dev)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
@@ -16,7 +16,7 @@ Install the npm package, or copy the source into your app and own it.
 
 [**Docs**](https://inlaylab.github.io/ivorie/) · [**Components**](https://inlaylab.github.io/ivorie/docs/components) · [**Blocks**](https://inlaylab.github.io/ivorie/blocks) · [**Themes**](https://inlaylab.github.io/ivorie/playground) · [**Changelog**](CHANGELOG.md)
 
-<a href="https://inlaylab.github.io/ivorie/"><img src="apps/docs/public/social.png" alt="The Ivorie name beside a dashboard made from its parts" width="800"></a>
+<a href="https://inlaylab.github.io/ivorie/"><img src="apps/docs/public/social.png" alt="The Ivorie home page: its headline above the components, live, with a bar of the eight themes" width="800"></a>
 
 </div>
 
