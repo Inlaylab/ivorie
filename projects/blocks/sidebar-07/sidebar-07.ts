@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { IV_BREADCRUMB_IMPORTS } from '@inlaylab/ivorie/breadcrumb'
 import { IvSeparator } from '@inlaylab/ivorie/separator'
 import { IV_SIDEBAR_IMPORTS } from '@inlaylab/ivorie/sidebar'
@@ -7,12 +8,14 @@ import { AppSidebar } from './components/app-sidebar'
 export const meta = {
   title: 'Sidebar 07',
   description: 'A sidebar that collapses to icons, with a team switcher and a user menu.',
+  category: 'sidebar',
+  tags: ['navigation', 'layout'],
 }
 
 /** The app shell: the sidebar, then the page with a header and your content. */
 @Component({
   selector: 'app-sidebar-07',
-  imports: [IV_BREADCRUMB_IMPORTS, IvSeparator, IV_SIDEBAR_IMPORTS, AppSidebar],
+  imports: [IV_BREADCRUMB_IMPORTS, IvSeparator, IV_SIDEBAR_IMPORTS, AppSidebar, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <iv-sidebar-provider>
@@ -23,7 +26,7 @@ export const meta = {
           <iv-separator orientation="vertical" class="mr-2 data-vertical:h-4 data-vertical:self-auto" />
           <nav ivBreadcrumb>
             <ol ivBreadcrumbList>
-              <li ivBreadcrumbItem class="hidden md:block"><a ivBreadcrumbLink href="#">Build Your Application</a></li>
+              <li ivBreadcrumbItem class="hidden md:block"><a ivBreadcrumbLink routerLink=".">Build Your Application</a></li>
               <li ivBreadcrumbSeparator class="hidden md:block"></li>
               <li ivBreadcrumbItem><span ivBreadcrumbPage>Data Fetching</span></li>
             </ol>

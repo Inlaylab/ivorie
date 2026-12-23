@@ -28,6 +28,7 @@ export const REGEXP_ONLY_DIGITS_AND_CHARS = '^[a-zA-Z0-9]+$'
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => IvInputOtp), multi: true }],
   host: {
     'data-slot': 'input-otp',
+    '[attr.id]': 'null',
     '[class]': 'classes()',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -71,8 +71,8 @@ export default class ChartRadarIcons {
   ];
 
   protected readonly config: IvChartConfig = {
-    desktop: { label: 'Desktop', color: 'var(--chart-1)', icon: ArrowDownFromLineIcon },
-    mobile: { label: 'Mobile', color: 'var(--chart-2)', icon: ArrowUpFromLineIcon },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)', icon: ArrowDownFromLineIcon },
+    mobile: { label: 'Mobile', color: 'var(--chart-series-2)', icon: ArrowUpFromLineIcon },
   };
 
   protected readonly trendingUp = lucideTrendingUp;

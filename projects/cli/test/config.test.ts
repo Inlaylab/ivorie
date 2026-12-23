@@ -38,6 +38,11 @@ test('readConfig reads components.json or says to run init', () => {
   assert.deepEqual(readConfig(dir), valid);
 });
 
+test('the 1.5 keys are an error that names the fix', () => {
+  const { theme, ...rest } = valid;
+  assert.throws(() => validateConfig({ ...rest, style: theme }), { message: 'components.json uses the 1.5 keys: run "npx ivorie migrate"' });
+});
+
 test('"preset" (the saved look with its dials) must be a string when present', () => {
   const base = { $schema: 'x', path: 'src/app/ui', prefix: 'iv', theme: 'slate', tailwind: { css: 'src/styles.css', baseColor: 'zinc' }, font: 'geist', radius: 'small', iconLibrary: 'lucide' };
   assert.equal(validateConfig({ ...base, preset: 'ivp1_x' }).preset, 'ivp1_x');

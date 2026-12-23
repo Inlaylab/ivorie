@@ -64,6 +64,14 @@
     "dependency": "@fontsource-variable/dm-sans"
   },
   {
+    "name": "archivo",
+    "title": "Archivo",
+    "type": "sans",
+    "family": "'Archivo Variable', sans-serif",
+    "import": "Archivo",
+    "dependency": "@fontsource-variable/archivo"
+  },
+  {
     "name": "public-sans",
     "title": "Public Sans",
     "type": "sans",
@@ -136,6 +144,22 @@
     "dependency": "@fontsource-variable/instrument-sans"
   },
   {
+    "name": "atkinson-hyperlegible-next",
+    "title": "Atkinson Hyperlegible Next",
+    "type": "sans",
+    "family": "'Atkinson Hyperlegible Next Variable', sans-serif",
+    "import": "Atkinson_Hyperlegible_Next",
+    "dependency": "@fontsource-variable/atkinson-hyperlegible-next"
+  },
+  {
+    "name": "science-gothic",
+    "title": "Science Gothic",
+    "type": "sans",
+    "family": "'Science Gothic Variable', sans-serif",
+    "import": "Science_Gothic",
+    "dependency": "@fontsource-variable/science-gothic"
+  },
+  {
     "name": "jetbrains-mono",
     "title": "JetBrains Mono",
     "type": "mono",
@@ -150,6 +174,30 @@
     "family": "'Geist Mono Variable', monospace",
     "import": "Geist_Mono",
     "dependency": "@fontsource-variable/geist-mono"
+  },
+  {
+    "name": "fira-code",
+    "title": "Fira Code",
+    "type": "mono",
+    "family": "'Fira Code Variable', monospace",
+    "import": "Fira_Code",
+    "dependency": "@fontsource-variable/fira-code"
+  },
+  {
+    "name": "source-code-pro",
+    "title": "Source Code Pro",
+    "type": "mono",
+    "family": "'Source Code Pro Variable', monospace",
+    "import": "Source_Code_Pro",
+    "dependency": "@fontsource-variable/source-code-pro"
+  },
+  {
+    "name": "roboto-mono",
+    "title": "Roboto Mono",
+    "type": "mono",
+    "family": "'Roboto Mono Variable', monospace",
+    "import": "Roboto_Mono",
+    "dependency": "@fontsource-variable/roboto-mono"
   },
   {
     "name": "noto-serif",

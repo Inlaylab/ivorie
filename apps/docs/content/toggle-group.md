@@ -40,6 +40,7 @@ Works with `formControl`, `formControlName` and `ngModel`.
 |---|---|---|---|
 | `type` | `'single' \| 'multiple'` | `'single'` | One pressed item, or many. |
 | `value` | `string \| string[] \| null` | `null` | `single`: the value or `null`. `multiple`: the list of values. |
+| `deselectable` | `boolean` | `true` | `single`: set `false` so one item stays pressed, as for a filter. |
 | `disabled` | `boolean` | `false` | Disables every item. |
 | `variant` | `'default' \| 'outline'` | `'default'` | Look of every item. |
 | `size` | `'default' \| 'sm' \| 'lg'` | `'default'` | Size of every item. |

@@ -138,6 +138,7 @@ export class IvHoverCardTrigger implements OnInit {
   selector: 'iv-hover-card-content',
   standalone: true,
   imports: [OverlayModule],
+  host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (originRef()) {
@@ -151,6 +152,7 @@ export class IvHoverCardTrigger implements OnInit {
       >
         <div
           [id]="store.id"
+          animate.leave="iv-leave"
           data-slot="hover-card-content"
           [class]="classes()"
           [attr.data-side]="side()"

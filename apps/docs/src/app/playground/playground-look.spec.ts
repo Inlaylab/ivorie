@@ -79,14 +79,14 @@ describe('PlaygroundLook', () => {
     expect(() => links[0].dispatchEvent(new Event('error'))).not.toThrow();
   });
 
-  it('puts the style class on the element and loads its sheet; <body> keeps nova', () => {
-    document.body.className = 'theme-nova';
+  it('puts the style class on the element and loads its sheet; <body> keeps slate', () => {
+    document.body.className = 'theme-slate';
     const { look, stage } = create();
-    look.set({ theme: 'maia' });
+    look.set({ theme: 'clay' });
     TestBed.tick();
-    expect([...stage.classList].sort()).toEqual(['docs-other', 'docs-preview', 'theme-maia']);
-    expect(document.body.className).toBe('theme-nova');
-    expect(document.getElementById('docs-theme-maia')?.getAttribute('href')).toBe('theme-maia.css');
+    expect([...stage.classList].sort()).toEqual(['docs-other', 'docs-preview', 'theme-clay']);
+    expect(document.body.className).toBe('theme-slate');
+    expect(document.getElementById('docs-theme-clay')?.getAttribute('href')).toBe('theme-clay.css');
   });
 
   // Every active sheet adds its rules to each restyle: with all themes on, a dark/light switch took seconds on home.
@@ -94,7 +94,7 @@ describe('PlaygroundLook', () => {
     vi.useFakeTimers();
     try {
       const { look } = create();
-      look.set({ theme: 'maia' });
+      look.set({ theme: 'clay' });
       TestBed.tick();
       vi.advanceTimersByTime(3000);
       const sheets = new Map<string, { disabled: boolean }>();
@@ -105,13 +105,25 @@ describe('PlaygroundLook', () => {
         link.dispatchEvent(new Event('load'));
       }
       expect(sheets.size).toBeGreaterThan(2);
-      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n)).toEqual(['maia']);
-      look.set({ theme: 'nova' });
+      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n)).toEqual(['clay']);
+      look.set({ theme: 'slate' });
       TestBed.tick();
-      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n)).toEqual(['nova']);
+      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n)).toEqual(['slate']);
       // Theme tiles show every theme they ask for.
-      look.loadThemes(['vega', 'lyra']);
-      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n).sort()).toEqual(['lyra', 'nova', 'vega']);
+      look.loadThemes(['frame', 'mono']);
+      expect([...sheets].filter(([, s]) => !s.disabled).map(([n]) => n).sort()).toEqual(['frame', 'mono', 'slate']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('destroyed before the idle load of the theme sheets: none shows up later', () => {
+    vi.useFakeTimers();
+    try {
+      create();
+      TestBed.resetTestingModule();
+      vi.advanceTimersByTime(3000);
+      expect(document.head.querySelector('link[id^="docs-theme-"]')).toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -119,7 +131,7 @@ describe('PlaygroundLook', () => {
 
   it('cleans up on destroy: no vars, no style class, no links', () => {
     const { look, stage } = create();
-    look.set({ baseColor: 'olive', font: 'inter', theme: 'nova', radius: 'large' });
+    look.set({ baseColor: 'olive', font: 'inter', theme: 'slate', radius: 'large' });
     TestBed.tick();
     TestBed.resetTestingModule();
     expect(inlineVars(stage)).toEqual([]);
@@ -129,7 +141,7 @@ describe('PlaygroundLook', () => {
 
   it('load(): a valid code, a bad code, an unknown value', () => {
     const { look } = create();
-    const golden = { ...DEFAULT_PRESET, theme: 'nova', baseColor: 'olive', font: 'inter', fontHeading: 'lora', radius: 'large', accent: 'blue', chartColor: 'rose', menuAccent: 'bold' };
+    const golden = { ...DEFAULT_PRESET, theme: 'slate', baseColor: 'olive', font: 'inter', fontHeading: 'lora', radius: 'large', accent: 'blue', chartColor: 'rose', menuAccent: 'bold' };
     look.load(encodePreset(golden));
     expect(look.preset()).toEqual(golden);
     look.load('ivp1_!!');
@@ -142,19 +154,19 @@ describe('PlaygroundLook', () => {
 
   it('picking a look sets all its fields; switching style keeps your colors', () => {
     const { look } = create();
-    expect(look.preset()).toEqual(THEMES.slate);
-    expect(look.themeName()).toBe('slate');
+    expect(look.preset()).toEqual(THEMES.nacre);
+    expect(look.themeName()).toBe('nacre');
     look.pickTheme('clay');
     expect(look.preset()).toEqual(THEMES.clay);
     expect(look.themeName()).toBe('clay');
-    look.set({ theme: 'nova' });
-    expect(look.preset()).toMatchObject({ theme: 'nova', baseColor: 'taupe', accent: 'rose' });
-    expect(look.themeName()).toBe('nova');
+    look.set({ theme: 'slate' });
+    expect(look.preset()).toMatchObject({ theme: 'slate', baseColor: 'taupe', accent: 'rose' });
+    expect(look.themeName()).toBe('slate');
   });
 
-  it('the start share code is the CLI code for the slate theme', () => {
+  it('the start share code is the CLI code for the nacre theme', () => {
     const { look } = create();
-    expect(look.code()).toBe(encodePreset(THEMES.slate));
+    expect(look.code()).toBe(encodePreset(THEMES.nacre));
   });
 
   it('dials reach the preview only where the style takes them', () => {
@@ -187,10 +199,10 @@ describe('PlaygroundLook', () => {
     expect(document.getElementById('docs-motion-off')).toBeNull();
   });
 
-  it('an old code with a legacy style still loads', () => {
+  it('an old code with a removed theme loads its replacement', () => {
     const { look } = create();
     look.load(encodePreset({ ...FILL_PRESET, theme: 'maia' }));
-    expect(look.preset().theme).toBe('maia');
+    expect(look.preset().theme).toBe('clay');
   });
 
   it('code and css follow the preset', () => {
@@ -204,19 +216,31 @@ describe('PlaygroundLook', () => {
     expect(look.css()).toContain("@theme {\n  --font-sans: 'Inter Variable', sans-serif;\n}");
   });
 
-  it('switching to mono picks its font and keeps the radius; leaving it drops that font', () => {
+  it('a mono font sets --font-mono, loads once and goes in the CSS', () => {
+    const { look, stage } = create();
+    look.set({ fontMono: 'jetbrains-mono' });
+    TestBed.tick();
+    expect(stage.style.getPropertyValue('--font-mono')).toContain("'JetBrains Mono Variable'");
+    expect(document.head.querySelector('link[href*="@fontsource-variable/jetbrains-mono"]')).not.toBeNull();
+    expect(look.css()).toMatch(/@theme \{\n[^}]*  --font-mono: 'JetBrains Mono Variable', monospace;\n\}/);
+  });
+
+  it('switching to mono picks its fonts and keeps the radius; leaving it drops them', () => {
     const { look, stage } = create();
     look.set({ radius: 'large' });
     look.set({ theme: 'mono' });
     TestBed.tick();
-    expect(look.preset()).toMatchObject({ theme: 'mono', font: 'geist-mono', radius: 'large' });
+    expect(look.preset()).toMatchObject({ theme: 'mono', font: 'geist', fontHeading: 'geist-mono', fontMono: 'geist-mono', radius: 'large' });
     expect(stage.style.getPropertyValue('--radius')).toBe('0.875rem');
-    expect(stage.style.getPropertyValue('--font-sans')).toContain("'Geist Mono Variable'");
-    look.set({ theme: 'nova' });
+    expect(stage.style.getPropertyValue('--font-sans')).toContain("'Geist Variable'");
+    expect(stage.style.getPropertyValue('--font-heading')).toContain("'Geist Mono Variable'");
+    look.set({ theme: 'slate' });
     expect(look.preset().font).toBe(DEFAULT_PRESET.font);
+    expect(look.preset().fontHeading).toBe(DEFAULT_PRESET.fontHeading);
+    expect(look.preset().fontMono).toBe(DEFAULT_PRESET.fontMono);
     look.set({ theme: 'mono' });
     look.set({ font: 'inter' });
-    look.set({ theme: 'nova' });
+    look.set({ theme: 'slate' });
     expect(look.preset().font).toBe('inter');
   });
 
@@ -235,5 +259,25 @@ describe('PlaygroundLook', () => {
     expect(icons.check).toBe(TABLER.check);
     look.load(encodePreset({ ...DEFAULT_PRESET, iconLibrary: 'feather' }));
     expect(look.preset().iconLibrary).toBe('lucide');
+  });
+
+  // A second change before the first fade starts skips it; the skip is not an error (the change still lands).
+  it('a skipped theme cross-fade reports nothing', async () => {
+    const skipped = vi.fn();
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: (apply: () => void) => {
+        apply();
+        return { ready: { catch: skipped } };
+      },
+    });
+    try {
+      const { look } = create();
+      look.set({ theme: 'mono' });
+      TestBed.tick();
+      expect(skipped).toHaveBeenCalled();
+    } finally {
+      delete (document as Partial<Document> & { startViewTransition?: unknown }).startViewTransition;
+    }
   });
 });

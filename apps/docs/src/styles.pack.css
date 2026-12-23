@@ -2,15 +2,38 @@
    from the installed npm tarball. Its theme.css @source scans the package. */
 /* theme.css already imports tailwindcss and tw-animate-css. */
 @import "@inlaylab/ivorie/styles/theme.css";
-/* The site's theme: the default (slate), kept out of previews of another theme (tools/docs/site-style.ts).
+/* The site's theme (Nacre), kept out of previews of another theme (tools/docs/site-style.ts).
    Previewed themes are separate bundles: src/styles/theme-*.css. */
-@import "@inlaylab/ivorie/styles/theme-slate.css";
-/* The default preset's colors and radius, as `ivorie init` writes them (tools/docs/site-style.ts siteLook). */
+@import "@inlaylab/ivorie/styles/theme-nacre.css";
+/* The site theme's colors and radius, as `ivorie init` writes them (tools/docs/site-style.ts siteLook). */
 @import "./generated/site-look.css";
-/* Fonts, self-hosted: the check and the SSR smoke run without network. Geist is the only family:
-   body, headings and the chrome; Geist Mono for code and line-art labels. */
+/* Fonts, self-hosted: the check and the SSR smoke run without network. The site's own two (DESIGN.md);
+   the browser fetches a font only where its family is used. */
+@import "@fontsource-variable/science-gothic";
+@import "@fontsource-variable/aspekta";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-mono";
+/* For previews of Slate and Mono, and for code in demos. Nacre, the default theme, uses the site's own text font. */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+/* Arial sized to Science Gothic's width (800 weight) and height, so the headline does not move when the font arrives. */
+@font-face {
+  font-family: "Science Gothic Fallback";
+  src: local("Arial");
+  size-adjust: 114.5%;
+  ascent-override: 95.2%;
+  descent-override: 34.1%;
+  line-gap-override: 0%;
+}
+/* Arial sized to Aspekta's width (700 weight) and height, so the site headline does not move when the font arrives. */
+@font-face {
+  font-family: "Aspekta Fallback";
+  src: local("Arial");
+  size-adjust: 99.3%;
+  ascent-override: 110.8%;
+  descent-override: 33.2%;
+  line-gap-override: 0%;
+}
 @plugin "@tailwindcss/typography";
 @source not "../../../projects/ui";
 /* Tailwind scans from the repo root; plans, tools and markdown are not UI. */
@@ -20,10 +43,11 @@
 @source not "../content";
 @source not "../../../projects/ui/**/*.spec.ts";
 
+/* The fonts of preview pages. The site shell sets its own below. */
 @theme {
-  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", sans-serif;
   --font-mono: "Geist Mono Variable", SFMono-Regular, Menlo, Consolas, monospace;
-  --font-display: "Geist Variable", system-ui, sans-serif;
+  --font-display: "Science Gothic Variable", "Science Gothic Fallback", sans-serif;
 }
 
 @layer base {
@@ -57,8 +81,9 @@
   color: var(--shiki-light);
   background-color: var(--shiki-light-bg);
 }
-.dark .shiki,
-.dark .shiki span {
+/* Dark rules the first paint needs are written `x:is(.dark *)`: Angular inlines those and drops `.dark x`. */
+.shiki:is(.dark *),
+.shiki span:is(.dark *) {
   color: var(--shiki-dark);
   background-color: var(--shiki-dark-bg);
 }
@@ -71,16 +96,28 @@
   background-color: var(--docs-pane-solid);
 }
 .shiki {
-  @apply overflow-x-auto rounded-xl border p-4 font-mono text-[0.8125rem] leading-relaxed;
+  @apply overflow-x-auto rounded-lg p-4 font-mono text-sm leading-relaxed;
 }
 /* Inside the demo card: no own border. Collapsed shows about 10 lines under a fade. */
 .docs-code .shiki {
-  @apply rounded-none border-0 pr-12;
+  @apply rounded-none pr-12;
 }
 .docs-code[data-collapsed] .shiki {
-  @apply max-h-60 overflow-y-hidden;
+  @apply max-h-80 overflow-y-hidden;
 }
 
+/* Demo code blocks colored by Shiki (app/highlighter.ts), light and dark. */
+[data-slot='code-block-code'] span[style*='--shiki-light'] {
+  color: var(--shiki-light);
+}
+.dark [data-slot='code-block-code'] span[style*='--shiki-dark'] {
+  color: var(--shiki-dark);
+}
+
+/* No word alone on a paragraph's last line. */
+.docs-prose :where(p, li) {
+  text-wrap: pretty;
+}
 /* Prose in theme tokens, so a preset re-skins it. */
 .docs-prose {
   --tw-prose-body: var(--foreground);
@@ -118,56 +155,142 @@
 
   @apply text-base leading-7;
   & h2 {
-    @apply font-display mt-14 mb-4 scroll-mt-24 text-2xl font-medium tracking-[-0.02em];
+    @apply font-display mt-16 mb-4 scroll-mt-24 text-2xl leading-tight font-bold;
   }
   & h3 {
-    @apply font-display mt-9 mb-3 scroll-mt-24 text-lg font-medium tracking-[-0.01em];
+    @apply mt-10 mb-2 scroll-mt-24 text-base font-bold;
   }
   & > :first-child {
     @apply mt-0;
   }
+  /* Text keeps a reading measure; code and tables take the full width, like demos and the install box. */
+  & > :not(pre, table, .docs-table) {
+    @apply max-w-[70ch];
+  }
   & pre.shiki {
-    @apply my-5 rounded-lg p-4;
+    @apply my-6 rounded-lg p-4;
+  }
+  & img {
+    @apply rounded-lg;
   }
   & :not(pre) > code {
-    @apply bg-muted rounded-md px-[0.3rem] py-[0.15rem] font-mono text-[0.8125rem] font-normal;
+    @apply bg-muted rounded-sm px-1 py-0.5 font-mono text-sm font-normal;
   }
   & :not(pre) > code::before,
   & :not(pre) > code::after {
     content: none;
   }
   & a {
-    @apply decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground;
+    @apply underline-offset-4 hover:text-(--brand);
   }
 }
 
 .docs-table {
-  @apply my-6 w-full overflow-x-auto rounded-xl border;
-  background: var(--docs-pane-solid);
+  @apply my-6 w-full overflow-x-auto rounded-lg border;
   & table {
     @apply my-0 w-full text-sm;
   }
   & th {
-    @apply bg-muted/50 px-3 py-2 text-left font-medium;
+    @apply bg-muted px-4 py-2 text-left font-bold;
   }
   & td {
-    @apply border-t px-3 py-2 align-top;
+    @apply border-t px-4 py-2 align-top;
   }
   & td:first-child code {
     @apply whitespace-nowrap;
   }
 }
 
-/* Shell: a floating header bar, the docs sidebar below it. */
+/* The chosen item, everywhere: the blue accent with white text. */
+.docs-chosen {
+  background: var(--docs-chosen);
+  color: var(--docs-on-chosen);
+}
+/* Page titles and the home headline (DESIGN.md, Type scale). */
+.docs-title {
+  font: 700 2rem/1.1 var(--font-display);
+  @media (width >= 40rem) {
+    font-size: 3rem;
+  }
+}
+.docs-poster {
+  font: 700 3rem/1.05 var(--font-display);
+  @media (width >= 40rem) {
+    font-size: 4rem;
+  }
+}
+/* The line under a headline: 20px, between body and headings. */
+.docs-lead {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+/* A fact or a version, set large: 32px on phones, 48px wider. */
+/* Atkinson Hyperlegible Next, loaded for previews already: its 1 has a foot, so rolling digits keep even gaps. */
+.docs-numeral {
+  font: 700 2rem/1 "Atkinson Hyperlegible Next Variable", sans-serif;
+  @media (width >= 40rem) {
+    font-size: 3rem;
+  }
+}
+.docs-section-title {
+  font: 700 2rem/1.1 var(--font-display);
+  @media (width >= 40rem) {
+    font-size: 3rem;
+  }
+}
+/* Docs pages sit in the header's frame: sidebar, content and header share both edges. */
+@media (width >= 48rem) {
+  .docs-frame {
+    width: 100%;
+    max-width: var(--docs-width);
+    margin-inline: auto;
+  }
+  /* Open only: collapsed (Ctrl+B), the sidebar's own rule moves it off the screen. */
+  .docs-frame :not([data-collapsible='offcanvas']) > [data-slot='sidebar-container']:not(.docs-preview *) {
+    /* %, not vw: for a fixed box it is the viewport without a classic scrollbar, as the frame is. */
+    left: max(0px, calc((100% - var(--docs-width)) / 2));
+  }
+}
+/* Skip link: the first Tab stop, shown only when it has focus. */
+.docs-skip {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 60;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 1rem;
+  border-radius: var(--docs-radius, 8px);
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+  translate: 0 calc(-100% - 1rem);
+  &:focus-visible {
+    translate: none;
+    outline: 3px solid var(--field, var(--foreground));
+    outline-offset: 2px;
+  }
+}
+/* Shell: the header bar, the docs sidebar below it. */
 .docs-shell {
-  --header-height: 3.5rem;
+  --header-height: 4rem;
+  /* Pages fill the screen up to here; wider screens center them, with room on both sides as on Linear or shadcn. */
+  --docs-width: 90rem;
+  /* The widest a live screen gets on its ground. */
+  --docs-window: 76rem;
+  --docs-gutter: clamp(1.25rem, 4vw, 4rem);
   /* Only the site sidebar: sidebars inside demo previews keep their own layout. */
   & [data-slot='sidebar-container']:not(.docs-preview *) {
     top: var(--header-height);
     height: calc(100svh - var(--header-height));
+    border: 0;
+    /* The nav's text starts at the header's left edge; an item's own padding is 12px. */
+    padding-inline-start: max(0px, calc(var(--docs-gutter) - 1.75rem));
   }
   & [data-slot='sidebar-inner']:not(.docs-preview *) {
     background: transparent;
+    box-shadow: none;
   }
 }
 
@@ -177,6 +300,13 @@
   color: var(--foreground);
   position: relative;
   isolation: isolate;
+}
+/* A doc demo shows the part as installed: on the theme's page, where outline and dashed edges are tuned to read.
+   The frame's line sets it off from the site page. */
+.docs-stage.docs-demo {
+  background-color: var(--background);
+  border: 1px solid var(--docs-line);
+  border-bottom: 0;
 }
 /* The windows show the components, not the glass page light: its tinted corners go, its ground stays. */
 .docs-stage.theme-glass,
@@ -188,58 +318,15 @@ body.docs-preview.theme-glass {
 /* Own styles bring their page: tiles and panes are tuned against it (bento separates by tone alone). On a
    preview page the theme is on <body>: the theme's ground shows there, and the canvas over it is clear.
    On the site (Home wall) the stage itself carries the theme and is already clear. */
-body.docs-preview:where(.theme-glass, .theme-bento, .theme-clay, .theme-slate, .theme-tint, .theme-midnight) {
+body.docs-preview:where(.theme-glass, .theme-bento, .theme-clay, .theme-slate, .theme-tint, .theme-nacre) {
   background: revert-layer;
 }
-body.docs-preview:where(.theme-glass, .theme-bento, .theme-clay, .theme-slate, .theme-tint, .theme-midnight) .docs-stage {
+body.docs-preview:where(.theme-glass, .theme-bento, .theme-clay, .theme-slate, .theme-tint, .theme-nacre) .docs-stage {
   background-color: transparent;
 }
 
-/* Playground panel rows: a small label over the value, a picture on the right, the whole row is the button. */
-.docs-panel-row {
-  position: relative;
-}
-.docs-row-label {
-  position: absolute;
-  top: 0.45rem;
-  left: 0.75rem;
-  z-index: 1;
-  font-size: 0.75rem;
-  color: var(--muted-foreground);
-  pointer-events: none;
-}
-.docs-row-picture {
-  position: absolute;
-  top: 50%;
-  right: 0.75rem;
-  z-index: 1;
-  display: flex;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.docs-panel button[data-slot='select-trigger'] {
-  width: 100%;
-  height: auto;
-  min-height: 3.25rem;
-  justify-content: flex-start;
-  padding: 1.35rem 2.75rem 0.45rem 0.75rem;
-  border: 0;
-  border-radius: 0.75rem;
-  background: transparent;
-  box-shadow: none;
-  color: var(--foreground);
-  font-weight: 500;
-  transition: background-color var(--docs-dur) var(--docs-ease);
-}
-.docs-panel button[data-slot='select-trigger']:hover,
-.docs-panel button[data-slot='select-trigger'][data-state='open'] {
-  background: color-mix(in oklab, var(--foreground) 7%, transparent);
-}
-.docs-panel button[data-slot='select-trigger'] > svg {
-  display: none;
-}
-/* The site runs on the default theme (body.theme-slate, generated/site-style.css) with the default
-   preset's colors (generated/site-look.css). These names are the chrome's aliases for its tokens. */
+/* Preview pages run on Nacre (body.theme-nacre, generated/site-style.css) with its preset's colors
+   (generated/site-look.css). These names are the chrome's aliases for its tokens. */
 :root {
   --docs-ground: var(--background);
   --docs-ink: var(--foreground);
@@ -251,7 +338,7 @@ body.docs-preview:where(.theme-glass, .theme-bento, .theme-clay, .theme-slate, .
   --brand: var(--primary);
   --brand-soft: color-mix(in oklab, var(--primary) 12%, transparent);
   --brand-ink: var(--primary);
-  /* The default preset's colors, kept under their own names before the site's warm palette replaces them
+  /* The default preset's colors, kept under their own names before the site's palette replaces them
      (below): stages reset to these until PlaygroundLook gives them the picked theme. */
   --docs-default-background: var(--background);
   --docs-default-foreground: var(--foreground);
@@ -267,6 +354,9 @@ body.docs-preview:where(.theme-glass, .theme-bento, .theme-clay, .theme-slate, .
   --docs-default-accent-foreground: var(--accent-foreground);
   --docs-default-border: var(--border);
   --docs-default-input: var(--input);
+  --docs-default-primary: var(--primary);
+  --docs-default-primary-foreground: var(--primary-foreground);
+  --docs-default-radius: var(--radius);
   --docs-default-sidebar: var(--sidebar);
   --docs-default-sidebar-foreground: var(--sidebar-foreground);
   --docs-default-sidebar-accent: var(--sidebar-accent);
@@ -274,7 +364,7 @@ body.docs-preview:where(.theme-glass, .theme-bento, .theme-clay, .theme-slate, .
   --docs-default-sidebar-border: var(--sidebar-border);
 }
 .docs-shell {
-  /* clip, not hidden: the rails' + marks may poke past a narrow viewport, and clip keeps the header sticky. */
+  /* clip, not hidden: grounds run past the page to the screen edges, and clip keeps the header sticky. */
   overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
@@ -285,80 +375,210 @@ body {
 ::selection {
   background: color-mix(in oklab, var(--brand) 32%, transparent);
 }
+.docs-shell ::selection {
+  background: var(--docs-chosen);
+  color: var(--docs-on-chosen);
+}
 html {
   scrollbar-color: color-mix(in oklab, var(--docs-ink) 22%, transparent) transparent;
 }
 /* The site header: a solid full-width bar over the page. Never blurred: a blur over the scrolling page
    left stale chart tooltips on screen in Chrome (Intel GPU). */
 .docs-header {
-  border-color: var(--docs-line);
   background: var(--docs-ground);
+  color: var(--docs-ink);
 }
-/* A pane: a flat surface with a hairline. No blur, glow or shadow. */
+/* A pane: a flat surface. No line, blur, glow or shadow. */
 .docs-pane {
-  border: 1px solid var(--docs-line);
   background: var(--docs-pane-solid);
 }
-/* The site's own palette, warm ivory and warm charcoal, over the default preset's colors. Only where the
-   site shell renders: preview pages have no .docs-shell on the server or the client, so they keep the real
-   theme from the first paint. The chrome aliases are declared again here so they resolve to the warm tokens. */
+/* The page behind the shell, seen when a page is pulled past its end. */
 body:has(.docs-shell) {
-  --docs-ground: var(--background);
-  --docs-ink: var(--foreground);
-  --docs-ink-muted: var(--muted-foreground);
-  --docs-pane-solid: var(--card);
-  --docs-line: var(--border);
-  background: var(--docs-ground);
-  --background: oklch(0.985 0.004 95);
-  --foreground: oklch(0.2 0.006 80);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.006 80);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.006 80);
-  --secondary: oklch(0.955 0.006 90);
-  --secondary-foreground: oklch(0.2 0.006 80);
-  --muted: oklch(0.955 0.006 90);
-  --muted-foreground: oklch(0.48 0.012 85);
-  --accent: oklch(0.955 0.006 90);
-  --accent-foreground: oklch(0.2 0.006 80);
-  --border: oklch(0.905 0.01 90);
-  --input: oklch(0.905 0.01 90);
-  --sidebar: oklch(0.985 0.004 95);
-  --sidebar-foreground: oklch(0.2 0.006 80);
-  --sidebar-accent: oklch(0.955 0.006 90);
-  --sidebar-accent-foreground: oklch(0.2 0.006 80);
-  --sidebar-border: oklch(0.905 0.01 90);
+  background: white;
 }
-.dark body:has(.docs-shell) {
+body:has(.docs-shell):is(.dark *) {
+  background: black;
+}
+/* The site's own palette and fonts (DESIGN.md). On the shell, not on <body>: preview pages have no shell, and
+   the menus and dialogs a demo opens hang off <body>, so both keep the real theme. The site's own menus and
+   dialogs outside the shell ask for it with .docs-chrome. */
+.docs-shell, .docs-chrome {
+  /* Night: the field is black and the one accent is blue (DESIGN.md). Blue 600 carries white text at 5.2:1. */
+  --field: #000000;
+  --on-field: #FFFFFF;
+  --on-field-muted: #A1A1AA;
+  --docs-accent: #2563EB;
+  --docs-on-accent: #FFFFFF;
+  --brand: #9C1C1C;
+  --background: #FFFFFF;
+  --foreground: #000000;
+  --card: #F2F2F2;
+  --card-foreground: #000000;
+  --popover: #FFFFFF;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F2F2F2;
+  --secondary-foreground: #000000;
+  --muted: #F2F2F2;
+  /* The chosen option in a segmented control: a raised thumb on the muted track. */
+  --docs-thumb: #FFFFFF;
+  --accent: #F2F2F2;
+  --accent-foreground: #000000;
+  --border: #D9D9D9;
+  --input: #8C8C8C;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #000000;
+  --sidebar-accent: #F2F2F2;
+  --sidebar-accent-foreground: #000000;
+  --sidebar-border: #D9D9D9;
+  /* Quiet text. Nacre sets --muted-foreground on every element, so the rule below hands this one down. */
+  --docs-quiet: #595959;
+  --docs-chosen: var(--docs-accent);
+  --docs-on-chosen: var(--docs-on-accent);
+  --font-display: "Aspekta Variable", "Aspekta Fallback", sans-serif;
+  --font-sans: "Aspekta Variable", sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", monospace;
+  --default-mono-font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  /* Two weights and nothing under 14px: the library's own parts follow through the utilities they use. */
+  --font-weight-medium: 700;
+  --font-weight-semibold: 700;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.4;
+  --radius: 0.5rem;
+  --docs-radius: 8px;
+  --docs-radius-pane: 8px;
+  --docs-control: 2.75rem;
+  color: var(--foreground);
+}
+@media (width >= 48rem) {
+  .docs-shell, .docs-chrome {
+    --docs-control: 2.25rem;
+  }
+}
+.docs-shell:is(.dark *), .docs-chrome:is(.dark *), .docs-ink {
+  --brand: #FF9280;
+  --background: #000000;
+  --foreground: #FFFFFF;
+  --card: #1C1C1C;
+  --card-foreground: #FFFFFF;
+  --popover: #1C1C1C;
+  --popover-foreground: #FFFFFF;
+  --primary: #FFFFFF;
+  --primary-foreground: #000000;
+  --secondary: #1C1C1C;
+  --secondary-foreground: #FFFFFF;
+  --muted: #1C1C1C;
+  --docs-thumb: #333333;
+  --accent: #1C1C1C;
+  --accent-foreground: #FFFFFF;
+  --border: #333333;
+  --input: #757575;
+  --sidebar: #000000;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-accent: #1C1C1C;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #333333;
+  --docs-quiet: #A8A8A8;
+}
+/* The black field, the same in light and dark: the site's dark colors on it. The header takes it on a page that
+   opens with one. Parts in it take their dark variants from the dark class in the markup. docs-field-auto is the
+   field in dark mode only (Home's hero): in light it is the white page, and the header stays white over it. */
+.docs-shell:has(.docs-field.docs-field-top):not(.docs-past-field) .docs-header,
+.docs-shell:is(.dark *):has(.docs-field-auto.docs-field-top):not(.docs-past-field) .docs-header,
+.docs-field,
+.docs-field-auto:is(.dark *) {
+  color-scheme: dark;
+  --brand: #FF9280;
+  --background: var(--field);
+  --foreground: var(--on-field);
+  --card: #111113;
+  --card-foreground: #FFFFFF;
+  --popover: #111113;
+  --popover-foreground: #FFFFFF;
+  --primary: #FFFFFF;
+  --primary-foreground: #000000;
+  --secondary: var(--muted);
+  --secondary-foreground: #FFFFFF;
+  --muted: #1C1C1F;
+  --docs-thumb: #333338;
+  --accent: var(--muted);
+  --accent-foreground: #FFFFFF;
+  --border: #2E2E33;
+  --input: #71717A;
+  --docs-quiet: var(--on-field-muted);
+  --docs-chosen: var(--docs-accent);
+  --docs-on-chosen: var(--docs-on-accent);
+  background: var(--field);
+  color: var(--on-field);
+}
+/* The names below follow the palette above, so they are declared where it is. Nacre derives its surfaces from
+   the accent; the site pins them to its own. */
+.docs-shell, .docs-chrome, .docs-field, .docs-field-auto:is(.dark *), .docs-header, .docs-ink {
   --docs-ground: var(--background);
   --docs-ink: var(--foreground);
-  --docs-ink-muted: var(--muted-foreground);
+  --docs-ink-muted: var(--docs-quiet);
   --docs-pane-solid: var(--card);
   --docs-line: var(--border);
-  --background: oklch(0.17 0.004 80);
-  --foreground: oklch(0.96 0.004 90);
-  --card: oklch(0.205 0.005 80);
-  --card-foreground: oklch(0.96 0.004 90);
-  --popover: oklch(0.205 0.005 80);
-  --popover-foreground: oklch(0.96 0.004 90);
-  --secondary: oklch(0.25 0.006 80);
-  --secondary-foreground: oklch(0.96 0.004 90);
-  --muted: oklch(0.25 0.006 80);
-  --muted-foreground: oklch(0.72 0.01 85);
-  --accent: oklch(0.25 0.006 80);
-  --accent-foreground: oklch(0.96 0.004 90);
-  --border: oklch(0.3 0.007 80);
-  --input: oklch(0.32 0.007 80);
-  --sidebar: oklch(0.17 0.004 80);
-  --sidebar-foreground: oklch(0.96 0.004 90);
-  --sidebar-accent: oklch(0.25 0.006 80);
-  --sidebar-accent-foreground: oklch(0.96 0.004 90);
-  --sidebar-border: oklch(0.3 0.007 80);
+  --nacre-page: var(--background);
+  --nacre-pane: var(--card);
+  --nacre-raise: var(--popover);
+  --nacre-well: var(--background);
+  --nacre-focus: var(--foreground);
+  --nacre-light: var(--foreground);
+  --nacre-rose: var(--foreground);
+  --nacre-inlay: linear-gradient(var(--brand), var(--brand));
+  --nacre-button: var(--foreground);
+  --nacre-button-foreground: var(--primary-foreground);
+  --nacre-hover: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --nacre-active: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --nacre-line: var(--border);
+  --nacre-line-strong: var(--input);
+  --nacre-pane-shadow: none;
+}
+.docs-shell :where(*:not(.docs-preview, .docs-preview *, .docs-stage, .docs-stage *)),
+.docs-chrome :where(*:not(.docs-preview, .docs-preview *, .docs-stage, .docs-stage *)) {
+  --muted-foreground: var(--docs-quiet);
+}
+/* The library's small button is 12.8px; site controls are 14px. */
+.docs-shell :where(.cn-button-size-sm:not(.docs-preview *, .docs-stage *)),
+.docs-chrome :where(.cn-button-size-sm:not(.docs-preview *, .docs-stage *)) {
+  font-size: 0.875rem;
+}
+/* The site's own tabs: a plain track, the open tab is the chosen item. */
+.docs-shell :where(.cn-tabs-trigger:not(.docs-preview *, .docs-stage *)),
+.docs-chrome :where(.cn-tabs-trigger:not(.docs-preview *, .docs-stage *)) {
+  color: var(--docs-quiet);
+}
+.docs-shell :where(.cn-tabs-list:not(.docs-preview *, .docs-stage *)),
+.docs-chrome :where(.cn-tabs-list:not(.docs-preview *, .docs-stage *)) {
+  background: var(--muted);
+  box-shadow: none;
+}
+.docs-shell :where(.cn-tabs-trigger[aria-selected='true']:not(.docs-preview *, .docs-stage *)),
+.docs-chrome :where(.cn-tabs-trigger[aria-selected='true']:not(.docs-preview *, .docs-stage *)) {
+  background: var(--docs-chosen);
+  color: var(--docs-on-chosen);
+  box-shadow: none;
 }
 
-/* Stages show the default preset until PlaygroundLook attaches the picked theme, not the warm chrome.
+/* Doc demos show Nacre as `ivorie init` gives it, and stages start there until PlaygroundLook attaches the
+   picked theme: neither takes the site's palette, fonts or sizes.
    Zero specificity: a theme class or the look's inline tokens always win. */
-:where(.docs-stage) {
+:where(.docs-shell :is(.docs-stage, .docs-demo)) {
+  --font-sans: "Atkinson Hyperlegible Next Variable", sans-serif;
+  --font-mono: "Geist Mono Variable", SFMono-Regular, Menlo, Consolas, monospace;
+  --default-mono-font-family: var(--font-mono);
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  --radius: var(--docs-default-radius);
+  --primary: var(--docs-default-primary);
+  --primary-foreground: var(--docs-default-primary-foreground);
   --background: var(--docs-default-background);
   --foreground: var(--docs-default-foreground);
   --card: var(--docs-default-card);
@@ -381,68 +601,224 @@ body:has(.docs-shell) {
 }
 
 @layer components {
-  /* Inlay frame: the page container with a hairline rail down each side. In a layer, so utilities override it. */
-  .docs-rail {
-    max-width: 75rem;
-    margin-inline: auto;
-    border-inline: 1px solid var(--docs-line);
-    box-sizing: border-box;
-  }
-}
-/* A section divider inside the rails, with a small + where it crosses each rail. */
-.docs-sec {
-  position: relative;
-  border-top: 1px solid var(--docs-line);
-}
-.docs-sec::before,
-.docs-sec::after {
-  content: "";
-  position: absolute;
-  top: -6px;
-  width: 11px;
-  height: 11px;
-  pointer-events: none;
-  --mark: color-mix(in oklab, var(--docs-ink-muted) 60%, transparent);
-  background:
-    linear-gradient(var(--mark), var(--mark)) center / 1px 100% no-repeat,
-    linear-gradient(var(--mark), var(--mark)) center / 100% 1px no-repeat;
-}
-.docs-sec::before {
-  left: -6px;
-}
-.docs-sec::after {
-  right: -6px;
-}
-/* A 48px hairline grid that fades out from the middle: behind the hero only. */
-.docs-grid-fade {
-  background-image:
-    linear-gradient(var(--docs-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--docs-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 70% 80% at 70% 50%, #000 30%, transparent 75%);
-  opacity: 0.6;
-}
-/* Cells split by hairlines instead of cards: one column, two from md. */
-.docs-cells {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  & > * {
-    border-top: 1px solid var(--docs-line);
-  }
-  @media (width >= 48rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    & > :nth-child(odd) {
-      border-right: 1px solid var(--docs-line);
+  /* The one segmented control: a muted track, the picked item in the chosen color. Items are its children,
+     radios in labels or links. Display stays with the markup's utilities (flex, hidden md:flex). */
+  .docs-seg {
+    gap: 2px;
+    padding: 2px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: var(--docs-radius);
+    background: var(--muted);
+    & > * {
+      position: relative;
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      height: calc(var(--docs-control) - 4px);
+      padding-inline: 0.75rem;
+      border-radius: calc(var(--docs-radius) - 2px);
+      color: var(--muted-foreground);
+      font-size: 0.875rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color var(--docs-dur) var(--docs-ease), background-color var(--docs-dur) var(--docs-ease);
+    }
+    & > *:hover {
+      color: var(--foreground);
+    }
+    & > :is(:has(:checked), [aria-current='page']) {
+      background: var(--docs-thumb);
+      color: var(--foreground);
+      font-weight: 500;
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+    /* Inside the item: the track scrolls, so it clips anything past its padding. */
+    & > :is(:has(:focus-visible), :focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
+    @media (width < 48rem) {
+      & > * {
+        height: 2.75rem;
+      }
     }
   }
+  /* The page container. In a layer, so utilities override it. */
+  .docs-rail {
+    max-width: var(--docs-width);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+  /* The playground, header included, uses the whole window. */
+  .docs-wide .docs-rail {
+    max-width: none;
+  }
 }
-/* A small mono label over a section title. */
-.docs-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--docs-ink-muted);
+/* The home first screen. Both edges: the header's. */
+.docs-hero {
+  padding-top: 2rem;
+  padding-inline: max(var(--docs-gutter), calc((100% - var(--docs-width)) / 2 + var(--docs-gutter)));
+  @media (width >= 64rem) {
+    padding-top: 3rem;
+  }
+}
+/* The headline and its line on the left, the two actions at the foot of the right. */
+.docs-hero {
+  position: relative;
+  overflow: clip;
+}
+.docs-hero-head {
+  position: relative;
+  display: grid;
+  gap: 2rem 3rem;
+  align-items: end;
+  padding-block: 2rem 2.5rem;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 3.5rem 3rem;
+  }
+}
+/* The headline's key word in the accent blue, as product heroes set theirs. Lighter on the black field in dark
+   mode, so it keeps its weight there. */
+.docs-mark {
+  color: var(--docs-accent);
+  :root.dark & {
+    color: color-mix(in oklab, var(--docs-accent) 65%, white);
+  }
+}
+/* The middle of the headline, quiet: the key word and the end carry it. */
+.docs-quiet-line {
+  color: var(--docs-quiet);
+}
+.docs-hero-screen {
+  position: relative;
+  isolation: isolate;
+  /* The one light on the page: faint blue from above the window, so the window sits in the field, not on it. */
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    top: -8rem;
+    height: 40rem;
+    background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklab, var(--docs-accent) 34%, transparent), transparent);
+    pointer-events: none;
+    content: '';
+  }
+}
+/* The hero's window: a hairline edge, no shadow. The wall runs past its foot and fades into the hero, black or
+   white, so the hero has no bottom edge (a shadow would be cut off by the mask). */
+.docs-hero .docs-hero-frame {
+  /* As wide as the text above it: both edges on the header's. */
+  max-width: none;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  box-shadow: none;
+  mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+.docs-hero {
+  padding-bottom: 3rem;
+}
+.docs-hero-frame {
+  /* Shorter than the wall, so the cards run past the foot and fade. */
+  height: 38rem;
+  & iframe {
+    border: 0;
+  }
+}
+/* The one black band on Home, the same in light and dark: it takes the site's dark colors (with the dark
+   block above) and the parts' dark variants (the dark class on it). */
+.docs-ink {
+  color-scheme: dark;
+  background: var(--background);
+  color: var(--foreground);
+}
+/* A live screen on a ground: no wider than a laptop, its top corners round, its foot on the ground's edge. */
+.docs-window {
+  width: 100%;
+  max-width: var(--docs-window);
+  margin-inline: auto;
+  border-radius: var(--docs-radius) var(--docs-radius) 0 0;
+  overflow: clip;
+}
+/* The bar of a live window: black in light and dark (.docs-ink.dark on it), holding every control of the window,
+   so the window and its controls read as one object. The screen under it keeps square corners. */
+.docs-window-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--docs-window);
+  margin-inline: auto;
+  padding: 0.5rem;
+  border-radius: var(--docs-radius) var(--docs-radius) 0 0;
+  .docs-window > & {
+    max-width: none;
+    border-radius: 0;
+  }
+  /* The groups need no track; the picked item is the accent. */
+  --docs-chosen: var(--docs-accent);
+  --docs-on-chosen: var(--docs-on-accent);
+  & .docs-seg {
+    background: transparent;
+  }
+}
+.docs-window-bar ~ * .docs-window {
+  border-radius: 0;
+}
+/* A choice set as headline type: radios in labels. The chosen name takes the accent, the others are quiet. */
+.docs-names {
+  display: flex;
+  gap: 0.5rem;
+  /* The names line up with the text above them, not their own padding. */
+  margin-inline-start: -0.75rem;
+  & > label {
+    position: relative;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--docs-radius);
+    color: var(--docs-quiet);
+    font: 700 2rem/1 var(--font-display);
+    cursor: pointer;
+    transition: color var(--docs-dur) var(--docs-ease), background-color var(--docs-dur) var(--docs-ease);
+    @media (width >= 40rem) {
+      font-size: 3rem;
+    }
+  }
+  & > label:hover {
+    color: var(--foreground);
+  }
+  & > label:has(:checked) {
+    background: var(--docs-chosen);
+    color: var(--docs-on-chosen);
+  }
+  & > label:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+/* Text on the right, a live screen on the left, both inside the page frame. Phones: the text first, then the screen edge to edge. */
+.docs-bleed-start {
+  --edge: max(var(--docs-gutter), calc((100% - var(--docs-width)) / 2 + var(--docs-gutter)));
+  display: grid;
+  gap: 2rem;
+  & > :first-child {
+    padding-inline: var(--docs-gutter);
+  }
+  /* The column holds the longest create command on one line. */
+  @media (width >= 80rem) {
+    grid-template-columns: minmax(0, 1fr) 32rem;
+    gap: 4rem;
+    /* Inside the page frame, as every section: both edges on the header's. */
+    padding-inline: var(--edge);
+    & > :first-child {
+      order: 1;
+      padding-inline: 0;
+    }
+  }
 }
 /* Line-art motion. `both` keeps the finished drawing when reduced motion cuts the animation short. */
 .docs-draw {
@@ -451,18 +827,6 @@ body:has(.docs-shell) {
 }
 .docs-node {
   animation: docs-node 0.4s ease-out var(--d, 0s) both;
-}
-.docs-flow {
-  stroke-dasharray: 3 7;
-  animation: docs-flow 1.2s linear infinite;
-}
-.docs-flow-back {
-  animation-direction: reverse;
-}
-.docs-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: docs-pulse 2.4s ease-out infinite;
 }
 @keyframes docs-draw {
   from {
@@ -480,54 +844,17 @@ body:has(.docs-shell) {
     opacity: 1;
   }
 }
-@keyframes docs-flow {
-  to {
-    stroke-dashoffset: -20;
-  }
-}
-@keyframes docs-pulse {
-  from {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  /* Still drawings: the finished outline and nodes at once (no delay), solid connectors, nothing pulses. */
+  /* Still drawings: the finished outline and nodes at once (no delay). */
   .docs-draw,
   .docs-node {
     animation: none;
-  }
-  .docs-flow {
-    stroke-dasharray: none;
-  }
-  .docs-pulse {
-    display: none;
   }
 }
 
 /* Text drawn by CSS, so it is not part of the element's text (select labels read text). */
 .docs-glyph::before {
   content: attr(data-glyph);
-}
-/* Roadmap: the "up next" ring grows and fades twice on load, then rests. */
-@media (prefers-reduced-motion: no-preference) {
-  .docs-ring-once {
-    animation: docs-ring 1.4s ease-out 0.4s 2 both;
-  }
-}
-@keyframes docs-ring {
-  from {
-    transform: scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: scale(2.2);
-    opacity: 0;
-  }
 }
 
 /* Style switch (PlaygroundLook): only the stages change, out then in, never two looks on top of each other.
@@ -562,6 +889,37 @@ body:has(.docs-shell) {
 ::view-transition-new(*.docs-stage) {
   animation: docs-vt-in 200ms ease-out 90ms both;
 }
+/* Home hero (PreviewFrame sweep): the new theme sweeps in from the left over the old one, held still. */
+:root.docs-sweep::view-transition-old(*.docs-stage) {
+  animation: none;
+}
+:root.docs-sweep::view-transition-new(*.docs-stage) {
+  animation: docs-sweep 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Home hero tour: under the shown theme, a line fills while it is on (HeroThemes). Transform only. */
+.docs-tour-fill {
+  position: absolute;
+  inset-inline: 0.5rem;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: left;
+  animation: docs-tour-fill 2500ms linear both;
+}
+@keyframes docs-tour-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes docs-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 @keyframes docs-vt-out {
   to {
     opacity: 0;
@@ -574,10 +932,15 @@ body:has(.docs-shell) {
   }
 }
 
+/* Focus: the playground's preview fills the window; the site header steps away. Out of the layers: it must beat the header's flex utility. */
+.docs-focus .docs-header {
+  display: none;
+}
+
 /* Playground rail: section titles, segmented controls, swatches, theme tiles. */
 .docs-rail-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   color: var(--foreground);
 }
 .docs-rail-section > summary {
@@ -603,50 +966,42 @@ body:has(.docs-shell) {
 .docs-rail-section:not([open]) > summary::after {
   transform: rotate(-45deg);
 }
-.docs-rail-section {
-  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
-  padding-top: 0.75rem;
+.docs-rail-section + .docs-rail-section {
+  margin-top: 1.5rem;
 }
-.docs-seg {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 0.75rem;
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-}
-.docs-seg label {
-  flex: 1;
-  min-width: 0;
-  padding: 0.3rem 0.25rem;
-  border-radius: 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-align: center;
-  white-space: nowrap;
+/* A lock beside a choice: quiet while open, ink while locked. The ::after keeps the target 44px on touch. */
+.docs-lock {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: calc(var(--radius) - 2px);
   color: var(--muted-foreground);
-  cursor: pointer;
-  transition:
-    background-color var(--docs-dur) var(--docs-ease),
-    color var(--docs-dur) var(--docs-ease);
+  transition: color var(--docs-dur) var(--docs-ease);
 }
-.docs-seg label:hover {
+.docs-lock::after {
+  content: '';
+  position: absolute;
+  inset: -0.625rem;
+}
+.docs-lock svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.docs-lock:hover,
+.docs-lock[aria-pressed='true'] {
   color: var(--foreground);
 }
-.docs-seg label:has(:checked) {
-  background: var(--background);
-  color: var(--foreground);
-  box-shadow:
-    0 1px 2px color-mix(in oklab, black 12%, transparent),
-    0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
-}
-.docs-seg label:has(:focus-visible) {
+.docs-lock:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
 fieldset:disabled .docs-seg {
   opacity: 0.45;
 }
-fieldset:disabled .docs-seg label {
+fieldset:disabled .docs-seg > * {
   cursor: not-allowed;
 }
 /* Preview backdrop: soft color from the accent and chart colors behind the cards. Previews only.
@@ -666,14 +1021,61 @@ fieldset:disabled .docs-seg label {
   mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, black 55%, transparent 100%);
 }
 
-/* Theme picker (Home and Playground): the theme's own ground and material in a frame, name and two words under it. */
+/* A drawing of our own iv-background over the soft color, one per theme, in the picked accent. Stills (tools/docs/backdrops.ts):
+   a live one behind the cards would hide its pause button. */
+.docs-backdrop::before {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--primary) 70%, var(--foreground));
+  mask: var(--docs-drawing, linear-gradient(transparent, transparent)) center / max(100%, 120rem) auto;
+  content: '';
+}
+.theme-glass,
+[data-drawing='curves'] {
+  --docs-drawing: url('./backdrops/curves.webp');
+}
+.theme-clay {
+  --docs-drawing: url('./backdrops/halftone.webp');
+}
+.theme-bento,
+[data-drawing='dots'] {
+  --docs-drawing: url('./backdrops/dots.webp');
+}
+.theme-tint {
+  --docs-drawing: url('./backdrops/points.webp');
+}
+.theme-mono,
+[data-drawing='pixels'] {
+  --docs-drawing: url('./backdrops/pixels.webp');
+}
+/* Home's line drawings (tools/docs/grounds.ts), one per section, chosen for what it shows. */
+[data-drawing='grid'] { --docs-drawing: url('./backdrops/grid.svg'); }
+[data-drawing='parts'] { --docs-drawing: url('./backdrops/parts.svg'); }
+/* On the black field the bar is a step lighter, and a hairline keeps the window's edge where the screen is dark. */
+.docs-field :is(.docs-window-bar, .docs-window) {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.docs-field .docs-window-bar {
+  --background: #111113;
+}
+/* Nacre is flat: no color behind it either. */
+.theme-nacre .docs-backdrop {
+  visibility: hidden;
+}
+/* Glass shows the lines through its cards: lighter, so they stay behind the text. */
+.theme-glass .docs-backdrop::before {
+  opacity: 0.6;
+}
+
+/* Theme picker (Home, Playground, block page): the theme's own ground and colors in a frame, name and two words under it. */
 .docs-theme-row {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(7rem, 1fr);
-  gap: 0.625rem;
+  gap: 0.5rem;
   overflow-x: auto;
-  padding: 0.25rem 0.25rem 0.5rem;
+  /* Room for the focus ring inside the scroller, which clips both axes. */
+  padding: 4px;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -682,85 +1084,41 @@ fieldset:disabled .docs-seg label {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.375rem;
   cursor: pointer;
+  border-radius: var(--docs-radius);
+  color: var(--docs-quiet);
   scroll-snap-align: start;
+  text-align: start;
+  transition: color var(--docs-dur) var(--docs-ease), background-color var(--docs-dur) var(--docs-ease);
 }
 .docs-theme-frame {
   display: block;
-  height: 3.75rem;
-  padding: 0.25rem 0.375rem;
+  height: 6rem;
+  padding: 0.75rem 0 0 0.75rem;
   overflow: hidden;
-  border-radius: 0.75rem;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
-  transition: box-shadow var(--docs-dur) var(--docs-ease), transform var(--docs-dur) var(--docs-ease);
-}
-.docs-theme-option:hover .docs-theme-frame {
-  transform: translateY(-2px);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent), 0 8px 20px -12px color-mix(in oklab, black 40%, transparent);
-}
-.docs-theme-option:has(:checked) .docs-theme-frame {
-  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--foreground);
-}
-.docs-theme-option:has(:focus-visible) .docs-theme-frame {
-  outline: 2px solid var(--ring);
-  outline-offset: 5px;
-}
-.docs-theme-check {
-  position: absolute;
-  top: 0.3rem;
-  right: 0.3rem;
-  display: grid;
-  width: 1rem;
-  height: 1rem;
-  place-items: center;
-  border-radius: 999px;
-  color: var(--background);
-  background: var(--foreground);
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity var(--docs-dur) var(--docs-ease), transform var(--docs-dur) var(--docs-ease);
-}
-.docs-theme-check svg {
-  width: 0.625rem;
-  height: 0.625rem;
-}
-.docs-theme-option:has(:checked) .docs-theme-check {
-  opacity: 1;
-  transform: scale(1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .docs-theme-frame,
-  .docs-theme-check {
-    transition: none;
-  }
-}
-/* A toggle chip: plain pane off, ink when on. Its own rules, so no pane background covers the checked state. */
-.docs-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.375rem 0.875rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--foreground);
+  border-radius: var(--docs-radius) var(--docs-radius) 0 0;
   background: var(--background);
-  box-shadow: inset 0 0 0 1px var(--docs-line);
-  cursor: pointer;
-  transition: background-color var(--docs-dur) var(--docs-ease), color var(--docs-dur) var(--docs-ease);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent);
 }
-.docs-chip:has(:checked) {
-  background: var(--foreground);
-  color: var(--background);
-  box-shadow: none;
+.docs-theme-name {
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
 }
-.docs-chip:has(:focus-visible) {
+.docs-theme-option:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.docs-theme-option:has(:checked) {
+  background: var(--docs-chosen);
+  color: var(--docs-on-chosen);
+}
+.docs-theme-option:has(:focus-visible) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-
 /* The phone menu (site header): a full-screen native dialog, links as 44px rows. */
 dialog.docs-menu {
   position: fixed;
@@ -780,43 +1138,156 @@ dialog.docs-menu::backdrop {
   background: transparent;
 }
 
-/* Home hero specimen: each row is a preview in its own theme, but they share one sheet. Own themes paint
-   their page ground on the themed element; here the rows stay clear, so only the components differ. */
-.docs-specimen > .docs-preview {
-  background: transparent;
-  color: var(--foreground);
-}
-
-/* A theme tile holds a real button and switch in that theme, centered in its frame. */
-.docs-theme-parts {
-  display: flex;
-  height: 100%;
+/* A theme tile: the corner of a pane on the theme's ground, with a track, its chosen item, a button and a line.
+   Colors and radius come from the vars on the frame; each theme's edges and chosen item follow below. */
+.docs-theme-pane {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
   align-items: center;
-  justify-content: center;
   gap: 0.5rem;
+  height: 100%;
+  padding: 0.5rem 0.625rem;
+  border-start-start-radius: min(calc(var(--radius) * 1.4), 1.125rem);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
 }
-
-/* Home wall: only the first cards, as many as the columns hold (1, 2, 3, 4 columns), so nothing is cut
-   off under a fade. Only ever hides: the cards keep their own display. */
-@media (width < 48rem) {
-  .docs-wall-short docs-scene-wall > div > :nth-child(n + 5) {
-    display: none;
-  }
+.docs-theme-seg {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  border-radius: min(var(--radius), 0.5rem);
+  background: var(--muted);
 }
-@media (48rem <= width < 64rem) {
-  .docs-wall-short docs-scene-wall > div > :nth-child(n + 7) {
-    display: none;
-  }
+.docs-theme-seg > span {
+  height: 0.75rem;
+  border-radius: min(calc(var(--radius) - 2px), 0.375rem);
 }
-@media (64rem <= width < 80rem) {
-  .docs-wall-short docs-scene-wall > div > :nth-child(n + 10) {
-    display: none;
-  }
+.docs-theme-seg > [data-on] {
+  background: var(--card);
+  box-shadow: 0 1px 2px color-mix(in oklab, black 18%, transparent);
 }
-@media (width >= 80rem) {
-  .docs-wall-short docs-scene-wall > div > :nth-child(n + 13) {
-    display: none;
-  }
+.docs-theme-button {
+  width: 2.5rem;
+  height: 1.125rem;
+  border-radius: min(var(--radius), 0.5625rem);
+  background: var(--primary);
+}
+.docs-theme-bar {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+/* Nacre: a flat pane, an ink button, and the accent in the chosen item. */
+[data-theme='nacre'] .docs-theme-pane {
+  background: color-mix(in oklab, var(--foreground) 7%, var(--background));
+  box-shadow: none;
+}
+[data-theme='nacre'] .docs-theme-seg {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+[data-theme='nacre'] .docs-theme-seg > [data-on] {
+  background: var(--primary);
+  box-shadow: none;
+}
+[data-theme='nacre'] .docs-theme-button {
+  background: var(--foreground);
+}
+/* Slate: matte panes with a lit edge, tracks pressed in. */
+[data-theme='slate'] .docs-theme-pane {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 40%, transparent),
+    0 0 0 1px var(--border),
+    0 4px 10px -4px color-mix(in oklab, black 30%, transparent);
+}
+.dark [data-theme='slate'] .docs-theme-pane {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 16%, transparent),
+    0 0 0 1px var(--border);
+}
+[data-theme='slate'] .docs-theme-seg {
+  box-shadow: inset 0 1px 2px color-mix(in oklab, black 22%, transparent);
+}
+[data-theme='slate'] .docs-theme-button {
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 35%, transparent);
+}
+/* Frame: hairlines, a rail under the chosen item. */
+[data-theme='frame'] .docs-theme-seg {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+[data-theme='frame'] .docs-theme-seg > [data-on] {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+/* Glass: a frosted pane over color and a drawing (see .docs-backdrop). */
+[data-theme='glass'].docs-theme-frame {
+  position: relative;
+  background: color-mix(in oklab, var(--primary) 30%, var(--background));
+}
+[data-theme='glass'].docs-theme-frame::before {
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  mask: url('./backdrops/curves.webp') 0 0 / 58rem;
+  content: '';
+}
+[data-theme='glass'] .docs-theme-pane {
+  position: relative;
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent),
+    0 0 0 1px color-mix(in oklab, white 30%, transparent);
+}
+[data-theme='glass'] .docs-theme-seg {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+:is([data-theme='glass'], [data-theme='bento'], [data-theme='clay']) :is(.docs-theme-seg, .docs-theme-seg > span) {
+  border-radius: 999px;
+}
+/* Bento and Clay: tone alone, no lines; the chosen item is filled. */
+:is([data-theme='bento'], [data-theme='clay']) :is(.docs-theme-pane, .docs-theme-seg > [data-on]) {
+  box-shadow: none;
+}
+[data-theme='bento'].docs-theme-frame {
+  background: var(--muted);
+}
+[data-theme='clay'].docs-theme-frame {
+  background: color-mix(in oklab, var(--primary) 7%, var(--muted));
+}
+[data-theme='bento'] .docs-theme-seg > [data-on] {
+  background: var(--foreground);
+}
+[data-theme='clay'] .docs-theme-seg > [data-on] {
+  background: color-mix(in oklab, var(--primary) 30%, var(--card));
+}
+/* Mono: square, drawn with one line. */
+[data-theme='mono'] .docs-theme-seg {
+  padding: 0;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--border);
+}
+[data-theme='mono'] .docs-theme-seg > [data-on] {
+  background: var(--foreground);
+  box-shadow: none;
+}
+[data-theme='mono'] .docs-theme-bar {
+  border-radius: 0;
+}
+/* Tint: everything washed with the accent. */
+[data-theme='tint'].docs-theme-frame {
+  background: color-mix(in oklab, var(--primary) 14%, var(--background));
+}
+[data-theme='tint'] .docs-theme-pane {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 24%, transparent);
+}
+[data-theme='tint'] .docs-theme-seg {
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
 }
 
 .docs-theme-dot {
@@ -824,6 +1295,11 @@ dialog.docs-menu::backdrop {
   height: 0.75rem;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+
+/* The theme settings sheet: no dark layer over the screen while its colors are picked. */
+.cdk-overlay-container:has(.docs-see-through) .cn-sheet-overlay {
+  opacity: 0;
 }
 
 /* Playground color dropdowns: a chip left of the value and of every item. */
@@ -841,12 +1317,13 @@ dialog.docs-menu::backdrop {
 /* Changelog sections: tight lists under each New / Changed / Improvements / Fixes label. */
 /* The notes list is the .prose element itself, so it sets its own bullets: prose only styles lists inside it. */
 .docs-changelog-notes {
-  @apply my-0 list-disc ps-5 text-[0.9375rem] leading-relaxed marker:text-(--docs-ink-muted);
+  @apply my-0 list-disc ps-5 text-base leading-relaxed marker:text-(--docs-ink-muted);
   & li {
-    @apply my-1.5 ps-1;
+    @apply mt-0 mb-2 ps-1;
   }
   & mark {
-    @apply text-foreground rounded-[3px] px-0.5;
-    background: color-mix(in oklab, var(--primary) 18%, transparent);
+    @apply rounded-sm px-0.5;
+    background: var(--docs-chosen);
+    color: var(--docs-on-chosen);
   }
 }

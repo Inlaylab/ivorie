@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { IV_ACCORDION_IMPORTS } from '@inlaylab/ivorie/accordion';
 import { IV_ALERT_IMPORTS } from '@inlaylab/ivorie/alert';
 import { IV_ALERT_DIALOG_IMPORTS } from '@inlaylab/ivorie/alert-dialog';
 import { IV_AVATAR_IMPORTS } from '@inlaylab/ivorie/avatar';
+import { IvBackground } from '@inlaylab/ivorie/background';
 import { IvBadge } from '@inlaylab/ivorie/badge';
 import { IV_BREADCRUMB_IMPORTS } from '@inlaylab/ivorie/breadcrumb';
 import { IvButton } from '@inlaylab/ivorie/button';
@@ -41,6 +42,14 @@ import { IvSwitch } from '@inlaylab/ivorie/switch';
 import { IV_TABLE_IMPORTS } from '@inlaylab/ivorie/table';
 import { IV_TABS_IMPORTS } from '@inlaylab/ivorie/tabs';
 import { IV_TOGGLE_GROUP_IMPORTS } from '@inlaylab/ivorie/toggle-group';
+import { IV_BUBBLE_IMPORTS } from '@inlaylab/ivorie/bubble';
+import { IV_FILE_UPLOAD_IMPORTS } from '@inlaylab/ivorie/file-upload';
+import { IvPlan, type IvPlanStep } from '@inlaylab/ivorie/plan';
+import { IV_PROMPT_INPUT_IMPORTS } from '@inlaylab/ivorie/prompt-input';
+import { IvRating } from '@inlaylab/ivorie/rating';
+import { IV_TAGS_INPUT_IMPORTS } from '@inlaylab/ivorie/tags-input';
+import { IV_TIMELINE_IMPORTS } from '@inlaylab/ivorie/timeline';
+import { IvTool } from '@inlaylab/ivorie/tool';
 import { IvAspectRatio } from '@inlaylab/ivorie/aspect-ratio';
 import { IV_BUTTON_GROUP_IMPORTS } from '@inlaylab/ivorie/button-group';
 import { IV_COLLAPSIBLE_IMPORTS } from '@inlaylab/ivorie/collapsible';
@@ -50,7 +59,6 @@ import { IV_HOVER_CARD_IMPORTS } from '@inlaylab/ivorie/hover-card';
 import { IV_MENUBAR_IMPORTS } from '@inlaylab/ivorie/menubar';
 import { IV_NAVIGATION_MENU_IMPORTS, navigationMenuTriggerStyle } from '@inlaylab/ivorie/navigation-menu';
 import { IV_SCROLL_AREA_IMPORTS } from '@inlaylab/ivorie/scroll-area';
-import { IvSkeleton } from '@inlaylab/ivorie/skeleton';
 import { IvToggle } from '@inlaylab/ivorie/toggle';
 import { IV_TOOLTIP_IMPORTS } from '@inlaylab/ivorie/tooltip';
 import { FONTS } from '../../../generated/looks';
@@ -80,15 +88,8 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
   });
 }
 
-/**
- * Every component worth previewing, as a wall of small working cards: the home page shows it, and it
- * is the playground's preview. Dialogs, popovers, menus and the sheet open in the overlay container.
- * Columns: 1, then 2 from md, 3 from lg, 4 from xl. Cards keep their order down each column.
- * `prefix` keeps ids unique when the wall is on a page with other forms.
- */
-@Component({
-  selector: 'docs-scene-wall',
-  imports: [
+/** The wall's parts, shared with the showcase that picks from it. */
+export const WALL_IMPORTS = [
     IV_ACCORDION_IMPORTS,
     IvAspectRatio,
     IV_BUTTON_GROUP_IMPORTS,
@@ -99,12 +100,20 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
     IV_MENUBAR_IMPORTS,
     IV_NAVIGATION_MENU_IMPORTS,
     IV_SCROLL_AREA_IMPORTS,
-    IvSkeleton,
+    IV_BUBBLE_IMPORTS,
+    IV_FILE_UPLOAD_IMPORTS,
+    IvPlan,
+    IV_PROMPT_INPUT_IMPORTS,
+    IvRating,
+    IV_TAGS_INPUT_IMPORTS,
+    IV_TIMELINE_IMPORTS,
+    IvTool,
     IvToggle,
     IV_TOOLTIP_IMPORTS,
     IV_ALERT_IMPORTS,
     IV_ALERT_DIALOG_IMPORTS,
     IV_AVATAR_IMPORTS,
+    IvBackground,
     IvBadge,
     IV_BREADCRUMB_IMPORTS,
     IvButton,
@@ -143,14 +152,24 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
     IV_TABLE_IMPORTS,
     IV_TABS_IMPORTS,
     IV_TOGGLE_GROUP_IMPORTS,
-  ],
+];
+
+/**
+ * Every component worth previewing, as a wall of small working cards: the playground's preview. Dialogs, popovers, menus and the sheet open in the overlay container.
+ * Columns: 1, then 2 from md, 3 from lg, 4 from xl. Cards keep their order down each column.
+ */
+@Component({
+  selector: 'docs-scene-wall',
+  imports: WALL_IMPORTS,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'relative block' },
+  // The gap follows the wall's width: 16px on a phone, 32px on a wide screen (cqi: 1% of this container).
+  host: { class: '@container relative block [--wall-gap:clamp(1rem,2.5cqi,2rem)]' },
   template: `
     <!-- Soft color behind the cards, so glass, blur, rims and ambient light read. Its own sticky layer, outside
          the columns, faded out on every side; it stays in view while the wall scrolls. -->
     <div class="docs-backdrop" aria-hidden="true"></div>
-    <div class="relative columns-1 gap-4 md:columns-2 lg:columns-3 xl:columns-4 *:mb-4 *:break-inside-avoid">
+    <!-- A column more only when every card stays about 300px wide. -->
+    <div data-testid="wall-columns" class="relative columns-1 gap-(--wall-gap) @[40rem]:columns-2 @[60rem]:columns-3 @[82rem]:columns-4 *:mb-(--wall-gap) *:break-inside-avoid">
     <!-- The look itself first: its fonts and its colors. -->
     <iv-card data-testid="wall-specimen">
       <iv-card-header>
@@ -161,11 +180,27 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
         <ul class="grid grid-cols-6 gap-x-2 gap-y-3" aria-label="Theme colors">
           @for (t of tokens; track t) {
             <li class="flex min-w-0 flex-col items-center gap-1.5">
-              <span class="aspect-square w-full rounded-[calc(var(--radius)*1.2)] ring-1 ring-black/10 dark:ring-white/15" [style.background]="'var(' + t + ')'"></span>
-              <span class="text-muted-foreground w-full truncate text-center font-mono text-[0.625rem]" [title]="t">{{ t }}</span>
+              <span class="aspect-square w-full rounded-[calc(var(--radius)*1.2)] ring-1 ring-black/10 dark:ring-white/15" [style.background]="'var(' + t + ')'" [title]="t"></span>
+              <span class="sr-only">{{ t }}</span>
             </li>
           }
         </ul>
+      </iv-card-content>
+    </iv-card>
+
+    <!-- An agent at work: the request, its plan, the call it wants to make, and the reply box. -->
+    <iv-card data-testid="wall-agent">
+      <iv-card-content class="flex flex-col gap-4">
+        <iv-bubble align="end"><iv-bubble-content>Why does the build fail only on Windows?</iv-bubble-content></iv-bubble>
+        <iv-plan [steps]="planSteps" />
+        <iv-tool name="run_command" kind="terminal" status="approval" args="npm test" />
+        <form ivPromptInput (submit)="$event.preventDefault()">
+          <textarea ivPromptInputTextarea placeholder="Reply to Acme Assistant" aria-label="Reply to Acme Assistant"></textarea>
+          <iv-prompt-input-toolbar>
+            <iv-prompt-input-tools><button ivPromptInputAttach></button></iv-prompt-input-tools>
+            <button ivPromptInputSubmit></button>
+          </iv-prompt-input-toolbar>
+        </form>
       </iv-card-content>
     </iv-card>
 
@@ -295,7 +330,7 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
     <iv-card>
       <iv-card-content class="flex items-center gap-3">
         <span class="text-foreground font-semibold">Acme</span>
-        <iv-navigation-menu>
+        <iv-navigation-menu aria-label="Shop">
           <ul ivNavigationMenuList>
             <li ivNavigationMenuItem>
               <button ivNavigationMenuTrigger>Product</button>
@@ -387,34 +422,40 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
       </iv-command-list>
     </iv-command>
 
-    <!-- Files: a scrolling list; right-click for actions. -->
-    <iv-card>
-      <iv-card-header>
-        <iv-card-title>Files</iv-card-title>
-        <iv-card-description>Right-click a file for actions.</iv-card-description>
-      </iv-card-header>
-      <iv-card-content>
-        <iv-context-menu>
-          <div ivContextMenuTrigger>
-            <iv-scroll-area maxHeight="11rem" class="rounded-md border">
-              @for (f of files; track f.name) {
-                <div class="flex items-center justify-between gap-3 border-b px-3 py-2 text-sm last:border-b-0">
-                  <span class="truncate font-mono text-xs">{{ f.name }}</span>
-                  <span class="text-muted-foreground shrink-0 text-xs tabular-nums">{{ f.size }}</span>
-                </div>
-              }
-            </iv-scroll-area>
-          </div>
-          <iv-dropdown-menu-content class="w-48">
-            <iv-dropdown-menu-item>Open</iv-dropdown-menu-item>
-            <iv-dropdown-menu-item>Rename<iv-dropdown-menu-shortcut>F2</iv-dropdown-menu-shortcut></iv-dropdown-menu-item>
-            <iv-dropdown-menu-item>Copy link</iv-dropdown-menu-item>
-            <iv-dropdown-menu-separator />
-            <iv-dropdown-menu-item variant="destructive">Delete</iv-dropdown-menu-item>
-          </iv-dropdown-menu-content>
-        </iv-context-menu>
-      </iv-card-content>
-    </iv-card>
+    @defer (on viewport; on idle) {
+      <iv-card>
+        <iv-card-header>
+          <iv-card-title>Visitors</iv-card-title>
+          <iv-card-description>Desktop and mobile, last 6 months.</iv-card-description>
+        </iv-card-header>
+        <iv-card-content>
+          <iv-chart [config]="visitorsConfig" class="aspect-auto h-44 w-full">
+            <svg ivAreaChart [data]="visitors" [margin]="{ left: 12, right: 12 }" aria-label="Visitors per month, desktop and mobile">
+              <g ivCartesianGrid [vertical]="false" />
+              <g ivXAxis dataKey="month" [tickLine]="false" [axisLine]="false" [tickMargin]="8" />
+              <defs>
+                <linearGradient id="wall-fill-desktop" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stop-color="var(--color-desktop)" stop-opacity="0.8" />
+                  <stop offset="95%" stop-color="var(--color-desktop)" stop-opacity="0.1" />
+                </linearGradient>
+                <linearGradient id="wall-fill-mobile" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stop-color="var(--color-mobile)" stop-opacity="0.8" />
+                  <stop offset="95%" stop-color="var(--color-mobile)" stop-opacity="0.1" />
+                </linearGradient>
+              </defs>
+              <g ivArea dataKey="mobile" curve="natural" [fillOpacity]="0.4" fill="url(#wall-fill-mobile)" stackId="a" />
+              <g ivArea dataKey="desktop" curve="natural" [fillOpacity]="0.4" fill="url(#wall-fill-desktop)" stackId="a" />
+            </svg>
+            <iv-chart-tooltip [cursor]="false" />
+          </iv-chart>
+        </iv-card-content>
+        <iv-card-footer class="text-muted-foreground gap-2 text-sm">
+          <svg [ivIcon]="icons().trendingUp" class="size-4"></svg>Up 5.2% this month
+        </iv-card-footer>
+      </iv-card>
+    } @placeholder {
+      <div class="bg-card h-80 rounded-xl border" aria-hidden="true"></div>
+    }
 
     <!-- Builds: where you are, then running and finished builds in tabs. -->
     <iv-card>
@@ -542,12 +583,12 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
       <iv-card-content>
         <iv-field-group>
           <iv-field>
-            <label ivLabel [for]="prefix() + '-email'">Email</label>
-            <input ivInput [id]="prefix() + '-email'" type="email" autocomplete="email" placeholder="ada@example.com" />
+            <label ivLabel for="wall-email">Email</label>
+            <input ivInput id="wall-email" type="email" autocomplete="email" placeholder="ada@example.com" />
           </iv-field>
           <iv-field>
-            <label ivLabel [for]="prefix() + '-password'">Password</label>
-            <input ivInput [id]="prefix() + '-password'" type="password" autocomplete="current-password" />
+            <label ivLabel for="wall-password">Password</label>
+            <input ivInput id="wall-password" type="password" autocomplete="current-password" />
           </iv-field>
           <label class="flex items-center gap-2 text-sm"><iv-checkbox [checked]="true" /> Keep me signed in</label>
         </iv-field-group>
@@ -558,69 +599,37 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
       </iv-card-footer>
     </iv-card>
 
-    <!-- Team -->
+    <!-- Settings -->
     <iv-card>
       <iv-card-header>
-        <iv-card-title class="flex items-center gap-2"><svg [ivIcon]="icons().users" class="text-muted-foreground size-4"></svg>Members</iv-card-title>
-        <iv-card-description>{{ members.length }} people in Acme.</iv-card-description>
+        <iv-card-title>Profile</iv-card-title>
+        <iv-card-description>Shown to your team.</iv-card-description>
       </iv-card-header>
-      <iv-card-content class="flex flex-col gap-3">
-        <input ivInput type="search" aria-label="Search members" placeholder="Search by name" [value]="query()" (input)="search($any($event.target).value)" />
-        <iv-table>
-          <!-- Headers for screen readers; the card shows the columns plainly. -->
-          <thead class="sr-only">
-            <tr>
-              <th scope="col">Member</th>
-              <th scope="col">Status</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody ivTableBody>
-            @for (m of rows(); track m.email) {
-              <tr ivTableRow>
-                <td ivTableCell class="pl-0">
-                  <span class="flex items-center gap-2">
-                    <iv-avatar size="sm" class="shrink-0"><iv-avatar-fallback>{{ m.initials }}</iv-avatar-fallback></iv-avatar>
-                    <span class="truncate font-medium">{{ m.name }}</span>
-                  </span>
-                </td>
-                <td ivTableCell>
-                  <iv-badge [variant]="m.status === 'Suspended' ? 'destructive' : m.status === 'Invited' ? 'outline' : 'secondary'">{{ m.status }}</iv-badge>
-                </td>
-                <td ivTableCell class="pr-0 text-right">
-                  <iv-dropdown-menu>
-                    <button ivButton ivDropdownMenuTrigger variant="ghost" size="icon-sm" [attr.aria-label]="'Actions for ' + m.name">
-                      <svg ivIcon="ellipsis"></svg>
-                    </button>
-                    <iv-dropdown-menu-content align="end">
-                      <iv-dropdown-menu-item>Change role</iv-dropdown-menu-item>
-                      <iv-dropdown-menu-item>Resend invite</iv-dropdown-menu-item>
-                      <iv-dropdown-menu-separator />
-                      <iv-dropdown-menu-item variant="destructive">Remove</iv-dropdown-menu-item>
-                    </iv-dropdown-menu-content>
-                  </iv-dropdown-menu>
-                </td>
-              </tr>
-            } @empty {
-              <tr ivTableRow>
-                <td ivTableCell colspan="3" class="text-muted-foreground py-6 text-center">No member matches "{{ query() }}".</td>
-              </tr>
-            }
-          </tbody>
-        </iv-table>
+      <iv-card-content>
+        <iv-field-group>
+          <iv-field>
+            <label ivLabel for="wall-name">Name</label>
+            <input ivInput id="wall-name" value="Ada Lovelace" />
+          </iv-field>
+          <iv-field>
+            <label ivLabel for="wall-lang">Language</label>
+            <iv-native-select>
+              <select ivNativeSelect id="wall-lang">
+                <option ivNativeSelectOption value="en">English</option>
+                <option ivNativeSelectOption value="de">Deutsch</option>
+                <option ivNativeSelectOption value="fr">Français</option>
+              </select>
+            </iv-native-select>
+          </iv-field>
+          <iv-field>
+            <label ivLabel for="wall-bio">Bio</label>
+            <textarea ivTextarea id="wall-bio" rows="2">Wrote the first program. Likes engines.</textarea>
+          </iv-field>
+        </iv-field-group>
       </iv-card-content>
-      <iv-card-footer class="justify-center">
-        <nav ivPagination class="mx-0 w-auto" [attr.aria-label]="'Members pages'">
-          <ul ivPaginationContent>
-            <li ivPaginationItem><a ivPaginationPrevious href="#" text="" (click)="go(page() - 1, $event)"></a></li>
-            @for (p of pages(); track p) {
-              <li ivPaginationItem>
-                <a ivPaginationLink href="#" [isActive]="p === page()" (click)="go(p, $event)">{{ p }}</a>
-              </li>
-            }
-            <li ivPaginationItem><a ivPaginationNext href="#" text="" (click)="go(page() + 1, $event)"></a></li>
-          </ul>
-        </nav>
+      <iv-card-footer class="justify-end gap-2">
+        <button ivButton variant="ghost">Cancel</button>
+        <button ivButton><svg [ivIcon]="icons().save"></svg>Save</button>
       </iv-card-footer>
     </iv-card>
 
@@ -651,7 +660,7 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
     <!-- A product: media at a fixed ratio, then the details. -->
     <iv-card class="overflow-hidden pt-0">
       <iv-aspect-ratio [ratio]="4 / 3">
-        <div class="size-full bg-[radial-gradient(120%_90%_at_20%_10%,var(--chart-2),transparent_60%),radial-gradient(100%_80%_at_90%_90%,var(--primary),transparent_65%)] bg-muted" role="img" aria-label="Product photo"></div>
+        <iv-background variant="halftone" class="bg-muted size-full" />
       </iv-aspect-ratio>
       <iv-card-header>
         <iv-card-title>Field Notes, Dot Grid</iv-card-title>
@@ -748,37 +757,69 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
       </iv-card-footer>
     </iv-card>
 
-    <!-- Settings -->
+    <!-- Team -->
     <iv-card>
       <iv-card-header>
-        <iv-card-title>Profile</iv-card-title>
-        <iv-card-description>Shown to your team.</iv-card-description>
+        <iv-card-title class="flex items-center gap-2"><svg [ivIcon]="icons().users" class="text-muted-foreground size-4"></svg>Members</iv-card-title>
+        <iv-card-description>{{ members.length }} people in Acme.</iv-card-description>
       </iv-card-header>
-      <iv-card-content>
-        <iv-field-group>
-          <iv-field>
-            <label ivLabel [for]="prefix() + '-name'">Name</label>
-            <input ivInput [id]="prefix() + '-name'" value="Ada Lovelace" />
-          </iv-field>
-          <iv-field>
-            <label ivLabel [for]="prefix() + '-lang'">Language</label>
-            <iv-native-select>
-              <select ivNativeSelect [id]="prefix() + '-lang'">
-                <option ivNativeSelectOption value="en">English</option>
-                <option ivNativeSelectOption value="de">Deutsch</option>
-                <option ivNativeSelectOption value="fr">Français</option>
-              </select>
-            </iv-native-select>
-          </iv-field>
-          <iv-field>
-            <label ivLabel [for]="prefix() + '-bio'">Bio</label>
-            <textarea ivTextarea [id]="prefix() + '-bio'" rows="2">Wrote the first program. Likes engines.</textarea>
-          </iv-field>
-        </iv-field-group>
+      <iv-card-content class="flex flex-col gap-3">
+        <input ivInput type="search" aria-label="Search members" placeholder="Search by name" [value]="query()" (input)="search($any($event.target).value)" />
+        <iv-table>
+          <!-- Headers for screen readers; the card shows the columns plainly. -->
+          <thead class="sr-only">
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody ivTableBody>
+            @for (m of rows(); track m.email) {
+              <tr ivTableRow>
+                <td ivTableCell class="pl-0">
+                  <span class="flex items-center gap-2">
+                    <iv-avatar size="sm" class="shrink-0"><iv-avatar-fallback>{{ m.initials }}</iv-avatar-fallback></iv-avatar>
+                    <span class="truncate font-medium">{{ m.name }}</span>
+                  </span>
+                </td>
+                <td ivTableCell>
+                  <iv-badge [variant]="m.status === 'Suspended' ? 'destructive' : m.status === 'Invited' ? 'outline' : 'secondary'">{{ m.status }}</iv-badge>
+                </td>
+                <td ivTableCell class="pr-0 text-right">
+                  <iv-dropdown-menu>
+                    <button ivButton ivDropdownMenuTrigger variant="ghost" size="icon-sm" [attr.aria-label]="'Actions for ' + m.name">
+                      <svg ivIcon="ellipsis"></svg>
+                    </button>
+                    <iv-dropdown-menu-content align="end">
+                      <iv-dropdown-menu-item>Change role</iv-dropdown-menu-item>
+                      <iv-dropdown-menu-item>Resend invite</iv-dropdown-menu-item>
+                      <iv-dropdown-menu-separator />
+                      <iv-dropdown-menu-item variant="destructive">Remove</iv-dropdown-menu-item>
+                    </iv-dropdown-menu-content>
+                  </iv-dropdown-menu>
+                </td>
+              </tr>
+            } @empty {
+              <tr ivTableRow>
+                <td ivTableCell colspan="3" class="text-muted-foreground py-6 text-center">No member matches "{{ query() }}".</td>
+              </tr>
+            }
+          </tbody>
+        </iv-table>
       </iv-card-content>
-      <iv-card-footer class="justify-end gap-2">
-        <button ivButton variant="ghost">Cancel</button>
-        <button ivButton><svg [ivIcon]="icons().save"></svg>Save</button>
+      <iv-card-footer class="justify-center">
+        <nav ivPagination class="mx-0 w-auto" [attr.aria-label]="'Members pages'">
+          <ul ivPaginationContent>
+            <li ivPaginationItem><a ivPaginationPrevious href="#" text="" (click)="go(page() - 1, $event)"></a></li>
+            @for (p of pages(); track p) {
+              <li ivPaginationItem>
+                <a ivPaginationLink href="#" [isActive]="p === page()" (click)="go(p, $event)">{{ p }}</a>
+              </li>
+            }
+            <li ivPaginationItem><a ivPaginationNext href="#" text="" (click)="go(page() + 1, $event)"></a></li>
+          </ul>
+        </nav>
       </iv-card-footer>
     </iv-card>
 
@@ -808,8 +849,8 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
           </label>
         }
         <div class="flex flex-col gap-2 border-t pt-4">
-          <span class="text-sm font-medium" [id]="prefix() + '-when'">Email me</span>
-          <iv-radio-group value="daily" [attr.aria-labelledby]="prefix() + '-when'" class="flex flex-col gap-2">
+          <span class="text-sm font-medium" id="wall-when">Email me</span>
+          <iv-radio-group value="daily" aria-labelledby="wall-when" class="flex flex-col gap-2">
             @for (f of frequency; track f.value) {
               <label class="flex items-center gap-2 text-sm"><iv-radio-group-item [value]="f.value" /> {{ f.label }}</label>
             }
@@ -825,77 +866,67 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
       </iv-card-header>
       <iv-card-content class="flex flex-col gap-3">
         <div class="flex items-baseline justify-between text-sm">
-          <span [id]="prefix() + '-limit'" class="text-muted-foreground">Monthly limit</span>
+          <span id="wall-limit" class="text-muted-foreground">Monthly limit</span>
           <span class="text-lg font-semibold tabular-nums">\${{ limit() }}</span>
         </div>
-        <iv-slider [aria-labelledby]="prefix() + '-limit'" [value]="[limit()]" (valueChange)="limit.set($event[0])" [min]="0" [max]="500" [step]="10" />
+        <iv-slider aria-labelledby="wall-limit" [value]="[limit()]" (valueChange)="limit.set($event[0])" [min]="0" [max]="500" [step]="10" />
       </iv-card-content>
     </iv-card>
 
     <!-- Real charts: they take the accent's chart colors. -->
-    @if (charts()) {
-      @defer (on viewport; on idle) {
-        <iv-card>
-          <iv-card-header>
-            <iv-card-title>Visitors</iv-card-title>
-            <iv-card-description>Desktop and mobile, last 6 months.</iv-card-description>
-          </iv-card-header>
-          <iv-card-content>
-            <iv-chart [config]="visitorsConfig" class="aspect-auto h-44 w-full">
-              <svg ivAreaChart [data]="visitors" [margin]="{ left: 12, right: 12 }" aria-label="Visitors per month, desktop and mobile">
-                <g ivCartesianGrid [vertical]="false" />
-                <g ivXAxis dataKey="month" [tickLine]="false" [axisLine]="false" [tickMargin]="8" />
-                <defs>
-                  <linearGradient [attr.id]="prefix() + '-fill-desktop'" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stop-color="var(--color-desktop)" stop-opacity="0.8" />
-                    <stop offset="95%" stop-color="var(--color-desktop)" stop-opacity="0.1" />
-                  </linearGradient>
-                  <linearGradient [attr.id]="prefix() + '-fill-mobile'" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stop-color="var(--color-mobile)" stop-opacity="0.8" />
-                    <stop offset="95%" stop-color="var(--color-mobile)" stop-opacity="0.1" />
-                  </linearGradient>
-                </defs>
-                <g ivArea dataKey="mobile" curve="natural" [fillOpacity]="0.4" [fill]="'url(#' + prefix() + '-fill-mobile)'" stackId="a" />
-                <g ivArea dataKey="desktop" curve="natural" [fillOpacity]="0.4" [fill]="'url(#' + prefix() + '-fill-desktop)'" stackId="a" />
-              </svg>
-              <iv-chart-tooltip [cursor]="false" />
-            </iv-chart>
-          </iv-card-content>
-          <iv-card-footer class="text-muted-foreground gap-2 text-sm">
-            <svg [ivIcon]="icons().trendingUp" class="size-4"></svg>Up 5.2% this month
-          </iv-card-footer>
-        </iv-card>
-      } @placeholder {
-        <div class="bg-card h-80 rounded-xl border" aria-hidden="true"></div>
-      }
-    }
+    <!-- Files: a scrolling list; right-click for actions. -->
+    <iv-card>
+      <iv-card-header>
+        <iv-card-title>Files</iv-card-title>
+        <iv-card-description>Right-click a file for actions.</iv-card-description>
+      </iv-card-header>
+      <iv-card-content>
+        <iv-context-menu>
+          <div ivContextMenuTrigger>
+            <iv-scroll-area maxHeight="11rem" class="rounded-md border">
+              @for (f of files; track f.name) {
+                <div class="flex items-center justify-between gap-3 border-b px-3 py-2 text-sm last:border-b-0">
+                  <span class="truncate font-mono text-xs">{{ f.name }}</span>
+                  <span class="text-muted-foreground shrink-0 text-xs tabular-nums">{{ f.size }}</span>
+                </div>
+              }
+            </iv-scroll-area>
+          </div>
+          <iv-dropdown-menu-content class="w-48">
+            <iv-dropdown-menu-item>Open</iv-dropdown-menu-item>
+            <iv-dropdown-menu-item>Rename<iv-dropdown-menu-shortcut>F2</iv-dropdown-menu-shortcut></iv-dropdown-menu-item>
+            <iv-dropdown-menu-item>Copy link</iv-dropdown-menu-item>
+            <iv-dropdown-menu-separator />
+            <iv-dropdown-menu-item variant="destructive">Delete</iv-dropdown-menu-item>
+          </iv-dropdown-menu-content>
+        </iv-context-menu>
+      </iv-card-content>
+    </iv-card>
 
-    @if (charts()) {
-      @defer (on viewport; on idle) {
-        <iv-card>
-          <iv-card-header class="items-center text-center">
-            <iv-card-title>Browsers</iv-card-title>
-            <iv-card-description>Visitors this month.</iv-card-description>
-          </iv-card-header>
-          <iv-card-content>
-            <iv-chart [config]="browsersConfig" class="mx-auto aspect-square max-h-52">
-              <svg ivPieChart aria-label="Visitors by browser">
-                <g ivPie [data]="browsers" dataKey="visitors" nameKey="browser" [innerRadius]="56" [strokeWidth]="5">
-                  <ng-template ivChartLabel let-cx="cx" let-cy="cy">
-                    <svg:text [attr.x]="cx" [attr.y]="cy" text-anchor="middle" dominant-baseline="middle">
-                      <svg:tspan [attr.x]="cx" [attr.y]="cy" class="fill-foreground text-2xl font-bold">{{ browserTotal.toLocaleString('en-US') }}</svg:tspan>
-                      <svg:tspan [attr.x]="cx" [attr.y]="cy + 22" class="fill-muted-foreground text-xs">Visitors</svg:tspan>
-                    </svg:text>
-                  </ng-template>
-                </g>
-              </svg>
-              <iv-chart-tooltip [cursor]="false" hideLabel />
-            </iv-chart>
-          </iv-card-content>
-        </iv-card>
-      } @placeholder {
-        <div class="bg-card h-80 rounded-xl border" aria-hidden="true"></div>
-      }
+    @defer (on viewport; on idle) {
+      <iv-card>
+        <iv-card-header class="items-center text-center">
+          <iv-card-title>Browsers</iv-card-title>
+          <iv-card-description>Visitors this month.</iv-card-description>
+        </iv-card-header>
+        <iv-card-content>
+          <iv-chart [config]="browsersConfig" class="mx-auto aspect-square max-h-52">
+            <svg ivPieChart aria-label="Visitors by browser">
+              <g ivPie [data]="browsers" dataKey="visitors" nameKey="browser" [innerRadius]="56" [strokeWidth]="5">
+                <ng-template ivChartLabel let-cx="cx" let-cy="cy">
+                  <svg:text [attr.x]="cx" [attr.y]="cy" text-anchor="middle" dominant-baseline="middle">
+                    <svg:tspan [attr.x]="cx" [attr.y]="cy" class="fill-foreground text-2xl font-bold">{{ browserTotal.toLocaleString('en-US') }}</svg:tspan>
+                    <svg:tspan [attr.x]="cx" [attr.y]="cy + 22" class="fill-muted-foreground text-xs">Visitors</svg:tspan>
+                  </svg:text>
+                </ng-template>
+              </g>
+            </svg>
+            <iv-chart-tooltip [cursor]="false" hideLabel />
+          </iv-chart>
+        </iv-card-content>
+      </iv-card>
+    } @placeholder {
+      <div class="bg-card h-80 rounded-xl border" aria-hidden="true"></div>
     }
 
     <!-- An alert with an action. -->
@@ -908,29 +939,27 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
       </iv-alert-description>
     </iv-alert>
 
-    @if (charts()) {
-      @defer (on viewport; on idle) {
-        <iv-card>
-          <iv-card-header>
-            <iv-card-title class="flex items-center gap-2"><svg [ivIcon]="icons().chartLine" class="text-muted-foreground size-4"></svg>Response time</iv-card-title>
-            <iv-card-description>Median and slowest 5%, in ms.</iv-card-description>
-          </iv-card-header>
-          <iv-card-content>
-            <iv-chart [config]="latencyConfig" class="aspect-auto h-40 w-full">
-              <svg ivLineChart [data]="latency" [margin]="{ left: 12, right: 12 }" aria-label="Response time per day, median and 95th percentile">
-                <g ivCartesianGrid [vertical]="false" />
-                <g ivXAxis dataKey="day" [tickLine]="false" [axisLine]="false" [tickMargin]="8" />
-                <g ivLine dataKey="p95" curve="monotone" [strokeWidth]="2" [dot]="false" />
-                <g ivLine dataKey="p50" curve="monotone" [strokeWidth]="2" [dot]="false" />
-              </svg>
-              <iv-chart-tooltip [cursor]="false" />
-              <iv-chart-legend />
-            </iv-chart>
-          </iv-card-content>
-        </iv-card>
-      } @placeholder {
-        <div class="bg-card h-72 rounded-xl border" aria-hidden="true"></div>
-      }
+    @defer (on viewport; on idle) {
+      <iv-card>
+        <iv-card-header>
+          <iv-card-title class="flex items-center gap-2"><svg [ivIcon]="icons().chartLine" class="text-muted-foreground size-4"></svg>Response time</iv-card-title>
+          <iv-card-description>Median and slowest 5%, in ms.</iv-card-description>
+        </iv-card-header>
+        <iv-card-content>
+          <iv-chart [config]="latencyConfig" class="aspect-auto h-40 w-full">
+            <svg ivLineChart [data]="latency" [margin]="{ left: 12, right: 12 }" aria-label="Response time per day, median and 95th percentile">
+              <g ivCartesianGrid [vertical]="false" />
+              <g ivXAxis dataKey="day" [tickLine]="false" [axisLine]="false" [tickMargin]="8" />
+              <g ivLine dataKey="p95" curve="monotone" [strokeWidth]="2" [dot]="false" />
+              <g ivLine dataKey="p50" curve="monotone" [strokeWidth]="2" [dot]="false" />
+            </svg>
+            <iv-chart-tooltip [cursor]="false" />
+            <iv-chart-legend />
+          </iv-chart>
+        </iv-card-content>
+      </iv-card>
+    } @placeholder {
+      <div class="bg-card h-72 rounded-xl border" aria-hidden="true"></div>
     }
 
     <!-- Nothing here yet: an empty state that says what to do. -->
@@ -945,22 +974,24 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
       </iv-empty-content>
     </iv-empty>
 
-    <!-- A report still loading: skeletons hold the shape. -->
-    <iv-card aria-busy="true">
+    <!-- A review: stars, labels and a file. -->
+    <iv-card>
       <iv-card-header>
-        <iv-card-title>Weekly report</iv-card-title>
-        <iv-card-description>Crunching last week's numbers…</iv-card-description>
+        <iv-card-title>Rate this release</iv-card-title>
+        <iv-card-description>Your notes go to the team.</iv-card-description>
       </iv-card-header>
-      <iv-card-content class="flex flex-col gap-3">
-        <div class="flex items-center gap-3">
-          <iv-skeleton class="size-10 rounded-full" />
-          <div class="flex flex-1 flex-col gap-2">
-            <iv-skeleton class="h-3.5 w-2/3" />
-            <iv-skeleton class="h-3.5 w-1/3" />
-          </div>
-        </div>
-        <iv-skeleton class="h-24 w-full" />
+      <iv-card-content class="flex flex-col gap-4">
+        <iv-rating aria-label="Rating" [value]="4" />
+        <iv-tags-input aria-label="Labels" placeholder="Add a label" [value]="['search', 'needs review']" />
+        <iv-file-upload accept="image/*" maxFiles="3">
+          <iv-file-upload-dropzone>
+            <svg [ivIcon]="icons().cloudUpload" class="size-5"></svg>
+            <span class="text-foreground font-medium">Add a screenshot</span>
+          </iv-file-upload-dropzone>
+          <iv-file-upload-list />
+        </iv-file-upload>
       </iv-card-content>
+      <iv-card-footer class="justify-end"><button ivButton>Send review</button></iv-card-footer>
     </iv-card>
 
     <!-- Questions: one open at a time. -->
@@ -980,35 +1011,30 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
       </iv-card-content>
     </iv-card>
 
+    <!-- One deploy, step by step. -->
     <iv-card>
       <iv-card-header>
-        <iv-card-title class="flex items-center gap-2"><svg [ivIcon]="icons().gitBranch" class="text-muted-foreground size-4"></svg>Recent deploys</iv-card-title>
-        <iv-card-description>The last changes to production.</iv-card-description>
+        <iv-card-title class="flex items-center gap-2"><svg [ivIcon]="icons().gitBranch" class="text-muted-foreground size-4"></svg>Deploy 418</iv-card-title>
+        <iv-card-description>Faster image resize, from main.</iv-card-description>
       </iv-card-header>
       <iv-card-content>
-        <iv-table>
-          <thead ivTableHeader>
-            <tr ivTableRow>
-              <th ivTableHead class="pl-0">Change</th>
-              <th ivTableHead class="pr-0 text-right">Status</th>
-            </tr>
-          </thead>
-          <tbody ivTableBody>
-            @for (row of deploys; track row.sha) {
-              <tr ivTableRow>
-                <td ivTableCell class="pl-0">
-                  <span class="flex flex-col">
-                    <span class="font-medium">{{ row.title }}</span>
-                    <span class="text-muted-foreground font-mono text-xs">{{ row.sha }}</span>
-                  </span>
-                </td>
-                <td ivTableCell class="pr-0 text-right">
-                  <iv-badge [variant]="row.status === 'Failed' ? 'destructive' : row.status === 'Building' ? 'outline' : 'secondary'">{{ row.status }}</iv-badge>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </iv-table>
+        <ol ivTimeline aria-label="Deploy 418">
+          <li ivTimelineItem>
+            <span ivTimelineMarker><svg ivIcon="check"></svg></span>
+            <h3 ivTimelineTitle>Build passed</h3>
+            <p ivTimelineDescription>412 tests in 3 min 40 s.</p>
+            <time ivTimelineTime datetime="2026-12-10T09:12">09:12</time>
+          </li>
+          <li ivTimelineItem>
+            <h3 ivTimelineTitle>On staging</h3>
+            <p ivTimelineDescription>Ada approved the release.</p>
+            <time ivTimelineTime datetime="2026-12-10T09:31">09:31</time>
+          </li>
+          <li ivTimelineItem>
+            <h3 ivTimelineTitle>Waiting for production</h3>
+            <p ivTimelineDescription>The window opens at 14:00.</p>
+          </li>
+        </ol>
       </iv-card-content>
     </iv-card>
 
@@ -1057,9 +1083,6 @@ function days(issues: Record<number, IvTrackerStatus>): IvTrackerItem[] {
   `,
 })
 export class SceneWall {
-  readonly prefix = input('wall');
-  /** Chart cards, loaded when they scroll into view. Off on the home page: its first load stays light. */
-  readonly charts = input(true);
   /** Card icons in the picked icon library. */
   protected readonly icons = inject(PlaygroundLook).icons;
   private readonly preset = inject(PlaygroundLook).preset;
@@ -1235,10 +1258,10 @@ export class SceneWall {
     { value: 'own', question: 'Can I change the source?', answer: 'Yes. npx ivorie add copies the files into your app.' },
     { value: 'ssr', question: 'Does it render on the server?', answer: 'Yes, and it hydrates without warnings.' },
   ];
-  protected readonly deploys = [
-    { title: 'Faster image resize', sha: '4f2a91c', status: 'Building' },
-    { title: 'Fix login redirect', sha: '9b7e0d2', status: 'Ready' },
-    { title: 'Bump Angular to 22.1', sha: '07d5e44', status: 'Failed' },
+  protected readonly planSteps: IvPlanStep[] = [
+    { title: 'Read the path helpers', status: 'done' },
+    { title: 'Join paths with path.join', status: 'done' },
+    { title: 'Run the tests', status: 'running' },
   ];
 
   protected toggle(i: number, on: boolean): void {

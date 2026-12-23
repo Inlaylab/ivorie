@@ -1,11 +1,16 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_ORDER } from '../../generated/looks';
+import { PlaygroundLook } from '../playground/playground-look';
 import HomePage from './home';
 import { PAGES } from '../../generated/pages';
 import { BLOCKS } from '../../generated/blocks';
 import { CHANGELOG } from '../../generated/changelog';
+import { TEMPLATES } from '../preview/templates';
+import { AGENT_RUNS } from './home-agent-runs';
+
+const TEMPLATE_COUNT = TEMPLATES.length;
 
 const componentCount = PAGES.filter((p) => p.section === 'component').length;
 
@@ -26,69 +31,62 @@ describe('HomePage', () => {
     document.documentElement.removeAttribute('style');
   });
 
-  it('a theme choice changes only the stages: the wall and the code example', async () => {
+  it('uses the shared segmented control, its picked item never brand filled', async () => {
+    const { el } = await render();
+    const group = el.querySelector('[role=radiogroup][aria-label=Example]')!;
+    expect(group.classList).toContain('docs-seg');
+    // Native radios with one name: the browser gives them arrow keys and one tab stop.
+    const radios = [...group.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+    expect(new Set(radios.map((r) => r.name)).size).toBe(1);
+    expect(group.innerHTML).not.toMatch(/bg-primary/);
+  });
+
+  it('the look changes only the code example', async () => {
     const { el, fixture } = await render();
-    el.querySelector<HTMLInputElement>('input[name="home-theme"][value="midnight"]')!.click();
+    fixture.debugElement.injector.get(PlaygroundLook).pickTheme('slate');
     await fixture.whenStable();
     const stages = [...el.querySelectorAll<HTMLElement>('.docs-stage')];
-    expect(stages.length).toBe(2);
+    expect(stages.length).toBe(1);
     for (const stage of stages) {
-      expect(stage.classList).toContain('theme-midnight');
+      expect(stage.classList).toContain('theme-slate');
       expect(stage.style.getPropertyValue('--primary')).not.toBe('');
     }
-    expect(document.body.classList).not.toContain('theme-midnight');
+    expect(document.body.classList).not.toContain('theme-slate');
     expect(document.documentElement.style.getPropertyValue('--primary')).toBe('');
   });
 
-  it('each theme is a light chip: its name and three dots in its own colors, no live parts; no preset command', async () => {
-    const { el } = await render();
-    expect([...el.querySelectorAll<HTMLInputElement>('input[name="home-theme"]')].map((i) => i.value)).toEqual([...THEME_ORDER]);
-    const chips = [...el.querySelectorAll<HTMLElement>('[data-testid="theme-chip"]')];
-    expect(chips.map((c) => c.dataset['theme'])).toEqual([...THEME_ORDER]);
-    for (const chip of chips) {
-      const dots = chip.querySelector<HTMLElement>('[data-testid="theme-dots"]')!;
-      expect(dots.style.getPropertyValue('--primary')).not.toBe('');
-      expect(dots.querySelectorAll('.docs-theme-dot').length).toBe(3);
-      expect(chip.querySelector('button, [role="switch"]')).toBeNull();
-      const name = chip.dataset['theme']!;
-      expect(chip.textContent!.trim()).toBe(name[0].toUpperCase() + name.slice(1));
-    }
-    expect(el.querySelector('[data-testid="theme-preview"]')).toBeNull();
-    const midnight = el.querySelector<HTMLInputElement>('input[name="home-theme"][value="midnight"]')!;
-    expect(midnight.getAttribute('aria-description')).toBe('Deep panes and hairlines; the accent shows as light.');
-    expect(el.querySelector('[data-testid="home-command"]')).toBeNull();
-  });
-
-  it('shows the wall of live cards and a link to every component', async () => {
-    const { el } = await render();
-    expect(el.querySelectorAll('docs-scene-wall iv-card').length).toBe(27);
-    // The rich parts lead, right after the specimen and the controls.
-    const order = [...el.querySelectorAll('docs-scene-wall iv-card[data-testid]')].map((c) => c.getAttribute('data-testid'));
-    expect(order.slice(0, 6)).toEqual(['wall-specimen', 'wall-controls', 'wall-overview', 'wall-status', 'wall-usage', 'wall-top-pages']);
-    expect(el.querySelectorAll('[data-testid="wall-status"] iv-tracker').length).toBe(2);
-    expect(el.querySelectorAll('[data-testid="wall-usage"] [role="meter"]').length).toBe(2);
-    expect(el.querySelectorAll('docs-scene-wall iv-chart').length).toBe(0);
-    expect(el.querySelector('a[href="/docs/components"]')!.textContent).toMatch(/Browse all \d+ components/);
-  });
-
-  it('the hero has the install command, the wall section has the theme picker, and no iframe', async () => {
-    const { el } = await render();
+  it('the hero has the install command, starts in Nacre, and its window has the theme bar', async () => {
+    const { el, fixture } = await render();
     const hero = el.querySelector('section[aria-labelledby="hero-title"]')!;
-    expect(hero.querySelector('[data-testid="hero-command"]')!.textContent).toContain('npx ivorie@1.7 init');
-    expect(el.querySelector('section[aria-labelledby="wall-title"] docs-theme-picker')).not.toBeNull();
-    expect(el.querySelectorAll('docs-theme-picker').length).toBe(1);
-    expect(el.querySelector('iframe')).toBeNull();
-    expect(el.querySelector('[data-testid="theme-dock"]')).toBeNull();
+    expect(hero.querySelector('[data-testid="hero-command"]')!.textContent).toContain('npx ivorie@2.0 init');
+    expect(hero.querySelector('[data-testid="hero-window"] docs-hero-themes')).not.toBeNull();
+    expect(hero.querySelector('[data-testid="theme-select"]')).toBeNull();
+    expect(fixture.debugElement.injector.get(PlaygroundLook).themeName()).toBe('nacre');
+    expect(el.querySelector('docs-home-workspace, iv-light-field, docs-line-signals')).toBeNull();
   });
 
-  it('the wall section keeps the theme tiles, the same-code line and the links to components and the playground', async () => {
+  it('connect your agent: one setup per tool, the same as on the AI tools page', async () => {
+    const { el, fixture } = await render();
+    const section = el.querySelector('section[aria-labelledby="connect-title"]')!;
+    const radios = [...section.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input')];
+    expect(radios.map((r) => r.value)).toEqual(['claude', 'cursor', 'vscode', 'codex']);
+    const page = await PAGES.find((p) => p.slug === 'mcp')!.load();
+    const plain = (t: string) => t.replace(/\s+/g, '');
+    const html = page.segments.map((s) => (s.kind === 'html' ? s.html : '')).join('');
+    const documented = plain(new DOMParser().parseFromString(html, 'text/html').body.textContent!);
+    for (const radio of radios) {
+      radio.click();
+      await fixture.whenStable();
+      const code = section.querySelector('[data-testid="client-setup"] pre')!.textContent!;
+      expect(documented).toContain(plain(code));
+    }
+    expect(section.querySelector('a[href="/docs/mcp"]')).not.toBeNull();
+  });
+
+  it('the code example shows the demo on the plain page: no ground or card behind it', async () => {
     const { el } = await render();
-    const wall = el.querySelector('section[aria-labelledby="wall-title"]')!;
-    expect(wall.querySelector('[data-testid="wall-stage"] docs-scene-wall')).not.toBeNull();
-    expect(wall.querySelector('[data-testid="same-code"]')).not.toBeNull();
-    const hrefs = [...wall.querySelectorAll('a[href^="/"]:not(.docs-stage *)')].map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/docs/components', '/playground']);
-    expect(el.querySelector('[data-testid="hero-stage"], app-dashboard-01, [aria-label="Block"]')).toBeNull();
+    const stage = el.querySelector('section[aria-labelledby="code-title"] .docs-stage')!;
+    expect(stage.matches('.docs-ground, .docs-specimen')).toBe(false);
   });
 
   it('code beside its result: each tab shows the real source and the live demo', async () => {
@@ -102,16 +100,7 @@ describe('HomePage', () => {
     await fixture.whenStable();
     await vi.waitFor(() => expect(section.querySelector('[data-testid="code-result"] demo-dialog')).not.toBeNull());
     expect(section.querySelector('[data-testid="code-command"]')!.textContent).toContain('add dialog');
-  });
-
-  it('the keyboard section lights the key you press in its live command menu', async () => {
-    const { el, fixture } = await render();
-    const band = el.querySelector('section[aria-labelledby="keys-title"]')!;
-    const input = band.querySelector('iv-command input')!;
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    await fixture.whenStable();
-    expect(band.querySelector('kbd[data-key="ArrowDown"]')!.hasAttribute('data-pressed')).toBe(true);
-    expect(band.querySelector('kbd[data-key="Enter"]')!.hasAttribute('data-pressed')).toBe(false);
+    expect(section.querySelector('a[href="/docs/components"]')!.textContent).toMatch(/Browse all \d+ components/);
   });
 
   it('the line over the hero is the latest release, linked to its notes', async () => {
@@ -122,73 +111,221 @@ describe('HomePage', () => {
     expect(release.getAttribute('href')).toBe(`/changelog#v${CHANGELOG[0].version.replaceAll('.', '-')}`);
   });
 
-  it('the same code sits outside the stage, so it never restyles', async () => {
-    const { el, fixture } = await render();
-    el.querySelector<HTMLInputElement>('input[name="home-theme"][value="mono"]')!.click();
-    await fixture.whenStable();
-    const chip = el.querySelector('[data-testid="same-code"]')!;
-    expect(chip.textContent).toContain('<button ivButton>Save</button>');
-    expect(chip.closest('.docs-stage')).toBeNull();
-  });
-
-  it('the h1 names Angular components; the hero states the component and theme counts', async () => {
+  it('the h1 names Angular and the agent; the hero states the counts', async () => {
     const { el } = await render();
     const h1 = el.querySelector('h1')!.textContent!;
     expect(h1).toMatch(/Angular/);
-    expect(h1).toMatch(/components/);
+    expect(h1).toMatch(/agent/);
+    // The key word in the accent color, as product heroes do; no logo, band or drawing.
+    const mark = el.querySelector('h1 span.docs-mark[data-testid="angular-mark"]')!;
+    expect(mark.textContent).toBe('Angular');
+    expect(el.querySelector('h1 svg, h1 img')).toBeNull();
+    // Two tones: the key word in blue, the middle quiet, the end in the text color.
+    expect(el.querySelector('h1 .docs-quiet-line')!.textContent!.trim()).toBe('UI your agent');
+    // The two tones are spans; the words between them keep their space.
+    expect(h1.replace(/\s+/g, ' ').trim()).toBe('Angular UI your agent can build with.');
     const sub = el.querySelector('[data-testid="hero-sub"]')!.textContent!;
+    // What an Angular team checks first.
+    expect(sub.trim()).toMatch(/^For Angular 22: signals, zoneless, SSR\./);
     expect(sub).toContain(`${componentCount} components`);
+    expect(sub).toContain(`${BLOCKS.length} blocks`);
     expect(sub).toContain(`${THEME_ORDER.length} themes`);
+    // What an evaluator compares on, on the first screen.
+    expect(sub).toContain('shadcn/ui');
   });
 
-  it('has nine sections in order: hero, wall, how it works, keyboard, numbers, code, families, next, close', async () => {
+  it('has eight sections in order: hero, facts, agent setup, code, templates, releases, questions, close', async () => {
     const { el } = await render();
-    const ids = [...el.querySelectorAll('section[aria-labelledby]')].map((s) => s.getAttribute('aria-labelledby'));
-    expect(ids).toEqual(['hero-title', 'wall-title', 'how-title', 'keys-title', 'numbers-title', 'code-title', 'families-title', 'next-title', 'close-title']);
+    const ids = [...el.querySelectorAll('section[aria-labelledby]')].filter((s) => !s.closest('docs-home-agent')).map((s) => s.getAttribute('aria-labelledby'));
+    expect(ids).toEqual(['hero-title', 'facts-title', 'connect-title', 'code-title', 'templates-title', 'releases-title', 'faq-title', 'close-title']);
+    expect(el.querySelector('[data-testid="number"]')).toBeNull();
+    // The heading speaks for itself: no label above it.
+    expect(el.querySelector('.docs-eyebrow')).toBeNull();
   });
 
-  it('how it works has four drawn ideas', async () => {
+  it('the facts under the hero are real: counts from generated data, then accessibility and license', async () => {
     const { el } = await render();
-    const cells = [...el.querySelectorAll('section[aria-labelledby="how-title"] .docs-cells > *')];
-    expect(cells.length).toBe(4);
-    expect(cells.map((c) => c.querySelector('h3')!.textContent!.trim())).toEqual(['Signals in, signals out', 'Install it, or own it', 'One markup, eleven looks', 'Keyboard first, axe checked']);
-    for (const c of cells) expect(c.querySelectorAll('svg[role="img"]').length).toBe(1);
+    // A rolling number draws every digit; its words for screen readers are the number.
+    const said = (v: Element) => (v.querySelector('.sr-only') ?? v).textContent!.trim();
+    const facts = [...el.querySelectorAll('section[aria-labelledby="facts-title"] ul > li > a')].map((a) => `${said(a.querySelector('[data-fact="value"]')!)} ${a.querySelector('[data-fact="label"]')!.textContent!.trim()}`);
+    expect(facts).toEqual([
+      `${componentCount} components`,
+      `${BLOCKS.length} blocks`,
+      `${THEME_ORDER.length} themes`,
+      `${TEMPLATE_COUNT} app templates`,
+      'AA WCAG 2.2, axe in every test',
+      'MIT free, the source is yours',
+    ]);
   });
 
-  it('line-art never takes the wall theme', async () => {
-    const { el, fixture } = await render();
-    el.querySelector<HTMLInputElement>('input[name="home-theme"][value="midnight"]')!.click();
-    await fixture.whenStable();
-    const art = [...el.querySelectorAll('docs-hero-mark, docs-line-signals, docs-line-install, docs-line-themes, docs-line-keys, docs-line-agents')];
-    expect(art.length).toBe(6);
-    for (const a of art) {
-      expect(a.closest('.docs-stage')).toBeNull();
-      expect([...a.classList].some((c) => c.startsWith('theme-'))).toBe(false);
+  it('each fact links to what it counts', async () => {
+    const { el } = await render();
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('section[aria-labelledby="facts-title"] ul > li > a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/docs/components',
+      '/blocks',
+      '/playground',
+      '/docs/templates',
+      '/docs/accessibility',
+      'https://github.com/Inlaylab/ivorie/blob/main/LICENSE',
+    ]);
+    expect(links[5].target).toBe('_blank');
+    expect(links[5].rel).toBe('noreferrer');
+  });
+
+  it('the four counts roll up from zero, as digits', async () => {
+    const { el } = await render();
+    const numbers = [...el.querySelectorAll('section[aria-labelledby="facts-title"] iv-animated-number')];
+    expect(numbers.length).toBe(4);
+    for (const n of numbers) expect(n.querySelector('[data-slot="animated-number-digit"]')).not.toBeNull();
+  });
+
+  it('no wall of parts: the hero window is the one product shot, both catalogues one click away under the numbers', async () => {
+    const { el } = await render();
+    expect(el.querySelector('section[aria-labelledby="wall-title"]')).toBeNull();
+    expect(el.querySelector('[src*="preview/scene/wall"]')).toBeNull();
+    const facts = el.querySelector('section[aria-labelledby="facts-title"]')!;
+    const browse = [...facts.querySelectorAll('a')].filter((a) => a.textContent!.includes('Browse all'));
+    expect(browse.map((a) => [a.getAttribute('href'), a.textContent!.trim()])).toEqual([
+      ['/docs/components', `Browse all ${componentCount} components`],
+      ['/blocks', `Browse all ${BLOCKS.length} blocks`],
+    ]);
+  });
+
+  it('connect your agent: one black band, the setup under the heading, the agent run beside it', async () => {
+    const { el } = await render();
+    const section = el.querySelector('section[aria-labelledby="connect-title"]')!;
+    expect(section.classList).toContain('docs-ink');
+    const [left, right] = [...section.querySelector('.docs-rail')!.children];
+    expect(left.querySelector('h2#connect-title')).not.toBeNull();
+    expect(left.querySelector('[role="radiogroup"][aria-label="AI tool"]')).not.toBeNull();
+    expect(left.querySelector('[data-testid="client-setup"]')).not.toBeNull();
+    expect(right.matches('docs-home-agent') || right.querySelector('docs-home-agent')).toBeTruthy();
+  });
+
+  it('the last three releases, each linked to its notes', async () => {
+    const { el } = await render();
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('section[aria-labelledby="releases-title"] li a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(CHANGELOG.slice(0, 3).map((r) => `/changelog#v${r.version.replaceAll('.', '-')}`));
+    for (const [i, a] of links.entries()) expect(a.textContent).toContain(CHANGELOG[i].title);
+  });
+
+  it('answers six questions a first-time visitor asks', async () => {
+    const { el } = await render();
+    const questions = [...el.querySelectorAll('section[aria-labelledby="faq-title"] iv-accordion-trigger')].map((t) => t.textContent!.trim());
+    expect(questions).toEqual([
+      'Is Ivorie free?',
+      'Which Angular version does it need?',
+      'Should I install the package or copy the source?',
+      'How does it relate to shadcn/ui?',
+      'Can I change the look?',
+      'Does it work with AI coding tools?',
+    ]);
+  });
+
+  it('the header leaves the field color once the hero scrolls away', async () => {
+    let report: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    const real = globalThis.IntersectionObserver;
+    // Keeps the callback that watches the hero; @defer watches other elements.
+    globalThis.IntersectionObserver = class {
+      constructor(private readonly cb: typeof report) {}
+      observe(el: Element) {
+        if (el.matches('section[aria-labelledby="hero-title"]')) report = this.cb;
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    const shell = document.createElement('div');
+    shell.className = 'docs-shell';
+    document.body.append(shell);
+    try {
+      const { fixture } = await render();
+      shell.append(fixture.nativeElement);
+      report([{ isIntersecting: false }]);
+      expect(shell.classList).toContain('docs-past-field');
+      report([{ isIntersecting: true }]);
+      expect(shell.classList).not.toContain('docs-past-field');
+    } finally {
+      globalThis.IntersectionObserver = real;
+      shell.remove();
     }
   });
 
-  it('the AI section points to the MCP page', async () => {
-    const { el } = await render();
-    const next = el.querySelector('section[aria-labelledby="next-title"]')!;
-    expect(next.textContent).not.toContain('Next');
-    expect(next.querySelector('docs-line-agents')).not.toBeNull();
-    expect(next.querySelector('a[href="/docs/mcp"]')).not.toBeNull();
+  it('the templates: pick one to run its demo in the page, with its create command', async () => {
+    const { el, fixture } = await render();
+    const section = el.querySelector('section[aria-labelledby="templates-title"]')!;
+    const radios = [...section.querySelectorAll<HTMLInputElement>('[role="radiogroup"] input')];
+    expect(radios.map((r) => r.value)).toEqual(['ai-chat', 'dashboard', 'landing']);
+    for (const radio of radios) {
+      radio.click();
+      await fixture.whenStable();
+      expect(section.querySelector('docs-command')!.textContent).toContain(`--template ${radio.value}`);
+      expect(section.querySelector(`a[href="view/template/${radio.value}"]`)).not.toBeNull();
+      const frames = [...section.querySelectorAll('[data-testid="template-frame"] iframe')];
+      expect(frames.map((f) => f.getAttribute('src'))).toEqual([`demo/${radio.value}/`]);
+      expect(frames[0].getAttribute('title')).toBeTruthy();
+    }
+    expect(section.querySelector('a[href="/docs/templates"]')).not.toBeNull();
   });
 
-  it('the hero has the release line, one action and the wall links, and no decoration: no beam, glow, blur or gradient', async () => {
+  it('the hero is black in dark mode and white in light, with the live demo set into it', async () => {
     const { el } = await render();
     const hero = el.querySelector('section[aria-labelledby="hero-title"]')!;
-    expect([...hero.querySelectorAll('a[href^="/"]:not(.docs-stage *)')].map((a) => a.getAttribute('href')!.split('#')[0])).toEqual(['/changelog', '/docs/installation']);
-    expect(hero.querySelector('docs-hero-mark')).not.toBeNull();
-    // Inside the wall, demo content (a product photo placeholder) may use a gradient; the page itself may not.
-    expect(el.querySelector(':is([class*="beam"], [class*="glow"], [class*="blur"], [class*="gradient"]):not(.docs-stage *)')).toBeNull();
+    // docs-field-auto is the black field only under html.dark; in light the hero is the white page.
+    expect(hero.classList).toContain('docs-field-auto');
+    expect(hero.classList).not.toContain('docs-field');
+    expect(hero.classList).not.toContain('dark');
+    expect(hero.querySelector('[data-testid="hero-window"]')).not.toBeNull();
   });
 
-  it('the numbers strip comes from the data: components, themes, blocks, zone.js', async () => {
+  it('the hero window: the main parts, live, in the site mode, with a theme bar; phones skip it', async () => {
+    const { el, fixture } = await render();
+    for (const block of await fixture.getDeferBlocks()) await block.render(DeferBlockState.Complete);
+    const win = el.querySelector('[data-testid="hero-window"]')!;
+    expect(win.classList).toContain('max-sm:hidden');
+    // One control: the themes. No screens, no Preview or Code.
+    expect(win.querySelector('[role="radiogroup"][aria-label="Theme"]')).not.toBeNull();
+    expect(win.querySelector('[role="tablist"], .docs-window-bar')).toBeNull();
+    const src = win.querySelector('iframe')!.getAttribute('src')!;
+    expect(src).toContain('preview/scene/showcase');
+    // A new theme sweeps in.
+    expect(src).toContain('&sweep=1');
+    // It follows the site's light or dark mode.
+    expect(src).not.toContain('dark=1');
+  });
+
+  it('the hero has one action and no glow, blur or gradient; the one beam marks the picked theme', async () => {
     const { el } = await render();
-    const cells = [...el.querySelectorAll('section[aria-labelledby="numbers-title"] [data-testid="number"]')];
-    expect(cells.map((c) => c.querySelector('dt')!.textContent!.trim())).toEqual(['Components', 'Themes', 'Blocks', 'zone.js']);
-    expect(cells.map((c) => c.querySelector('dd')!.textContent!.trim())).toEqual([String(componentCount), String(THEME_ORDER.length), String(BLOCKS.length), '0']);
+    const hero = el.querySelector('section[aria-labelledby="hero-title"]')!;
+    const links = [...hero.querySelectorAll('a[href^="/"]')].filter((a) => !a.closest('docs-home-agent, docs-hero-themes'));
+    // The header has Get started; the hero's one action opens the themes.
+    expect(links.map((a) => a.getAttribute('href')!.split('#')[0])).toEqual(['/playground']);
+    expect(links[0].textContent!.trim()).toBe('Try the themes');
+    expect(el.querySelector('section[aria-labelledby="close-title"] [data-testid="release"]')).not.toBeNull();
+    expect(el.querySelector(':is([class*="beam"], [class*="glow"], [class*="blur"], [class*="gradient"]):not(.docs-stage *, docs-hero-themes *)')).toBeNull();
+    expect(el.querySelectorAll('docs-hero-themes iv-border-beam').length).toBe(1);
+  });
+
+  it('no drawings on the home page: every shape on it means something', async () => {
+    const { el } = await render();
+    expect(el.querySelector('.docs-hero-rings, [data-drawing]')).toBeNull();
+  });
+
+  it('the close copies the command with a labelled button, not a small icon', async () => {
+    const { el, fixture } = await render();
+    let copied = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => void (copied = t) } });
+    const close = el.querySelector('section[aria-labelledby="close-title"]')!;
+    const button = close.querySelector<HTMLButtonElement>('[data-testid="close-copy"] button')!;
+    expect(button.textContent!.trim()).toBe('Copy command');
+    button.click();
+    await fixture.whenStable();
+    expect(copied).toBe(close.querySelector('[data-testid="close-command"]')!.textContent!.trim());
+  });
+
+  it('connect your agent is as tall as what it holds, with no reserved height', async () => {
+    const { el } = await render();
+    expect(el.querySelector('section[aria-labelledby="connect-title"]')!.className).not.toMatch(/min-h-/);
   });
 
   it('the close links Buy Me a Coffee', async () => {
@@ -208,7 +345,6 @@ describe('HomePage', () => {
     }
   }, 60_000);
 
-  // The whole wall plus eleven themed tiles: axe needs longer than the default, as on the preview page.
   it('has no axe violations', async () => {
     const { el } = await render();
     await expect(el).toHaveNoViolations();

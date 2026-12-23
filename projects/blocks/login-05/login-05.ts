@@ -4,6 +4,8 @@ import { LoginForm, LoginValue } from './components/login-form'
 export const meta = {
   title: 'Login 05',
   description: 'An email-only login with Apple and Google, and the logo on top.',
+  category: 'login',
+  tags: ['auth', 'sign in', 'form'],
 }
 
 /** The page. Replace the handlers with your auth calls. */

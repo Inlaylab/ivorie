@@ -44,11 +44,11 @@ export default class ChartPieDonut {
 
   protected readonly config: IvChartConfig = {
     visitors: { label: 'Visitors' },
-    chrome: { label: 'Chrome', color: 'var(--chart-1)' },
-    safari: { label: 'Safari', color: 'var(--chart-2)' },
-    firefox: { label: 'Firefox', color: 'var(--chart-3)' },
-    edge: { label: 'Edge', color: 'var(--chart-4)' },
-    other: { label: 'Other', color: 'var(--chart-5)' },
+    chrome: { label: 'Chrome', color: 'var(--chart-series-1)' },
+    safari: { label: 'Safari', color: 'var(--chart-series-2)' },
+    firefox: { label: 'Firefox', color: 'var(--chart-series-3)' },
+    edge: { label: 'Edge', color: 'var(--chart-series-4)' },
+    other: { label: 'Other', color: 'var(--chart-series-5)' },
   };
 
   protected readonly trendingUp = lucideTrendingUp;

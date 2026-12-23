@@ -6,9 +6,9 @@ Docs: https://inlaylab.github.io/ivorie/ · Source: https://github.com/Inlaylab/
 
 ## What's in it
 
-- 60 components and data parts, plus SVG charts.
-- 11 themes. Pick one in the [playground](https://inlaylab.github.io/ivorie/playground).
-- 25 [blocks](https://inlaylab.github.io/ivorie/blocks) such as login, sidebar and dashboard. The [`ivorie`](https://www.npmjs.com/package/ivorie) CLI copies them into your app.
+- 125 components and data parts, chat and agent parts included, plus SVG charts.
+- 8 themes. Pick one in the [playground](https://inlaylab.github.io/ivorie/playground).
+- 104 [blocks](https://inlaylab.github.io/ivorie/blocks) and 3 app templates: dashboard, AI chat and landing. The [`ivorie`](https://www.npmjs.com/package/ivorie) CLI copies them into your app.
 - For AI tools: an MCP server (`npx ivorie mcp`) and [llms.txt](https://inlaylab.github.io/ivorie/llms.txt). Setup: [AI tools](https://inlaylab.github.io/ivorie/docs/mcp).
 
 ## Requirements
@@ -27,13 +27,13 @@ npm i -D tailwindcss @tailwindcss/postcss tw-animate-css
 ```
 
 ```css
-@import "tailwindcss";
-@import "tw-animate-css";
 @import "@inlaylab/ivorie/styles/theme.css";
-@import "@inlaylab/ivorie/styles/theme-slate.css";
+@import "@inlaylab/ivorie/styles/theme-nacre.css";
 ```
 
-Put the theme class on the page: `<body class="theme-slate">`. Components have no look without it.
+`theme.css` already imports `tailwindcss` and `tw-animate-css`, so do not import them again. Tailwind also needs a `.postcssrc.json`: see [Installation](https://inlaylab.github.io/ivorie/docs/installation).
+
+Put the theme class on the page: `<body class="theme-nacre">`. Components have no look without it.
 
 ```ts
 import { IvButton } from '@inlaylab/ivorie/button';

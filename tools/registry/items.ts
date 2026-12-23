@@ -1,6 +1,7 @@
 // Reads the library entries in projects/ui and turns them into registry item data.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import ts from 'typescript';
 
 export interface EntryFile {
   name: string;
@@ -50,8 +51,9 @@ export function normalizeRange(range: string): string {
   return m && Number(m[2]) === Number(m[1]) + 1 ? `^${m[1]}.0.0` : range;
 }
 
+// The TypeScript scanner, not a regex: a code sample inside a string is not an import.
 const imports = (e: Entry) =>
-  e.files.flatMap((f) => [...f.content.matchAll(/from '([^'.][^']*)'/g)].map((m) => m[1]));
+  e.files.flatMap((f) => ts.preProcessFile(f.content).importedFiles.map((i) => i.fileName)).filter((s) => !s.startsWith('.'));
 
 const pkgOf = (spec: string) => spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/');
 
@@ -87,13 +89,17 @@ export function listBlocks(root = BLOCKS): Entry[] {
     .map((d) => ({ name: d, dir: join(root, d), files: read(join(root, d)) }));
 }
 
-/** `export const meta = { title: '…', description: '…' }` from a block's page file. */
-export function blockMeta(e: Entry): { title: string; description: string } {
+/** `export const meta = { title, description, category, tags }` from a block's page file. */
+export function blockMeta(e: Entry): { title: string; description: string; category: string; tags: string[] } {
   const page = e.files.find((f) => f.name === `${e.name}.ts`)!.content;
   const title = /title: '([^']+)'/.exec(page)?.[1];
   const description = /description: '([^']+)'/.exec(page)?.[1];
-  if (!title || !description) throw new Error(`registry: ${e.name}.ts needs export const meta = { title, description }`);
-  return { title, description };
+  const category = /category: '([^']+)'/.exec(page)?.[1];
+  const tags = [...(/tags: \[([^\]]*)\]/.exec(page)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  if (!title || !description || !category || !tags.length) {
+    throw new Error(`registry: ${e.name}.ts needs export const meta = { title, description, category, tags }`);
+  }
+  return { title, description, category, tags };
 }
 
 /** npm deps as `pkg@range`, sorted. */

@@ -25,6 +25,10 @@
   --graphite-active: color-mix(in oklab, var(--foreground) 10%, transparent);
   --graphite-line: color-mix(in oklab, var(--foreground) 12%, transparent);
   --graphite-line-strong: color-mix(in oklab, var(--foreground) 20%, transparent);
+  /* Focus ring, field edge and track: 3:1 on page and pane (contrast.test.ts). */
+  --graphite-focus: color-mix(in oklab, var(--primary) 12%, var(--foreground));
+  --graphite-edge: color-mix(in oklab, var(--foreground) 48%, transparent);
+  --graphite-track: var(--graphite-edge);
   --graphite-rim: color-mix(in oklab, white min(100%, calc(100% * var(--iv-rim, 1))), transparent);
   --graphite-press: color-mix(in oklab, black 7%, transparent);
   --graphite-contact: color-mix(in oklab, black min(100%, calc(8% * var(--iv-shadow, 1))), transparent);
@@ -58,6 +62,8 @@
   --graphite-active: color-mix(in oklab, white 10%, transparent);
   --graphite-line: color-mix(in oklab, white 8%, transparent);
   --graphite-line-strong: color-mix(in oklab, white 12%, transparent);
+  --graphite-focus: color-mix(in oklab, var(--primary) 50%, var(--foreground));
+  --graphite-edge: color-mix(in oklab, white 44%, transparent);
   --graphite-rim: color-mix(in oklab, white min(100%, calc(9% * var(--iv-rim, 1))), transparent);
   --graphite-hero-rim: color-mix(in oklab, white min(100%, calc(14.4% * var(--iv-rim, 1))), transparent);
   --graphite-press: color-mix(in oklab, black 40%, transparent);
@@ -68,6 +74,8 @@
 
 /* On every element, not the root: the playground sets the base colors inline on the root. */
 & :where(*) {
+  --ring: var(--graphite-focus);
+  --sidebar-ring: var(--graphite-focus);
   --muted-foreground: color-mix(in oklab, var(--foreground) calc((1 - var(--iv-muted-keep, 1) * (1 - var(--graphite-muted-mix))) * 100%), var(--background));
 }
 
@@ -130,7 +138,7 @@
 .cn-select-trigger,
 .cn-native-select,
 .cn-input-otp-slot {
-  @apply border-(--graphite-line-strong) bg-(--graphite-well) shadow-none inset-shadow-[0_1px_2px_0_var(--graphite-press)] dark:border-(--graphite-line-strong) dark:bg-(--graphite-well);
+  @apply border-(--graphite-edge) bg-(--graphite-well) shadow-none inset-shadow-[0_1px_2px_0_var(--graphite-press)] dark:border-(--graphite-edge) dark:bg-(--graphite-well);
 }
 
 /* Chips in a field (combobox, select picker): raised keys on the pressed-in well. Muted would match the well in light mode. */
@@ -151,7 +159,7 @@
    so a plain fill here would cover the checked primary: every fill is under a state. */
 .cn-checkbox,
 .cn-radio-group-item {
-  @apply shadow-none data-unchecked:border-(--graphite-line-strong) data-unchecked:bg-(--graphite-well) data-unchecked:inset-shadow-[0_1px_2px_0_var(--graphite-press)] dark:data-unchecked:border-(--graphite-line-strong) dark:data-unchecked:bg-(--graphite-well) data-checked:inset-shadow-[0_1px_0_0_var(--graphite-primary-rim)];
+  @apply shadow-none data-unchecked:border-(--graphite-edge) data-unchecked:bg-(--graphite-well) data-unchecked:inset-shadow-[0_1px_2px_0_var(--graphite-press)] dark:data-unchecked:border-(--graphite-edge) dark:data-unchecked:bg-(--graphite-well) data-checked:inset-shadow-[0_1px_0_0_var(--graphite-primary-rim)];
 }
 
 /* Controls: small raised keys. */
@@ -161,7 +169,7 @@
 }
 
 & .cn-button-variant-secondary {
-  @apply bg-clip-border shadow-none bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] text-primary hover:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] dark:bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--primary)_26%,transparent)];
+  @apply bg-clip-border shadow-none bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] text-(--iv-accent-text) hover:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] dark:bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--primary)_26%,transparent)];
 }
 
 & .cn-button-variant-outline {
@@ -178,7 +186,7 @@
 }
 
 & .cn-switch {
-  @apply border-(--graphite-line) data-unchecked:bg-(--graphite-active) data-unchecked:inset-shadow-[0_1px_2px_0_var(--graphite-press)] dark:data-unchecked:bg-(--graphite-active);
+  @apply border-(--graphite-line) data-unchecked:bg-(--graphite-track) data-unchecked:inset-shadow-[0_1px_2px_0_var(--graphite-press)] dark:data-unchecked:bg-(--graphite-track);
 }
 
 & .cn-switch-thumb {
@@ -188,7 +196,7 @@
 /* A track is a groove. */
 .cn-slider-track,
 .cn-progress {
-  @apply bg-(--graphite-active) inset-shadow-[0_1px_2px_0_var(--graphite-press)];
+  @apply bg-(--graphite-track) inset-shadow-[0_1px_2px_0_var(--graphite-press)];
 }
 
 .cn-slider-range,
@@ -380,4 +388,9 @@
 
 & .cn-bar-list-bar {
   @apply rounded-sm bg-[color-mix(in_oklab,var(--primary)_22%,var(--graphite-active))] shadow-[inset_0_1px_2px_var(--graphite-press)];
+}
+
+/* The drop zone's dashed edge in the checked edge color, so it reads as a target. */
+& .cn-file-upload-dropzone {
+  @apply border-(--graphite-edge);
 }

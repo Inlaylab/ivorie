@@ -27,7 +27,7 @@ const RANGES: Record<string, { days: number; label: string }> = {
           <span class="@[540px]/card:hidden">{{ label() }}</span>
         </iv-card-description>
         <iv-card-action>
-          <iv-toggle-group
+          <iv-toggle-group [deselectable]="false"
             variant="outline"
             [value]="range()"
             (valueChange)="range.set($any($event))"
@@ -77,8 +77,8 @@ export class ChartAreaInteractive {
 
   protected readonly config: IvChartConfig = {
     visitors: { label: 'Visitors' },
-    desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-    mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)' },
+    mobile: { label: 'Mobile', color: 'var(--chart-series-2)' },
   }
 
   /** The picked range. Starts at 7 days on phones; null (a toggle pressed again) means 90 days. */

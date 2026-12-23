@@ -9,7 +9,7 @@ export type ItemKind = 'component' | 'lib' | 'theme' | 'base-color' | 'theme-bas
 export interface RegistryIndex {
   version: string;
   items: { name: string; kind: ItemKind; registryDependencies: string[] }[];
-  /** Theme names (CSS files `theme-<name>.css`). Legacy themes included. */
+  /** Theme names (CSS files `theme-<name>.css`). */
   themes: string[];
   baseColors: string[];
   /** Accent colors (from 1.5.0; older registries have none). */
@@ -19,8 +19,6 @@ export interface RegistryIndex {
   presets: Record<string, Preset>;
   /** Dials each theme takes (from 1.6.0; older registries have none). */
   themeDials?: Record<string, DialKey[]>;
-  /** Themes that still work but leave in 2.0 (from 1.6.0). */
-  legacyThemes?: string[];
 }
 
 export interface RegistryFile {
@@ -42,14 +40,25 @@ export interface RegistryItem {
   files?: RegistryFile[];
   cssVars?: { light: Record<string, string>; dark: Record<string, string> };
   font?: { family: string; dependency: string };
-  meta: { ivorie: { kind: ItemKind } };
+  meta: { ivorie: { kind: ItemKind; category?: string; tags?: string[] } };
 }
+
+/** Every block category of Ivorie's own registry. A test compares it with the blocks. */
+export const BLOCK_CATEGORIES = [
+  'activity', 'ai', 'blog', 'boards', 'calendar', 'changelog', 'code', 'command', 'contact', 'cta', 'dashboard',
+  'data', 'detail', 'errors', 'faq', 'features', 'files', 'footer', 'hero', 'how-it-works', 'inbox',
+  'integrations', 'login', 'logos', 'navbar', 'newsletter', 'onboarding', 'pricing', 'settings', 'sidebar',
+  'signup', 'stats', 'tables', 'team', 'testimonials', 'waitlist',
+];
 
 export interface RegistryEntry {
   name: string;
   kind: ItemKind;
   title: string;
   description: string;
+  /** Blocks only. */
+  category?: string;
+  tags?: string[];
 }
 
 export interface Registry {
@@ -68,26 +77,6 @@ const TIMEOUT_MS = 10_000;
 
 /** The registry shipped next to the compiled CLI (dist/cli/registry/). */
 export const bundledRegistry = () => fileURLToPath(new URL('./registry/', import.meta.url));
-
-type LegacyPreset = Omit<Preset, 'theme' | 'accent'> & { style: string; theme?: string };
-
-/**
- * A 1.5 registry (a components.json "registry") lists `styles`, not `themes`, and keeps its named presets in
- * the share-code shape: `style` is the theme, `theme` the accent, chartColor 'theme' means 'accent'.
- */
-export function upgradeIndex(raw: RegistryIndex & { styles?: string[] }): RegistryIndex {
-  const { styles, ...rest } = raw;
-  const preset = (p: Preset | LegacyPreset): Preset => {
-    if (!('style' in p)) return p;
-    const { style, theme, ...other } = p;
-    return { ...other, theme: style, accent: theme ?? 'base', chartColor: other.chartColor === 'theme' ? 'accent' : other.chartColor } as Preset;
-  };
-  return {
-    ...rest,
-    themes: raw.themes ?? styles ?? [],
-    presets: Object.fromEntries(Object.entries(raw.presets ?? {}).map(([n, p]) => [n, preset(p)])),
-  };
-}
 
 /** A directory path, or an http(s) URL of a hosted copy. */
 export function openRegistry(source: string): Registry {
@@ -114,7 +103,7 @@ export function openRegistry(source: string): Registry {
   let index: Promise<RegistryIndex> | undefined;
   const items = new Map<string, Promise<RegistryItem>>();
   return {
-    index: () => (index ??= read('index.json').then(upgradeIndex)),
+    index: () => (index ??= read('index.json')),
     item: (name) => {
       if (!items.has(name)) items.set(name, read(`r/${name}.json`));
       return items.get(name)!;
@@ -122,7 +111,7 @@ export function openRegistry(source: string): Registry {
     list: async () => {
       const { items } = (await read('registry.json')) as { items: RegistryItem[] };
       return items
-        .map((i) => ({ name: i.name, kind: i.meta.ivorie.kind, title: i.title, description: i.description }))
+        .map((i) => ({ ...i.meta.ivorie, name: i.name, title: i.title, description: i.description }))
         .filter((i) => i.kind === 'component' || i.kind === 'block');
     },
     doc: async (name) => {

@@ -1,9 +1,10 @@
 {
   "name": "ivorie",
-  "version": "1.7.0",
+  "version": "2.0.0",
   "description": "Copy Ivorie into your app: Angular components with shadcn/ui's behavior, and looks of their own.",
   "type": "module",
   "license": "MIT",
+  "mcpName": "io.github.Inlaylab/ivorie",
   "homepage": "https://github.com/Inlaylab/ivorie#readme",
   "bugs": "https://github.com/Inlaylab/ivorie/issues",
   "keywords": [
@@ -23,6 +24,7 @@
   "files": [
     "**/*.js",
     "registry",
+    "templates",
     "schema",
     "migrate",
     "README.md",

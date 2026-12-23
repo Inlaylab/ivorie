@@ -44,7 +44,7 @@ export default class ChartBarNegative {
     { month: 'April', visitors: 173 },
     { month: 'May', visitors: -209 },
     { month: 'June', visitors: 214 },
-  ].map((row) => ({ ...row, fill: row.visitors > 0 ? 'var(--chart-1)' : 'var(--chart-2)' }));
+  ].map((row) => ({ ...row, fill: row.visitors > 0 ? 'var(--chart-series-1)' : 'var(--chart-series-2)' }));
 
   protected readonly config: IvChartConfig = {
     visitors: { label: 'Visitors' },

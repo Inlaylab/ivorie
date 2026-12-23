@@ -4,6 +4,8 @@ import { SignupForm, SignupValue } from './components/signup-form'
 export const meta = {
   title: 'Signup 05',
   description: 'An email-only sign-up with Apple and Google, and the logo on top.',
+  category: 'signup',
+  tags: ['auth', 'sign up', 'form'],
 }
 
 /** The page. Replace the handlers with your auth calls. */

@@ -181,6 +181,7 @@ export class IvTooltipTrigger implements OnInit {
   selector: 'iv-tooltip-content',
   standalone: true,
   imports: [OverlayModule],
+  host: { style: 'display: contents' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (parent.triggerRef()) {
@@ -196,6 +197,7 @@ export class IvTooltipTrigger implements OnInit {
         <div
           [id]="parent.id"
           [class]="classes()"
+          animate.leave="iv-leave"
           data-slot="tooltip-content"
           data-state="open"
           [attr.data-side]="side()"

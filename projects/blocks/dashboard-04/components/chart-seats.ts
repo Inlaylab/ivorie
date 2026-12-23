@@ -44,8 +44,8 @@ export class ChartSeats {
   readonly seats = input.required<{ active: number; invited: number; total: number }>()
 
   protected readonly config: IvChartConfig = {
-    active: { label: 'Active', color: 'var(--chart-1)' },
-    invited: { label: 'Invited', color: 'var(--chart-2)' },
+    active: { label: 'Active', color: 'var(--chart-series-1)' },
+    invited: { label: 'Invited', color: 'var(--chart-series-2)' },
     free: { label: 'Free', color: 'var(--muted)' },
   }
   protected readonly used = computed(() => this.seats().active + this.seats().invited)

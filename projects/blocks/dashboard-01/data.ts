@@ -1,15 +1,14 @@
 import {
   lucideActivity,
   lucideBookOpen,
-  lucideBot,
-  lucideChartPie,
   lucideCommand,
-  lucideFrame,
+  lucideFileText,
+  lucideHandshake,
+  lucideLayoutTemplate,
   lucideLifeBuoy,
-  lucideMap,
   lucideSend,
   lucideSettings2,
-  lucideSquareTerminal,
+  lucideShieldCheck,
 } from '@ng-icons/lucide'
 
 // Demo data. Point the urls at your routes: they are relative to the route that shows this block.
@@ -35,33 +34,33 @@ export const teams = [
 
 export const navMain: NavItem[] = [
   {
-    title: 'Playground',
-    url: 'playground',
-    icon: lucideSquareTerminal,
+    title: 'Documents',
+    url: 'documents',
+    icon: lucideFileText,
     items: [
-      { title: 'History', url: 'history' },
-      { title: 'Starred', url: 'starred' },
-      { title: 'Settings', url: 'playground-settings' },
+      { title: 'Drafts', url: 'drafts' },
+      { title: 'In review', url: 'in-review' },
+      { title: 'Published', url: 'published' },
     ],
   },
   {
-    title: 'Models',
-    url: 'models',
-    icon: lucideBot,
+    title: 'Templates',
+    url: 'templates',
+    icon: lucideLayoutTemplate,
     items: [
-      { title: 'Genesis', url: 'genesis' },
-      { title: 'Explorer', url: 'explorer' },
-      { title: 'Quantum', url: 'quantum' },
+      { title: 'Proposals', url: 'proposal-templates' },
+      { title: 'Reports', url: 'report-templates' },
+      { title: 'Contracts', url: 'contract-templates' },
     ],
   },
   {
-    title: 'Documentation',
-    url: 'documentation',
+    title: 'Style guide',
+    url: 'style-guide',
     icon: lucideBookOpen,
     items: [
-      { title: 'Introduction', url: 'introduction' },
-      { title: 'Get Started', url: 'get-started' },
-      { title: 'Tutorials', url: 'tutorials' },
+      { title: 'Voice and tone', url: 'voice' },
+      { title: 'Terms', url: 'terms' },
+      { title: 'Review checklist', url: 'checklist' },
       { title: 'Changelog', url: 'changelog' },
     ],
   },
@@ -79,9 +78,9 @@ export const navMain: NavItem[] = [
 ]
 
 export const projects = [
-  { name: 'Design Engineering', url: 'design-engineering', icon: lucideFrame },
-  { name: 'Sales & Marketing', url: 'sales-marketing', icon: lucideChartPie },
-  { name: 'Travel', url: 'travel', icon: lucideMap },
+  { name: 'Q3 proposal', url: 'q3-proposal', icon: lucideFileText },
+  { name: 'Client handbook', url: 'client-handbook', icon: lucideHandshake },
+  { name: 'Security review', url: 'security-review', icon: lucideShieldCheck },
 ]
 
 export const navSecondary = [

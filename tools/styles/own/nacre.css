@@ -1,0 +1,336 @@
+/* @base nova */
+/* @dials density contrast motion shadow */
+/*
+ * Nacre: flat color set flush into a flat ground, like an inlay. The site's own look (DESIGN.md), for apps.
+ *   1. Two flat tones: the page and its panes. No outline, no shadow, no gradient. Only floating panes have a shadow.
+ *   2. The accent is the inlaid piece: it fills the one item that is chosen, and nothing that is only hovered.
+ *   3. The main button and the checked controls are ink, so they read whatever the accent. A light accent such as
+ *      saffron is 1.6:1 on white: there it is a fill under black text or a mark on ink, never text or an edge.
+ * Dials: --iv-shadow scales the shade under floating panes.
+ * Contrast is checked by tools/styles/contrast.test.ts against --nacre-page, --nacre-pane, --nacre-muted-mix,
+ * --nacre-button, --nacre-button-foreground, --nacre-chosen, --nacre-chosen-foreground, --nacre-focus, --nacre-edge
+ * and --nacre-track.
+ */
+
+& {
+  --nacre-muted-mix: 0.7;
+  --nacre-page: var(--background);
+  --nacre-pane: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --nacre-raise: var(--popover);
+  --nacre-well: var(--background);
+  --nacre-focus: var(--foreground);
+  --nacre-chosen: var(--primary);
+  --nacre-chosen-foreground: var(--primary-foreground);
+  --nacre-control: var(--foreground);
+  --nacre-mark: oklch(from var(--primary) max(l, 0.84) c h);
+  --nacre-button: var(--foreground);
+  --nacre-button-foreground: var(--background);
+  --nacre-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --nacre-active: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --nacre-line: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --nacre-line-strong: color-mix(in oklab, var(--foreground) 46%, transparent);
+  --nacre-edge: var(--nacre-line-strong);
+  --nacre-track: var(--nacre-line-strong);
+  --nacre-shade: color-mix(in oklab, black min(100%, calc(14% * var(--iv-shadow, 1))), transparent);
+  --nacre-float: 0 0 0 1px var(--nacre-line), 0 16px 40px -16px var(--nacre-shade);
+}
+
+.dark & {
+  --nacre-muted-mix: 0.7;
+  --nacre-pane: var(--card);
+  --nacre-raise: color-mix(in oklab, var(--foreground) 5%, var(--popover));
+  --nacre-control: oklch(from var(--primary) max(l, 0.8) c h);
+  --nacre-mark: var(--nacre-page);
+  --nacre-shade: color-mix(in oklab, black min(100%, calc(60% * var(--iv-shadow, 1))), transparent);
+}
+
+/* The page ground. Not on the CDK overlay container: it covers the whole screen. */
+&:not(.cdk-overlay-container) {
+  background-color: var(--nacre-page);
+}
+
+& :where(*) {
+  --ring: var(--nacre-focus);
+  --sidebar-ring: var(--nacre-focus);
+  --muted-foreground: color-mix(in oklab, var(--foreground) calc((1 - var(--iv-muted-keep, 1) * (1 - var(--nacre-muted-mix))) * 100%), var(--background));
+}
+
+/* Panes: one flat tone. */
+.cn-card,
+.cn-stat,
+.cn-alert,
+.cn-item-variant-outline,
+.cn-plan,
+.cn-tool,
+.cn-prompt-input {
+  @apply rounded-lg border-0 bg-(--nacre-pane) shadow-none ring-0;
+}
+
+/* A pane inside a pane, or on a grey ground, goes back to the page's tone, so its edge still shows. */
+& :where(.bg-muted) .cn-card,
+& .cn-card .cn-alert,
+& .cn-card .cn-item-variant-outline,
+& .cn-card .cn-plan,
+& .cn-card .cn-tool,
+& .cn-card .cn-prompt-input,
+& .cn-card .cn-stat {
+  @apply bg-(--nacre-page);
+}
+
+/* The hero card (a recommended plan): the pane with a rim in the checked edge color. */
+& .cn-card[data-emphasis='hero'] {
+  @apply inset-ring-2 inset-ring-(--nacre-edge);
+}
+
+& .cn-card-title {
+  @apply tracking-tight;
+}
+
+& .cn-empty {
+  @apply rounded-lg border-0 bg-(--nacre-pane);
+}
+
+& .cn-sidebar-inner {
+  @apply bg-(--nacre-pane) shadow-none group-data-[variant=floating]:ring-0 group-data-[variant=inset]:bg-transparent;
+}
+
+/* Floating panes: the only shadow. */
+.cn-popover-content,
+.cn-hover-card-content,
+.cn-dialog-content,
+.cn-alert-dialog-content,
+.cn-sheet-content,
+.cn-drawer-content,
+.cn-dropdown-menu-content,
+.cn-select-content,
+.cn-combobox-content,
+.cn-command,
+.cn-navigation-menu-viewport,
+.cn-chart-tooltip,
+.cn-toast {
+  @apply border-transparent bg-(--nacre-raise) shadow-(--nacre-float) ring-0;
+}
+
+& .cn-dialog-content .cn-command {
+  @apply bg-transparent shadow-none;
+}
+
+& .cn-tooltip-content {
+  @apply rounded-md;
+}
+
+.cn-dialog-overlay,
+.cn-sheet-overlay {
+  @apply bg-[color-mix(in_oklab,black_55%,transparent)];
+}
+
+/* Fields: the page's tone with an edge that reads at 3:1. */
+.cn-input,
+.cn-textarea,
+.cn-input-group,
+.cn-select-trigger,
+.cn-native-select,
+.cn-input-otp-slot {
+  @apply border-(--nacre-edge) bg-(--nacre-well) shadow-none dark:border-(--nacre-edge) dark:bg-(--nacre-well);
+}
+
+& .cn-input-group-input {
+  @apply bg-transparent shadow-none dark:bg-transparent;
+}
+
+.cn-select-trigger,
+.cn-native-select {
+  @apply hover:bg-(--nacre-well) dark:hover:bg-(--nacre-well);
+}
+
+/* Checked controls: ink with the accent as the mark in light, the accent with an ink mark in dark. */
+.cn-checkbox,
+.cn-radio-group-item {
+  @apply shadow-none data-unchecked:border-(--nacre-edge) data-unchecked:bg-(--nacre-well) data-checked:border-(--nacre-control) data-checked:bg-(--nacre-control) data-checked:text-(--nacre-mark) dark:data-unchecked:border-(--nacre-edge) dark:data-unchecked:bg-(--nacre-well) dark:data-checked:bg-(--nacre-control);
+}
+
+& .cn-radio-group-indicator-icon {
+  @apply bg-(--nacre-mark);
+}
+
+& .cn-switch {
+  @apply data-checked:bg-(--nacre-control) data-unchecked:bg-(--nacre-track) dark:data-checked:bg-(--nacre-control) dark:data-unchecked:bg-(--nacre-track);
+}
+
+& .cn-switch-thumb {
+  @apply shadow-none data-checked:bg-(--nacre-mark) dark:data-checked:bg-(--nacre-mark);
+}
+
+.cn-slider-track,
+.cn-progress {
+  @apply bg-(--nacre-track);
+}
+
+.cn-slider-range,
+.cn-progress-indicator {
+  @apply bg-(--nacre-control);
+}
+
+& .cn-slider-thumb {
+  @apply border-(--nacre-control) shadow-none;
+}
+
+/* The main button: ink. */
+& .cn-button-variant-default {
+  @apply bg-(--nacre-button) text-(--nacre-button-foreground) hover:bg-[color-mix(in_oklab,var(--nacre-button)_84%,var(--nacre-page))] [a]:hover:bg-[color-mix(in_oklab,var(--nacre-button)_84%,var(--nacre-page))];
+}
+
+.cn-button-variant-outline,
+.cn-button-variant-secondary {
+  @apply border-(--nacre-line-strong) bg-transparent shadow-none hover:bg-(--nacre-hover) aria-expanded:bg-(--nacre-hover) dark:border-(--nacre-line-strong) dark:bg-transparent dark:hover:bg-(--nacre-hover);
+}
+
+& .cn-button-variant-secondary {
+  @apply border-transparent bg-(--nacre-active) dark:border-transparent dark:bg-(--nacre-active);
+}
+
+& .cn-button-variant-ghost {
+  @apply hover:bg-(--nacre-hover) aria-expanded:bg-(--nacre-hover) dark:hover:bg-(--nacre-hover);
+}
+
+/* Links are ink; the accent is their underline. */
+& .cn-button.cn-button-variant-link,
+& .cn-badge.cn-badge-variant-link {
+  @apply text-foreground decoration-(--nacre-chosen) decoration-2 underline;
+}
+
+.cn-field-description,
+.cn-item-description,
+.cn-empty-description {
+  @apply [&>a:hover]:text-foreground!;
+}
+
+/* A done step: the accent is too pale for a small check on a light page. Important, as above: the parts color these themselves. */
+& .cn-plan [data-status='done'] > svg {
+  @apply text-(--nacre-control)!;
+}
+
+& .cn-stepper-indicator {
+  @apply data-[state=active]:border-(--nacre-control) data-[state=active]:text-(--nacre-control) data-[state=completed]:border-(--nacre-control) data-[state=completed]:bg-(--nacre-control) data-[state=completed]:text-(--nacre-mark);
+}
+
+/* The chosen item: the accent, flush. */
+.cn-toggle,
+.cn-toggle-group-item {
+  @apply hover:bg-(--nacre-hover) aria-pressed:bg-(--nacre-chosen) aria-pressed:text-(--nacre-chosen-foreground) aria-pressed:hover:bg-(--nacre-chosen)! data-[state=on]:bg-(--nacre-chosen) data-[state=on]:text-(--nacre-chosen-foreground) data-[state=on]:hover:bg-(--nacre-chosen)!;
+}
+
+& .cn-sidebar-menu-button {
+  @apply hover:bg-(--nacre-hover) active:bg-(--nacre-hover) data-active:bg-(--nacre-chosen) data-active:text-(--nacre-chosen-foreground) data-open:hover:bg-(--nacre-hover);
+}
+
+& .cn-tabs-list {
+  @apply bg-(--nacre-active) shadow-none data-[variant=line]:bg-transparent;
+}
+
+& .cn-tabs-trigger {
+  @apply data-active:bg-(--nacre-chosen) data-active:text-(--nacre-chosen-foreground) data-active:shadow-none dark:data-active:border-transparent dark:data-active:bg-(--nacre-chosen) dark:data-active:text-(--nacre-chosen-foreground);
+}
+
+.cn-dropdown-menu-item,
+.cn-select-item {
+  @apply focus:bg-(--nacre-active);
+}
+
+& .cn-combobox-item {
+  @apply data-highlighted:bg-(--nacre-active);
+}
+
+& .cn-command-item {
+  @apply data-selected:bg-(--nacre-active);
+}
+
+.cn-navigation-menu-trigger,
+.cn-menubar-trigger {
+  @apply hover:bg-(--nacre-hover) focus:bg-(--nacre-hover) aria-expanded:bg-(--nacre-active) data-open:bg-(--nacre-active) data-open:hover:bg-(--nacre-active);
+}
+
+/* A running agent carries a bar of the accent. */
+& .cn-tool[data-status='running'],
+& .cn-reasoning[data-streaming] {
+  @apply bg-[linear-gradient(var(--nacre-chosen),var(--nacre-chosen))] bg-[length:100%_3px] bg-top bg-no-repeat;
+}
+
+& .cn-prompt-input {
+  @apply has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-2 has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-ring;
+}
+
+& .cn-calendar-day-button {
+  @apply hover:bg-(--nacre-hover);
+}
+
+& .cn-pagination-link {
+  @apply hover:bg-(--nacre-hover);
+}
+
+& .cn-table-head {
+  @apply text-muted-foreground text-xs font-medium;
+}
+
+& .cn-table-row {
+  @apply border-(--nacre-line) hover:bg-(--nacre-hover) data-[state=selected]:bg-(--nacre-active);
+}
+
+& .cn-accordion-item {
+  @apply border-(--nacre-line);
+}
+
+.cn-badge-variant-secondary,
+.cn-badge-variant-outline {
+  @apply border-transparent bg-(--nacre-active);
+}
+
+& .cn-badge {
+  @apply rounded-sm font-medium;
+}
+
+& .cn-avatar {
+  @apply after:border-transparent;
+}
+
+& .cn-kbd {
+  @apply bg-(--nacre-active);
+}
+
+& .cn-skeleton {
+  @apply bg-(--nacre-active);
+}
+
+/* The empty part of a meter: muted is the pane's own gray, so it would vanish there. */
+& .cn-meter-track {
+  @apply has-[.cn-meter-fill]:bg-(--nacre-active);
+}
+
+& .cn-meter-tick {
+  @apply not-data-filled:bg-(--nacre-active);
+}
+
+& .cn-field-separator {
+  @apply flex items-center gap-2 before:h-px before:flex-1 before:bg-(--nacre-line) after:h-px after:flex-1 after:bg-(--nacre-line) [&>div]:hidden;
+}
+
+& .cn-field-separator-content {
+  @apply bg-transparent px-0;
+}
+
+/* The light field takes the accent and a warmer step of it. */
+& .cn-light-field {
+  --iv-light: var(--nacre-chosen);
+  --iv-light-2: oklch(from var(--primary) 0.62 c calc(h - 45));
+}
+
+/* Destructive text sits on a toned surface here: mixed toward the foreground, so it keeps 4.5:1. */
+.cn-badge-variant-destructive,
+.cn-button-variant-destructive {
+  @apply text-[color-mix(in_oklab,var(--destructive),var(--foreground)_28%)];
+}
+
+/* The drop zone's dashed edge in the checked edge color, so it reads as a target. */
+& .cn-file-upload-dropzone {
+  @apply border-(--nacre-edge);
+}

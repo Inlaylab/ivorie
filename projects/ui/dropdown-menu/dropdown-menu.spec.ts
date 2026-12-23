@@ -69,6 +69,22 @@ async function render() {
 }
 
 describe('IvDropdownMenu', () => {
+  it('Enter and a click beside the text follow a link inside an item, once', async () => {
+    const { trigger, key, stable, menus } = await render()
+    for (const how of ['enter', 'click', 'link']) {
+      trigger.click()
+      await stable()
+      const link = document.querySelector<HTMLAnchorElement>('[role="menuitem"] a')!
+      const item = link.closest<HTMLElement>('[role="menuitem"]')!
+      const follow = vi.fn((e: Event) => e.preventDefault())
+      link.addEventListener('click', follow)
+      if (how === 'enter') await key('Enter', item)
+      else (how === 'click' ? item : link).click()
+      await stable()
+      expect([how, follow.mock.calls.length, menus().length]).toEqual([how, 1, 0])
+    }
+  })
+
   it('creates no overlay before open', async () => {
     const create = vi.spyOn(TestBed.inject(Overlay), 'create')
     const { menus, trigger } = await render()

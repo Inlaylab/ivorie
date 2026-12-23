@@ -69,7 +69,7 @@ export default class ChartAreaStep {
   ];
 
   protected readonly config: IvChartConfig = {
-    desktop: { label: 'Desktop', color: 'var(--chart-1)', icon: ActivityIcon },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)', icon: ActivityIcon },
   };
 
   protected readonly trendingUp = lucideTrendingUp;

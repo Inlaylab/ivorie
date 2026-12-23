@@ -33,7 +33,7 @@ export class ChartActiveUsers {
   readonly data = input.required<DailyUsers[]>()
 
   protected readonly config: IvChartConfig = {
-    users: { label: 'Active users', color: 'var(--chart-2)' },
+    users: { label: 'Active users', color: 'var(--chart-series-2)' },
   }
 
   /** Format in UTC, so the server and the browser print the same day. */

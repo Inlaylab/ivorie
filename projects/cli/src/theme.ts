@@ -9,7 +9,12 @@ export interface ThemeParts {
 
 /** Marks where the var blocks go inside `base`. */
 const SLOT = '/* ivorie:theme-vars */';
-const IMPORTS = '@import "tailwindcss";\n@import "tw-animate-css";\n';
+/**
+ * The first line of an app's global styles. ng-icon (the blocks' icons) sets its color in `@layer ng-icon`,
+ * which its component style declares after Tailwind's layers, so it would beat `text-*`. Declared first, it loses.
+ */
+export const LAYER_FIRST = '@layer ng-icon;';
+const IMPORTS = `${LAYER_FIRST}\n@import "tailwindcss";\n@import "tw-animate-css";\n`;
 
 function block(css: string, selector: string): { start: number; end: number; vars: Record<string, string> } {
   const start = css.search(new RegExp(`^${selector.replace('.', '\.')} \{$`, 'm'));

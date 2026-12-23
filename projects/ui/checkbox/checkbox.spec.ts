@@ -131,3 +131,24 @@ describe('IvCheckbox', () => {
     await expect(fixture.nativeElement).toHaveNoViolations()
   })
 })
+
+@Component({
+  imports: [IvCheckbox],
+  template: `
+    <iv-checkbox aria-label="Accept" aria-describedby="why" [aria-invalid]="true" />
+    <p id="why">Accept the terms to go on.</p>
+  `,
+})
+class DescribedHost {}
+
+describe('Checkbox errors', () => {
+  it('passes the error text and invalid state to the button', async () => {
+    const fixture = TestBed.createComponent(DescribedHost);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const button = el.querySelector('button')!;
+    expect(button.getAttribute('aria-describedby')).toBe('why');
+    expect(button.getAttribute('aria-invalid')).toBe('true');
+    expect(el.querySelector('iv-checkbox')!.hasAttribute('aria-describedby')).toBe(false);
+  });
+});

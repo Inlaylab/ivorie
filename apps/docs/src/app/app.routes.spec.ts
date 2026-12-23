@@ -35,6 +35,12 @@ describe('docs routes', () => {
     expect(el.querySelector('li a[href="/docs/accordion"]')).not.toBeNull();
   });
 
+  it('redirects the short /components and /templates to their docs pages', async () => {
+    expect((await open('/components')).url).toBe('/docs/components');
+    TestBed.resetTestingModule();
+    expect((await open('/templates')).url).toBe('/docs/templates');
+  });
+
   it('redirects /docs/Tabs to the canonical /docs/tabs (H9)', async () => {
     const { el, url } = await open('/docs/Tabs');
     expect(url).toBe('/docs/tabs');

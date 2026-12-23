@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { IV_ALERT_IMPORTS } from '@inlaylab/ivorie/alert'
 import { IvButton } from '@inlaylab/ivorie/button'
@@ -14,7 +15,7 @@ export interface LoginValue {
 /** Login form. Your app handles `submitted` and `provider`, and sets `pending` and `error`. */
 @Component({
   selector: 'app-login-03-form',
-  imports: [ReactiveFormsModule, IV_ALERT_IMPORTS, IvButton, IV_CARD_IMPORTS, IV_FIELD_IMPORTS, IV_INPUT_IMPORTS],
+  imports: [ReactiveFormsModule, IV_ALERT_IMPORTS, IvButton, IV_CARD_IMPORTS, IV_FIELD_IMPORTS, IV_INPUT_IMPORTS, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
   template: `
@@ -50,20 +51,20 @@ export interface LoginValue {
             <iv-field [invalid]="show('password')">
               <div class="flex items-center">
                 <label ivLabel for="login-03-password">Password</label>
-                <a href="#" class="ml-auto text-sm underline-offset-4 hover:underline">Forgot your password?</a>
+                <a routerLink="." class="ml-auto text-sm underline-offset-4 hover:underline">Forgot your password?</a>
               </div>
               <input ivInput id="login-03-password" type="password" autocomplete="current-password" formControlName="password" [attr.aria-invalid]="show('password') || null" [attr.aria-describedby]="show('password') ? 'login-03-password-error' : null" />
               <iv-field-error id="login-03-password-error" [message]="message('password')" />
             </iv-field>
             <iv-field>
               <button ivButton type="submit" [disabled]="pending()">{{ pending() ? 'Logging in…' : 'Login' }}</button>
-              <p ivFieldDescription class="text-center">Don't have an account? <a href="#">Sign up</a></p>
+              <p ivFieldDescription class="text-center">Don't have an account? <a routerLink=".">Sign up</a></p>
             </iv-field>
           </iv-field-group>
         </form>
       </iv-card-content>
     </iv-card>
-    <p ivFieldDescription class="px-6 text-center">By clicking continue, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+    <p ivFieldDescription class="px-6 text-center">By clicking continue, you agree to our <a routerLink=".">Terms of Service</a> and <a routerLink=".">Privacy Policy</a>.</p>
   `,
 })
 export class LoginForm {

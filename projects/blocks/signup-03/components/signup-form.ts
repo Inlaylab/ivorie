@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms'
 import { IV_ALERT_IMPORTS } from '@inlaylab/ivorie/alert'
 import { IvButton } from '@inlaylab/ivorie/button'
@@ -21,7 +22,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 /** Sign-up form. Your app handles `submitted` and `provider`, and sets `pending` and `error`. */
 @Component({
   selector: 'app-signup-03-form',
-  imports: [ReactiveFormsModule, IV_ALERT_IMPORTS, IvButton, IV_CARD_IMPORTS, IV_FIELD_IMPORTS, IV_INPUT_IMPORTS],
+  imports: [ReactiveFormsModule, IV_ALERT_IMPORTS, IvButton, IV_CARD_IMPORTS, IV_FIELD_IMPORTS, IV_INPUT_IMPORTS, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
   template: `
@@ -63,13 +64,13 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
             <p ivFieldDescription>Must be at least 8 characters long.</p>
             <iv-field>
               <button ivButton type="submit" [disabled]="pending()">{{ pending() ? 'Creating account…' : 'Create Account' }}</button>
-              <p ivFieldDescription class="text-center">Already have an account? <a href="#">Sign in</a></p>
+              <p ivFieldDescription class="text-center">Already have an account? <a routerLink=".">Sign in</a></p>
             </iv-field>
           </iv-field-group>
         </form>
       </iv-card-content>
     </iv-card>
-    <p ivFieldDescription class="px-6 text-center">By clicking continue, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+    <p ivFieldDescription class="px-6 text-center">By clicking continue, you agree to our <a routerLink=".">Terms of Service</a> and <a routerLink=".">Privacy Policy</a>.</p>
   `,
 })
 export class SignupForm {

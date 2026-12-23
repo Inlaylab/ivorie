@@ -10,12 +10,17 @@
     "--chart-3": "oklch(0.666 0.179 58.318)",
     "--chart-4": "oklch(0.555 0.163 48.998)",
     "--chart-5": "oklch(0.473 0.137 46.201)",
+    "--chart-series-1": "oklch(0.555 0.143 49)",
+    "--chart-series-2": "oklch(0.54 0.24 270)",
+    "--chart-series-3": "oklch(0.62 0.14 0)",
+    "--chart-series-4": "oklch(0.48 0.2 320)",
+    "--chart-series-5": "oklch(0.48 0.14 0)",
     "--sidebar-primary": "oklch(0.666 0.179 58.318)",
     "--sidebar-primary-foreground": "oklch(0.987 0.022 95.277)"
   },
   "dark": {
-    "--primary": "oklch(0.473 0.137 46.201)",
-    "--primary-foreground": "oklch(0.987 0.022 95.277)",
+    "--primary": "oklch(0.769 0.188 70.08)",
+    "--primary-foreground": "oklch(0.279 0.077 45.635)",
     "--secondary": "oklch(0.274 0.006 286.033)",
     "--secondary-foreground": "oklch(0.985 0 0)",
     "--chart-1": "oklch(0.879 0.169 91.605)",
@@ -23,6 +28,11 @@
     "--chart-3": "oklch(0.666 0.179 58.318)",
     "--chart-4": "oklch(0.555 0.163 48.998)",
     "--chart-5": "oklch(0.473 0.137 46.201)",
+    "--chart-series-1": "oklch(0.779 0.168 70.1)",
+    "--chart-series-2": "oklch(0.66 0.2 300)",
+    "--chart-series-3": "oklch(0.88 0.1 210)",
+    "--chart-series-4": "oklch(0.66 0.1 10)",
+    "--chart-series-5": "oklch(0.88 0.16 150)",
     "--sidebar-primary": "oklch(0.769 0.188 70.08)",
     "--sidebar-primary-foreground": "oklch(0.279 0.077 45.635)"
   }
