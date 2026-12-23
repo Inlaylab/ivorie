@@ -3,6 +3,17 @@ import path from 'node:path';
 
 const importTarget = (line: string) => /^\s*@import\s+(?:url\(\s*)?["']([^"']+)["']/.exec(line)?.[1];
 
+/** Makes `line` the first line, moving it up when it is further down. */
+export function ensureFirstLine(css: string, line: string): string {
+  const bom = css.startsWith('﻿') ? '﻿' : '';
+  const body = css.slice(bom.length);
+  const eol = body.includes('\r\n') ? '\r\n' : '\n';
+  const lines = body === '' ? [] : body.split(/\r?\n/);
+  if (lines[0]?.trim() === line) return css;
+  const rest = lines.filter((l) => l.trim() !== line);
+  return bom + [line, ...(rest.length ? rest : [''])].join(eol);
+}
+
 /** Adds each missing `@import` after the last existing one (else at the top). */
 export function ensureCssImports(css: string, imports: string[]): string {
   const bom = css.startsWith('﻿') ? '﻿' : '';

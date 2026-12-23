@@ -41,9 +41,9 @@ export class ChartDevices {
   readonly data = input.required<DeviceSessions[]>()
 
   protected readonly config: IvChartConfig = {
-    desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-    mobile: { label: 'Mobile', color: 'var(--chart-2)' },
-    tablet: { label: 'Tablet', color: 'var(--chart-3)' },
+    desktop: { label: 'Desktop', color: 'var(--chart-series-1)' },
+    mobile: { label: 'Mobile', color: 'var(--chart-series-2)' },
+    tablet: { label: 'Tablet', color: 'var(--chart-series-3)' },
   }
   protected readonly trendingUp = lucideTrendingUp
   protected readonly short = (month: string) => month.slice(0, 3)

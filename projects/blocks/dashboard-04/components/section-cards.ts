@@ -9,7 +9,7 @@ import { IV_CARD_IMPORTS } from '@inlaylab/ivorie/card'
   selector: 'app-dashboard-04-section-cards',
   imports: [NgIcon, IvBadge, IV_CARD_IMPORTS],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4' },
+  host: { class: 'grid grid-cols-1 gap-4 px-4 lg:px-6 @md/main:grid-cols-2 @5xl/main:grid-cols-4' },
   template: `
     @for (s of stats; track s.label) {
       <iv-card class="@container/card">

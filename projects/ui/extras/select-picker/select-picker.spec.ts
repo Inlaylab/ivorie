@@ -75,7 +75,7 @@ class ModelHost {
   imports: [IvSelectPicker, ReactiveFormsModule],
   template: `
     <iv-select-picker
-      ariaLabel="Groups"
+      aria-label="Groups"
       [items]="items"
       [valueFn]="byId"
       [labelFn]="byName"
@@ -323,6 +323,13 @@ describe('IvSelectPicker', () => {
       expect(observers.length).toBe(0)
       expect(el.querySelectorAll('[data-slot="select-picker-chip"]').length).toBe(1)
     })
+  })
+
+  it('aria-label names the trigger, not the host', async () => {
+    const { fixture } = await render(FormHost)
+    const host = (fixture.nativeElement as HTMLElement).querySelector('iv-select-picker')!
+    expect(host.querySelector('button')!.getAttribute('aria-label')).toBe('Groups')
+    expect(host.hasAttribute('aria-label')).toBe(false)
   })
 
   it('axe passes with chips', async () => {

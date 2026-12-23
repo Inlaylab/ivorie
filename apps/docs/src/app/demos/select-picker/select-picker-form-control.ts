@@ -8,7 +8,7 @@ import { IV_SELECT_PICKER_IMPORTS } from '@inlaylab/ivorie/extras/select-picker'
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex w-72 flex-col gap-2">
-      <iv-select-picker [items]="roles" [formControl]="roles$" placeholder="Select roles" ariaLabel="Roles" />
+      <iv-select-picker [items]="roles" [formControl]="roles$" placeholder="Select roles" aria-label="Roles" />
       <p class="text-sm text-muted-foreground">Value: {{ roles$.value.join(', ') || 'none' }}</p>
     </div>
   `,

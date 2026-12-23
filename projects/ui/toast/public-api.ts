@@ -1,4 +1,6 @@
 export { IvToastService } from './toast.service'
-export type { ToastAction, ToastItem, ToastOptions, ToastVariant } from './toast.service'
+export type { ToastAction, ToastItem, ToastOptions, ToastPromiseMessages, ToastVariant } from './toast.service'
 export { IvToast } from './toast'
+export type { ToastSwipe } from './toast'
 export { IvToastContainer, provideIvToast } from './toast-container'
+export type { ToastPosition } from './toast-container'

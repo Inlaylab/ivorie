@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, Directive, computed, inject, input } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core'
 import { IvButton } from '@inlaylab/ivorie/button'
 import { IvCheckbox } from '@inlaylab/ivorie/checkbox'
 import { IvIdGenerator, cn } from '@inlaylab/ivorie/core'
@@ -7,7 +19,14 @@ import { IvIcon } from '@inlaylab/ivorie/icon'
 import { IV_SELECT_IMPORTS } from '@inlaylab/ivorie/select'
 import { IvSkeleton } from '@inlaylab/ivorie/skeleton'
 import { IV_TABLE_IMPORTS } from '@inlaylab/ivorie/table'
-import type { IvColumnVisibility, IvPagination, IvRowSelection, IvSort } from './data-table.state'
+import type {
+  IvColumnSizing,
+  IvColumnVisibility,
+  IvPagination,
+  IvRowSelection,
+  IvSort,
+  IvVirtualRows,
+} from './data-table.state'
 
 // Each part takes only the feature it needs, so a table can use one feature or all of them.
 
@@ -29,6 +48,8 @@ import type { IvColumnVisibility, IvPagination, IvRowSelection, IvSort } from '.
       <ng-content />
       <svg [ivIcon]="icon()" aria-hidden="true"></svg>
     </button>
+    <!-- Outside the button: a control cannot sit inside another. -->
+    <ng-content select="[ivDataTableResize]" />
   `,
 })
 export class IvDataTableSort {
@@ -242,6 +263,182 @@ export class IvDataTableViewOptions {
   protected readonly classes = computed(() => cn('cn-data-table-view-options inline-flex', this.class()))
 }
 
+/**
+ * The scroll box of `ivVirtualRows`, best on `iv-table`. It is 24rem high at most unless your class
+ * says otherwise. `<iv-table ivDataTableVirtual [virtual]="virtual">`
+ */
+@Directive({
+  selector: '[ivDataTableVirtual]',
+  host: {
+    // Focusable, so the keyboard can scroll it.
+    tabindex: '0',
+    class: 'cn-data-table-virtual overflow-auto [overflow-anchor:none]',
+    '(scroll)': 'onScroll()',
+  },
+})
+export class IvDataTableVirtual {
+  readonly virtual = input.required<IvVirtualRows<any>>()
+
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+
+  constructor() {
+    const destroyRef = inject(DestroyRef)
+    afterNextRender(() => {
+      const view = this.el.ownerDocument.defaultView
+      if (!view?.ResizeObserver) return
+      const observer = new view.ResizeObserver(() => {
+        // A hidden tab reports 0: keep the last good height.
+        if (this.el.clientHeight > 0) this.virtual().viewportHeight.set(this.el.clientHeight)
+      })
+      observer.observe(this.el)
+      destroyRef.onDestroy(() => observer.disconnect())
+    })
+    // The <table> can be inside the template of iv-table, out of reach of a binding.
+    afterRenderEffect(() => {
+      const count = this.virtual().rowCount() + this.virtual().headerRows
+      const table = this.el.matches('table') ? this.el : this.el.querySelector('table')
+      table?.setAttribute('aria-rowcount', String(count))
+    })
+  }
+
+  protected onScroll(): void {
+    // shortcut: a focused control leaves the DOM when its row scrolls out, keep that row if users report it.
+    this.virtual().scrollTop.set(this.el.scrollTop)
+  }
+}
+
+/** A rendered row of `ivVirtualRows`: sets the fixed height and `aria-rowindex`. */
+@Directive({
+  selector: 'tr[ivDataTableVirtualRow]',
+  host: {
+    '[attr.aria-rowindex]': 'virtual().start() + index() + virtual().headerRows + 1',
+    '[style.height.px]': 'virtual().rowHeight',
+  },
+})
+export class IvDataTableVirtualRow {
+  /** The `$index` of the row in `virtual.rows()`. */
+  readonly index = input.required<number>({ alias: 'ivDataTableVirtualRow' })
+  readonly virtual = input.required<IvVirtualRows<any>>()
+}
+
+/** Holds the height of the rows that are not rendered, before and after the window. */
+@Component({
+  selector: 'tr[ivDataTableSpacer]',
+  host: { 'aria-hidden': 'true' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<td class="p-0" [style.height.px]="height()"></td>`,
+})
+export class IvDataTableSpacer {
+  readonly height = input.required<number>({ alias: 'ivDataTableSpacer' })
+}
+
+/** Keeps the head in view while the table box scrolls. */
+@Directive({
+  selector: 'thead[ivDataTableStickyHeader]',
+  host: { class: 'cn-data-table-sticky-header sticky top-0 z-20' },
+})
+export class IvDataTableStickyHeader {}
+
+/** On `iv-table`: the table is as wide as its columns, so the widths and pinned offsets are exact. */
+@Directive({
+  selector: '[ivDataTableSizing]',
+  host: {
+    class: '[&>table]:w-(--iv-table-width) [&>table]:table-fixed',
+    '[style.--iv-table-width]': 'sizing().totalWidth() + "px"',
+  },
+})
+export class IvDataTableSizing {
+  readonly sizing = input.required<IvColumnSizing<any>>({ alias: 'ivDataTableSizing' })
+}
+
+/** A head or body cell of a sized column: its width, and the sticky position when pinned. */
+@Directive({
+  selector: 'th[ivDataTableColumn], td[ivDataTableColumn]',
+  host: {
+    class: 'cn-data-table-column overflow-hidden text-ellipsis',
+    '[attr.data-column]': 'column()',
+    '[attr.data-pinned]': 'side()',
+    '[style.width.px]': 'sizing().width(column())',
+    '[style.position]': 'side() ? "sticky" : "relative"',
+    '[style.left.px]': 'side() === "left" ? sizing().offset(column()) : null',
+    '[style.right.px]': 'side() === "right" ? sizing().offset(column()) : null',
+    '[style.z-index]': 'side() ? 1 : null',
+  },
+})
+export class IvDataTableColumn {
+  readonly column = input.required<string>({ alias: 'ivDataTableColumn' })
+  readonly sizing = input.required<IvColumnSizing<any>>()
+
+  protected readonly side = computed(() => this.sizing().pinnedSide(this.column()))
+}
+
+/**
+ * The resize handle of a column, inside its `th`. Drag it, or use the arrows (Shift for bigger
+ * steps), Home and End. Enter or a double click resets the width.
+ */
+@Directive({
+  selector: '[ivDataTableResize]',
+  host: {
+    'data-slot': 'data-table-resize',
+    role: 'separator',
+    tabindex: '0',
+    'aria-orientation': 'vertical',
+    class:
+      'cn-data-table-resize absolute inset-y-0 w-2 cursor-col-resize touch-none select-none outline-none data-[side=left]:left-0 data-[side=right]:right-0 pointer-coarse:w-6',
+    '[attr.data-column]': 'column()',
+    '[attr.data-side]': 'edge()',
+    '[attr.data-dragging]': 'drag() ? "" : null',
+    '[attr.aria-label]': 'ariaLabel() || "Resize " + sizing().header(column()) + " column"',
+    '[attr.aria-valuenow]': 'sizing().width(column())',
+    '[attr.aria-valuemin]': 'sizing().minWidth(column())',
+    '[attr.aria-valuemax]': 'sizing().maxWidth',
+    '(pointerdown)': 'onPointerDown($event)',
+    '(pointermove)': 'onPointerMove($event)',
+    '(pointerup)': 'drag.set(null)',
+    '(pointercancel)': 'drag.set(null)',
+    '(keydown)': 'onKeydown($event)',
+    '(dblclick)': 'sizing().reset(column())',
+    '(click)': '$event.stopPropagation()',
+  },
+})
+export class IvDataTableResize {
+  readonly column = input.required<string>({ alias: 'ivDataTableResize' })
+  readonly sizing = input.required<IvColumnSizing<any>>()
+  readonly ariaLabel = input('', { alias: 'aria-label' })
+
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  protected readonly drag = signal<{ x: number; width: number } | null>(null)
+  // A right pinned column grows to the left, so its handle sits on the left edge.
+  // shortcut: left to right layouts only, mirror the sign and the edge for RTL.
+  protected readonly edge = computed(() => (this.sizing().pinnedSide(this.column()) === 'right' ? 'left' : 'right'))
+  private readonly sign = computed(() => (this.edge() === 'left' ? -1 : 1))
+
+  protected onPointerDown(event: PointerEvent): void {
+    if (event.button !== 0) return
+    event.preventDefault()
+    this.el.setPointerCapture?.(event.pointerId)
+    this.drag.set({ x: event.clientX, width: this.sizing().width(this.column()) })
+  }
+
+  protected onPointerMove(event: PointerEvent): void {
+    const drag = this.drag()
+    if (drag) this.sizing().resize(this.column(), drag.width + this.sign() * (event.clientX - drag.x))
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const id = this.column()
+    const sizing = this.sizing()
+    const step = this.sign() * (event.shiftKey ? 50 : 10)
+    if (event.key === 'ArrowRight') sizing.resize(id, sizing.width(id) + step)
+    else if (event.key === 'ArrowLeft') sizing.resize(id, sizing.width(id) - step)
+    else if (event.key === 'Home') sizing.resize(id, sizing.minWidth(id))
+    else if (event.key === 'End') sizing.resize(id, sizing.maxWidth)
+    else if (event.key === 'Enter') sizing.reset(id)
+    else return
+    event.preventDefault()
+  }
+}
+
 /** Every data-table part, plus the table parts, in one import. */
 export const IV_DATA_TABLE_IMPORTS = [
   ...IV_TABLE_IMPORTS,
@@ -252,4 +449,11 @@ export const IV_DATA_TABLE_IMPORTS = [
   IvDataTableBody,
   IvDataTablePagination,
   IvDataTableViewOptions,
+  IvDataTableVirtual,
+  IvDataTableVirtualRow,
+  IvDataTableSpacer,
+  IvDataTableStickyHeader,
+  IvDataTableSizing,
+  IvDataTableColumn,
+  IvDataTableResize,
 ] as const

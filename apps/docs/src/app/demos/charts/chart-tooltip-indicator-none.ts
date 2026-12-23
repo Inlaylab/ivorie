@@ -43,8 +43,8 @@ export default class ChartTooltipIndicatorNone {
   ];
 
   protected readonly config: IvChartConfig = {
-    running: { label: 'Running', color: 'var(--chart-1)' },
-    swimming: { label: 'Swimming', color: 'var(--chart-2)' },
+    running: { label: 'Running', color: 'var(--chart-series-1)' },
+    swimming: { label: 'Swimming', color: 'var(--chart-series-2)' },
   };
 
   /** Dates are UTC days: format them in UTC, so server and browser agree. */

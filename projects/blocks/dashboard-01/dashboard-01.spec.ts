@@ -8,12 +8,21 @@ const points = (card: Element) =>
 const xTicks = (card: Element) =>
   [...card.querySelectorAll('[data-slot="chart-x-axis"] .iv-chart-tick text')].map((t) => t.textContent!.trim())
 
-describeSidebarBlock({ name: 'dashboard-01', meta, page: Dashboard01, links: 17, active: { url: 'history', label: 'History' } })
+describeSidebarBlock({ name: 'dashboard-01', meta, page: Dashboard01, links: 17, active: { url: 'drafts', label: 'Drafts' } })
 
 describe('dashboard-01 content', () => {
   it('renders four stat cards', async () => {
     const { el } = await renderBlock(Dashboard01)
     expect(el.querySelectorAll('app-dashboard-01-section-cards iv-card').length).toBe(4)
+  })
+
+  it('every part tells one story: a team writing documents', async () => {
+    const { el } = await renderBlock(Dashboard01)
+    const cards = el.querySelector('app-dashboard-01-section-cards')!.textContent!
+    for (const label of ['Published this month', 'In review', 'Visitors', 'Review time']) expect(cards).toContain(label)
+    const nav = el.querySelector('[data-slot="sidebar"]')!.textContent!
+    expect(nav).toContain('Documents')
+    expect(el.textContent).not.toMatch(/Total Revenue|New Customers|Active Accounts|Playground|Genesis|Quantum|exceed targets/)
   })
 
   it('the chart shows 90 days', async () => {

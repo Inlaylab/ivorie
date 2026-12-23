@@ -102,8 +102,8 @@ test('unknown and non-component names fail clearly', async () => {
   await assert.rejects(runAdd(['buton'], { cwd, registry }), {
     message: 'unknown component "buton" — did you mean "button"?',
   });
-  await assert.rejects(runAdd(['style-maia'], { cwd, registry }), {
-    message: '"style-maia" is not a component — themes come from "ivorie init"',
+  await assert.rejects(runAdd(['style-clay'], { cwd, registry }), {
+    message: '"style-clay" is not a component — themes come from "ivorie init"',
   });
   await assert.rejects(runAdd([], { cwd, registry }), /name at least one component/);
 });
@@ -157,35 +157,35 @@ test('chart installs the d3 types as dev deps, skipping ones the project has', a
   assert.doesNotMatch(dev2, /@types\/d3-scale@/);
 });
 
-// A 1.5 app: its theme file predates the rich parts, whose colors live in the theme CSS only.
+// An old theme file predates the rich parts, whose colors live in the theme CSS only.
 const themeFile = (cwd: string, name: string, css: string) => {
   const dir = join(cwd, 'src/app/ui/styles');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, name), css);
 };
 
-test('add meter on a 1.5 theme file warns to run apply', async () => {
-  const cwd = app({ theme: 'nova' });
-  themeFile(cwd, 'style-nova.css', '.theme-nova { .cn-button { color: red } }\n');
+test('add meter on an old theme file warns to run apply', async () => {
+  const cwd = app({ theme: 'slate' });
+  themeFile(cwd, 'theme-slate.css', '.theme-slate { .cn-button { color: red } }\n');
   const report = await runAdd(['meter'], { cwd, registry, skipInstall: true });
-  assert.ok(report.notes.includes('styles/style-nova.css has no rules for meter: run `npx ivorie apply nova` first'), report.notes.join('\n'));
+  assert.ok(report.notes.includes('styles/theme-slate.css has no rules for meter: run `npx ivorie apply slate` first'), report.notes.join('\n'));
 });
 
 test('add meter with a current theme file: no warning', async () => {
-  const cwd = app({ theme: 'nova' });
-  themeFile(cwd, 'theme-nova.css', '.cn-meter-tick { background: red }\n');
+  const cwd = app({ theme: 'slate' });
+  themeFile(cwd, 'theme-slate.css', '.cn-meter-tick { background: red }\n');
   const report = await runAdd(['meter'], { cwd, registry, skipInstall: true });
   assert.ok(!report.notes.some((n) => n.includes('has no rules for')), report.notes.join('\n'));
 });
 
 test('add a block that uses meter, with no theme file at all: one warning, no crash', async () => {
-  const cwd = app({ theme: 'nova' });
+  const cwd = app({ theme: 'slate' });
   const report = await runAdd(['usage-01'], { cwd, registry, skipInstall: true });
   assert.equal(report.notes.filter((n) => n.includes('no theme file')).length, 1, report.notes.join('\n'));
 });
 
 test('add button: no theme check', async () => {
-  const cwd = app({ theme: 'nova' });
+  const cwd = app({ theme: 'slate' });
   const report = await runAdd(['button'], { cwd, registry, skipInstall: true });
   assert.ok(!report.notes.some((n) => n.includes('theme file') || n.includes('has no rules for')));
 });

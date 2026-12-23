@@ -1,0 +1,7 @@
+@layer components {
+  .style-rhea {
+    .cn-button {
+      @apply rounded-full;
+    }
+  }
+}

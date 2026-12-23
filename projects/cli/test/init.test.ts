@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { build } from '../../../tools/registry/build.ts';
 import { runInit } from '../src/commands/init.ts';
 import { DEFAULT_PRESET, FILL_PRESET, encodePreset } from '../src/preset.ts';
-import { renderTheme } from '../src/theme.ts';
+import { LAYER_FIRST, renderTheme } from '../src/theme.ts';
 
 const temps: string[] = [];
 let registry: string;
@@ -30,7 +30,7 @@ const IMPORTS = [
   '@import "tailwindcss";',
   '@import "tw-animate-css";',
   '@import "./app/ui/styles/theme.css";',
-  '@import "./app/ui/styles/theme-nova.css";',
+  '@import "./app/ui/styles/theme-slate.css";',
 ];
 
 test('fresh ng-app: config, theme, style, imports, body class, postcss, core', async () => {
@@ -42,7 +42,7 @@ test('fresh ng-app: config, theme, style, imports, body class, postcss, core', a
     $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
     path: 'src/app/ui',
     prefix: 'iv',
-    theme: 'nova',
+    theme: 'slate',
     tailwind: { css: 'src/styles.css', baseColor: 'neutral' },
     font: 'system',
     radius: 'default',
@@ -51,9 +51,9 @@ test('fresh ng-app: config, theme, style, imports, body class, postcss, core', a
   const base = item('theme-base').files[0].content;
   const vars = item('theme-neutral').cssVars;
   assert.equal(read(cwd, 'src/app/ui/styles/theme.css'), renderTheme({ base, ...vars }, { imports: false }));
-  assert.equal(read(cwd, 'src/app/ui/styles/theme-nova.css'), item('style-nova').files[0].content);
-  assert.equal(read(cwd, 'src/styles.css'), IMPORTS.join('\n') + '\n' + userCss);
-  assert.match(read(cwd, 'src/index.html'), /<body class="theme-nova">/);
+  assert.equal(read(cwd, 'src/app/ui/styles/theme-slate.css'), item('style-slate').files[0].content);
+  assert.equal(read(cwd, 'src/styles.css'), [LAYER_FIRST, ...IMPORTS].join('\n') + '\n' + userCss);
+  assert.match(read(cwd, 'src/index.html'), /<body class="theme-slate">/);
   assert.deepEqual(JSON.parse(read(cwd, '.postcssrc.json')), { plugins: { '@tailwindcss/postcss': {} } });
   assert.ok(existsSync(join(cwd, 'src/app/ui/core/public-api.ts')));
 });
@@ -117,8 +117,8 @@ test('--prefix acme --path src/lib/ui', async () => {
 test('ng-objstyles: imports land in the object styles entry', async () => {
   const cwd = app('ng-objstyles');
   await runInit({ cwd, registry, skipInstall: true, yes: true });
-  assert.ok(read(cwd, 'src/global.css').startsWith('@import "tailwindcss";'));
-  assert.match(read(cwd, 'src/main.html'), /<body class="theme-slate">/);
+  assert.ok(read(cwd, 'src/global.css').startsWith(`${LAYER_FIRST}\n@import "tailwindcss";`));
+  assert.match(read(cwd, 'src/main.html'), /<body class="theme-nacre">/);
 });
 
 test('notes list the deps and the missing tailwind trio', async () => {
@@ -165,6 +165,17 @@ test('the default preset writes no fontHeading in components.json', async () => 
   assert.equal('fontHeading' in JSON.parse(read(cwd, 'components.json')), false);
 });
 
+test('--font-mono jetbrains-mono: config, theme token, import; the default writes none', async () => {
+  const cwd = app();
+  await runInit({ cwd, registry, skipInstall: true, yes: true, fontMono: 'jetbrains-mono' });
+  assert.equal(JSON.parse(read(cwd, 'components.json')).fontMono, 'jetbrains-mono');
+  assert.match(read(cwd, 'src/app/ui/styles/theme.css'), /--font-mono: 'JetBrains Mono Variable', monospace;/);
+  assert.match(read(cwd, 'src/styles.css'), /@import "@fontsource-variable\/jetbrains-mono";/);
+  const plain = app();
+  await runInit({ cwd: plain, registry, skipInstall: true, yes: true });
+  assert.equal('fontMono' in JSON.parse(read(plain, 'components.json')), false);
+});
+
 test('--icon-library tabler: copies the set, wires app.config.ts, installs @ng-icons', async () => {
   const cwd = app();
   mkdirSync(join(cwd, 'src/app'), { recursive: true });
@@ -178,61 +189,31 @@ test('--icon-library tabler: copies the set, wires app.config.ts, installs @ng-i
   assert.ok(r.notes.some((n) => n.includes('@ng-icons/core') && n.includes('@ng-icons/tabler-icons')));
 });
 
-test('no preset: the slate theme (zinc, blue, geist, small radius, default density)', async () => {
+test('no preset: the nacre theme (neutral, blue, atkinson-hyperlegible-next, small radius, default density)', async () => {
   const cwd = app();
   await runInit({ cwd, registry, skipInstall: true, yes: true });
   const config = JSON.parse(read(cwd, 'components.json'));
-  assert.deepEqual([config.theme, config.accent, config.font, config.radius], ['slate', 'blue', 'geist', 'small']);
-  assert.equal(read(cwd, 'src/app/ui/styles/theme-slate.css'), item('style-slate').files[0].content);
+  assert.deepEqual([config.theme, config.accent, config.font, config.radius], ['nacre', 'blue', 'atkinson-hyperlegible-next', 'small']);
+  assert.equal(read(cwd, 'src/app/ui/styles/theme-nacre.css'), item('style-nacre').files[0].content);
   assert.ok(read(cwd, 'src/app/ui/styles/theme.css').includes(`--primary: ${item('theme-accent-blue').cssVars.light['--primary']};`));
-  assert.match(read(cwd, 'src/index.html'), /<body class="theme-slate">/);
+  assert.match(read(cwd, 'src/index.html'), /<body class="theme-nacre">/);
   assert.ok(!read(cwd, 'src/app/ui/styles/theme.css').includes('--spacing:'), 'no app-wide spacing change');
 });
 
-// A 1.1 code (style maia). Must keep working after maia became legacy.
+// A 1.1 code (style maia, removed in 2.0).
 const CODE_MAIA = 'ivp1_eyJiYXNlQ29sb3IiOiJuZXV0cmFsIiwiZm9udCI6InN5c3RlbSIsInJhZGl1cyI6ImRlZmF1bHQiLCJzdHlsZSI6Im1haWEifQ';
 
-test('an old maia code still works and notes that maia is legacy', async () => {
+test('an old maia code still works: it sets up clay', async () => {
   const cwd = app();
-  const report = await runInit({ cwd, registry, skipInstall: true, yes: true, theme: CODE_MAIA });
-  assert.equal(JSON.parse(read(cwd, 'components.json')).theme, 'maia');
-  assert.ok(report.notes.includes('theme \"maia\" is legacy and leaves in 2.0'));
+  await runInit({ cwd, registry, skipInstall: true, yes: true, theme: CODE_MAIA });
+  assert.equal(JSON.parse(read(cwd, 'components.json')).theme, 'clay');
 });
 
-// 1.5 flags keep working until 2.0, each with a note.
-test('1.5 flags: --preset, --style and --theme <accent> still work, with notes', async () => {
+test('--theme and --accent: a theme with another accent', async () => {
   const cwd = app();
-  const report = await runInit({ cwd, registry, skipInstall: true, yes: true, preset: 'mira', style: 'nova', theme: 'rose' });
+  await runInit({ cwd, registry, skipInstall: true, yes: true, theme: 'clay', accent: 'rose' });
   const config = JSON.parse(read(cwd, 'components.json'));
-  assert.deepEqual([config.theme, config.accent, config.font], ['nova', 'rose', 'ibm-plex-sans']);
-  assert.ok(existsSync(join(cwd, 'src/app/ui/styles/theme-nova.css')));
-  assert.ok(report.notes.includes('--preset is now --theme; --preset leaves in 2.0'));
-  assert.ok(report.notes.includes('--style leaves in 2.0; use --theme'));
-  assert.ok(report.notes.includes('--theme rose is an accent: use --accent rose; the old meaning leaves in 2.0'));
-});
-
-test('--theme and --accent: a theme with another accent; graphite, the 1.5 name, gives slate', async () => {
-  const cwd = app();
-  const report = await runInit({ cwd, registry, skipInstall: true, yes: true, theme: 'graphite', accent: 'blue' });
-  const config = JSON.parse(read(cwd, 'components.json'));
-  assert.deepEqual([config.theme, config.accent, config.font], ['slate', 'blue', 'geist']);
-  assert.ok(!report.notes.some((n) => n.includes('leaves in 2.0')));
-});
-
-test('--style graphite (1.5 flag, 1.5 name) gives slate, with the --style note', async () => {
-  const cwd = app();
-  const report = await runInit({ cwd, registry, skipInstall: true, yes: true, style: 'graphite' });
-  assert.equal(JSON.parse(read(cwd, 'components.json')).theme, 'slate');
-  assert.ok(report.notes.includes('--style leaves in 2.0; use --theme'));
-});
-
-test('--theme base (1.5: no accent) gives the default theme with no accent', async () => {
-  const cwd = app();
-  const report = await runInit({ cwd, registry, skipInstall: true, yes: true, theme: 'base' });
-  const config = JSON.parse(read(cwd, 'components.json'));
-  assert.equal(config.theme, 'slate');
-  assert.equal(config.accent, undefined);
-  assert.ok(report.notes.includes('--theme base is an accent: use --accent base; the old meaning leaves in 2.0'));
+  assert.deepEqual([config.theme, config.accent, config.font], ['clay', 'rose', 'nunito-sans']);
 });
 
 const AGENTS = /<!-- ivorie:start -->[\s\S]+<!-- ivorie:end -->/;
@@ -246,6 +227,16 @@ test('init writes the Ivorie section to AGENTS.md', async () => {
   assert.match(md, /src\/app\/ui\/<name>\/public-api/);
   assert.ok(r.written.includes('AGENTS.md'));
   assert.ok(!r.notes.some((n) => n.includes('CLAUDE.md')));
+});
+
+test('--force with another theme swaps the theme and font imports, and keeps your own', async () => {
+  const cwd = app();
+  await runInit({ cwd, registry, skipInstall: true, yes: true });
+  writeFileSync(join(cwd, 'src/styles.css'), read(cwd, 'src/styles.css') + '@import "./styles/theme-overrides.css";\n');
+  await runInit({ cwd, registry, skipInstall: true, yes: true, force: true, theme: 'frame' });
+  const css = read(cwd, 'src/styles.css');
+  assert.deepEqual(css.match(/theme-[a-z]+\.css/g)?.sort(), ['theme-frame.css', 'theme-overrides.css']);
+  assert.deepEqual(css.match(/@fontsource-variable\/[\w-]+/g), ['@fontsource-variable/ibm-plex-sans']);
 });
 
 test('init keeps your AGENTS.md text, also with --force, and is stable', async () => {
@@ -274,6 +265,16 @@ test('init --dry-run leaves AGENTS.md alone', async () => {
   const r = await runInit({ cwd, registry, skipInstall: true, yes: true, dryRun: true });
   assert.ok(!existsSync(join(cwd, 'AGENTS.md')));
   assert.ok(r.written.includes('AGENTS.md'));
+});
+
+test('init writes the Ivorie agent skill with the app prefix and path', async () => {
+  const cwd = app();
+  const r = await runInit({ cwd, registry, skipInstall: true, yes: true, prefix: 'acme', path: 'src/kit' });
+  const skill = read(cwd, '.claude/skills/ivorie/SKILL.md');
+  assert.match(skill, /^---\nname: ivorie\n/);
+  assert.match(skill, /src\/kit\/<name>\/public-api/);
+  assert.match(skill, /<button acmeButton>/);
+  assert.ok(r.written.includes('.claude/skills/ivorie/SKILL.md'));
 });
 
 // Claude Code reads AGENTS.md only when there is no CLAUDE.md, or when CLAUDE.md imports it.

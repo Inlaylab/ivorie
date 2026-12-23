@@ -36,8 +36,7 @@
   /* Below full white, so the rim dial has room both ways. */
   --glass-rim: color-mix(in oklab, white min(100%, calc(55% * var(--iv-rim, 1))), transparent);
   --glass-inner: color-mix(in oklab, white min(100%, calc(30% * var(--iv-rim, 1))), transparent);
-  --glass-edge: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --glass-field-line: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --glass-hairline: color-mix(in oklab, var(--foreground) 10%, transparent);
   --glass-float-edge: color-mix(in oklab, var(--foreground) 18%, transparent);
   --glass-under: color-mix(in oklab, var(--foreground) 12%, transparent);
   --glass-contact: color-mix(in oklab, black min(100%, calc(6% * var(--iv-shadow, 1))), transparent);
@@ -48,7 +47,10 @@
   --glass-control-hover: color-mix(in oklab, var(--foreground) 9%, transparent);
   --glass-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
   --glass-line: color-mix(in oklab, var(--foreground) 10%, transparent);
-  --glass-track: color-mix(in oklab, var(--foreground) 10%, transparent);
+  /* Focus ring, field edge and track: 3:1 on page, pane and every page light (contrast.test.ts). */
+  --glass-focus: color-mix(in oklab, var(--primary) 12%, var(--foreground));
+  --glass-edge: color-mix(in oklab, var(--foreground) 50%, transparent);
+  --glass-track: color-mix(in oklab, var(--foreground) 50%, transparent);
   --glass-field: color-mix(in oklab, white 60%, transparent);
   --glass-field-rim: white;
   --glass-primary: 100%;
@@ -66,12 +68,12 @@
   --glass-hero: color-mix(in oklab, var(--primary) 10%, var(--card));
   --glass-hero-pane: color-mix(in oklab, var(--glass-hero) calc(var(--glass-pane-alpha) * 100%), transparent);
   --glass-pane:
-    inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-inner), 0 0 0 1px var(--glass-edge),
+    inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-inner), 0 0 0 1px var(--glass-hairline),
     0 1px 2px var(--glass-contact), 0 12px 32px -14px var(--glass-shade);
   --glass-float:
     inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 var(--glass-under), 0 0 0 1px var(--glass-float-edge),
     0 24px 60px -18px var(--glass-shade), 0 6px 16px -6px var(--glass-lift);
-  --glass-small: inset 0 1px 0 var(--glass-rim), 0 0 0 1px var(--glass-edge), 0 1px 2px var(--glass-contact);
+  --glass-small: inset 0 1px 0 var(--glass-rim), 0 0 0 1px var(--glass-hairline), 0 1px 2px var(--glass-contact);
 }
 
 /* The page ground. Not on the CDK overlay container: it covers the whole screen, so a ground there hides the page. */
@@ -96,8 +98,7 @@
   --glass-light-3: transparent;
   --glass-rim: color-mix(in oklab, white min(100%, calc(22% * var(--iv-rim, 1))), transparent);
   --glass-inner: color-mix(in oklab, white min(100%, calc(6% * var(--iv-rim, 1))), transparent);
-  --glass-edge: color-mix(in oklab, white 7%, transparent);
-  --glass-field-line: color-mix(in oklab, white 16%, transparent);
+  --glass-hairline: color-mix(in oklab, white 7%, transparent);
   --glass-float-edge: color-mix(in oklab, white 9%, transparent);
   --glass-under: transparent;
   --glass-contact: color-mix(in oklab, black min(100%, calc(10% * var(--iv-shadow, 1))), transparent);
@@ -107,7 +108,9 @@
   --glass-control-hover: color-mix(in oklab, white 11%, transparent);
   --glass-hover: color-mix(in oklab, white 8%, transparent);
   --glass-line: color-mix(in oklab, white 9%, transparent);
-  --glass-track: color-mix(in oklab, white 12%, transparent);
+  --glass-focus: color-mix(in oklab, var(--primary) 50%, var(--foreground));
+  --glass-edge: color-mix(in oklab, white 44%, transparent);
+  --glass-track: color-mix(in oklab, white 44%, transparent);
   --glass-field: color-mix(in oklab, white 6%, transparent);
   --glass-field-rim: color-mix(in oklab, white 15%, transparent);
   --glass-primary: 100%;
@@ -118,6 +121,8 @@
 
 /* On every element, not the root: the playground sets the base colors inline on the root. */
 & :where(*) {
+  --ring: var(--glass-focus);
+  --sidebar-ring: var(--glass-focus);
   --muted-foreground: color-mix(in oklab, var(--foreground) calc((1 - var(--iv-muted-keep, 1) * (1 - var(--glass-muted-mix))) * 100%), var(--background));
 }
 
@@ -135,7 +140,7 @@
 
 /* A sidebar is a pane on its edge: lit along the side facing the page. */
 & .cn-sidebar-inner {
-  @apply bg-(--glass-sidebar) shadow-[inset_-1px_0_0_var(--glass-edge),inset_0_1px_0_var(--glass-inner)] backdrop-blur-(--glass-blur) backdrop-saturate-(--glass-saturate);
+  @apply bg-(--glass-sidebar) shadow-[inset_-1px_0_0_var(--glass-hairline),inset_0_1px_0_var(--glass-inner)] backdrop-blur-(--glass-blur) backdrop-saturate-(--glass-saturate);
 }
 
 & .cn-card-title {
@@ -143,7 +148,7 @@
 }
 
 & .cn-empty {
-  @apply border-(--glass-edge) bg-(--glass-control) backdrop-blur-(--glass-control-blur);
+  @apply border-(--glass-hairline) bg-(--glass-control) backdrop-blur-(--glass-control-blur);
 }
 
 /* Floating panes: the thickest glass, lifted further off the page. */
@@ -184,7 +189,7 @@
 .cn-select-trigger,
 .cn-native-select,
 .cn-input-otp-slot {
-  @apply border-(--glass-field-line) bg-(--glass-field) shadow-none inset-shadow-[0_1px_0_0_var(--glass-field-rim)] backdrop-blur-(--glass-control-blur) dark:border-(--glass-field-line) dark:bg-(--glass-field);
+  @apply border-(--glass-edge) bg-(--glass-field) shadow-none inset-shadow-[0_1px_0_0_var(--glass-field-rim)] backdrop-blur-(--glass-control-blur) dark:border-(--glass-edge) dark:bg-(--glass-field);
 }
 
 & .cn-input-group-input {
@@ -209,7 +214,7 @@
 }
 
 & .cn-button-variant-secondary {
-  @apply bg-clip-border shadow-none bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] text-primary hover:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] dark:bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--primary)_26%,transparent)];
+  @apply bg-clip-border shadow-none bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] text-(--iv-accent-text) hover:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] dark:bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--primary)_26%,transparent)];
 }
 
 & .cn-button-variant-outline {
@@ -223,7 +228,7 @@
 /* The primary button is the most solid pane: the ink's color, lit on top, shaded below.
    Under the pointer it thins a little; pressed, it sits down and the shadow goes. */
 & .cn-button-variant-default {
-  @apply bg-[color-mix(in_oklch,var(--primary)_var(--glass-primary),transparent)] shadow-[inset_0_1px_0_var(--glass-primary-rim),inset_0_-1px_0_var(--glass-primary-under),0_1px_2px_var(--glass-contact),0_8px_18px_-9px_var(--glass-shade)] backdrop-blur-(--glass-control-blur) hover:bg-[color-mix(in_oklch,var(--primary)_var(--glass-primary-hover),transparent)] active:shadow-[inset_0_1px_0_var(--glass-primary-rim),inset_0_-1px_0_var(--glass-primary-under)];
+  @apply bg-[color-mix(in_oklch,var(--iv-button,var(--primary))_var(--glass-primary),transparent)] shadow-[inset_0_1px_0_var(--glass-primary-rim),inset_0_-1px_0_var(--glass-primary-under),0_1px_2px_var(--glass-contact),0_8px_18px_-9px_var(--glass-shade)] backdrop-blur-(--glass-control-blur) hover:bg-[color-mix(in_oklch,var(--iv-button,var(--primary))_var(--glass-primary-hover),transparent)] active:shadow-[inset_0_1px_0_var(--glass-primary-rim),inset_0_-1px_0_var(--glass-primary-under)];
 }
 
 & .cn-pagination-link {
@@ -231,7 +236,7 @@
 }
 
 & .cn-switch {
-  @apply border-(--glass-edge) data-unchecked:bg-(--glass-track) data-unchecked:shadow-[inset_0_1px_2px_var(--glass-contact)] dark:data-unchecked:bg-(--glass-track);
+  @apply border-(--glass-hairline) data-unchecked:bg-(--glass-track) data-unchecked:shadow-[inset_0_1px_2px_var(--glass-contact)] dark:data-unchecked:bg-(--glass-track);
 }
 
 & .cn-switch-thumb {
@@ -250,7 +255,7 @@
 }
 
 & .cn-slider-thumb {
-  @apply border-transparent bg-white shadow-[0_0_0_1px_var(--glass-edge),0_2px_6px_var(--glass-shade)];
+  @apply border-transparent bg-white shadow-[0_0_0_1px_var(--glass-hairline),0_2px_6px_var(--glass-shade)];
 }
 
 /* The one state: a small pane of clear glass. */
@@ -313,15 +318,15 @@
 
 .cn-badge-variant-secondary,
 .cn-badge-variant-outline {
-  @apply border-transparent bg-(--glass-control) shadow-[inset_0_1px_0_var(--glass-rim),inset_0_0_0_1px_var(--glass-edge)];
+  @apply border-transparent bg-(--glass-control) shadow-[inset_0_1px_0_var(--glass-rim),inset_0_0_0_1px_var(--glass-hairline)];
 }
 
 & .cn-avatar {
-  @apply ring-1 ring-(--glass-edge);
+  @apply ring-1 ring-(--glass-hairline);
 }
 
 & .cn-kbd {
-  @apply bg-(--glass-control) shadow-[inset_0_1px_0_var(--glass-rim),inset_0_0_0_1px_var(--glass-edge)];
+  @apply bg-(--glass-control) shadow-[inset_0_1px_0_var(--glass-rim),inset_0_0_0_1px_var(--glass-hairline)];
 }
 
 & .cn-skeleton {
@@ -430,15 +435,15 @@
 }
 
 & .cn-button-group-text {
-  @apply border-(--glass-edge) bg-(--glass-control) shadow-(--glass-small);
+  @apply border-(--glass-hairline) bg-(--glass-control) shadow-(--glass-small);
 }
 
 & .cn-button-group-separator {
-  @apply bg-(--glass-edge);
+  @apply bg-(--glass-hairline);
 }
 
 & .cn-resizable-handle {
-  @apply bg-(--glass-edge);
+  @apply bg-(--glass-hairline);
 }
 
 & .cn-resizable-handle-icon {
@@ -469,4 +474,9 @@
 
 & .cn-bar-list-bar {
   @apply bg-[color-mix(in_oklab,var(--primary)_18%,transparent)];
+}
+
+/* The drop zone's dashed edge in the checked edge color, so it reads as a target. */
+& .cn-file-upload-dropzone {
+  @apply border-(--glass-edge);
 }

@@ -31,7 +31,8 @@ export interface Look {
 export async function renderLook(preset: Preset, reg: Registry, path: string, stylesFile: string): Promise<Look> {
   const themeFile = `theme-${preset.theme}.css`;
   const heading = preset.fontHeading === 'inherit' ? undefined : preset.fontHeading;
-  const fontNames = [preset.font === 'system' ? undefined : preset.font, heading].filter((f) => f !== undefined);
+  const mono = preset.fontMono === 'system' ? undefined : preset.fontMono;
+  const fontNames = [...new Set([preset.font === 'system' ? undefined : preset.font, heading, mono].filter((f) => f !== undefined))];
   const chartColor = chartSource(preset);
   const accentNames = [...new Set([preset.accent, chartColor].filter((a) => a !== 'base'))];
   const [index, base, color, themeItem, ...rest] = await Promise.all([
@@ -64,6 +65,7 @@ ${MOTION_OFF_CSS}`;
   const tokens = [
     ...(preset.font === 'system' ? [] : [`  --font-sans: ${family(preset.font)};`]),
     ...(heading ? [`  --font-heading: ${family(heading)};`] : []),
+    ...(mono ? [`  --font-mono: ${family(mono)};`] : []),
   ];
   if (tokens.length) themeCss += `\n@theme {\n${tokens.join('\n')}\n}\n`;
 
@@ -82,7 +84,6 @@ ${MOTION_OFF_CSS}`;
     ],
     dependencies,
     notes: [
-      ...(index.legacyThemes?.includes(preset.theme) ? [`theme "${preset.theme}" is legacy and leaves in 2.0`] : []),
       ...droppedDials(preset, dials).map((dial) => `dial "${dial}" does nothing on theme "${preset.theme}"`),
     ],
   };

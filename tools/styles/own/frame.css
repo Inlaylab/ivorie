@@ -1,0 +1,255 @@
+/* @base nova */
+/* @dials density contrast motion rim */
+/*
+ * Frame: lines are the structure, for dense pro tools.
+ *   1. Panes are split by hairlines, like the panels of an editor. A card is an open box with one line, no shadow.
+ *   2. Fields and tracks are wells, a step darker than their pane.
+ *   3. The chosen item has a 2px accent rail on its leading edge, not a fill.
+ *   4. Compact by default.
+ * Dials: --iv-rim scales the strength of the hairlines.
+ */
+
+& {
+  --frame-muted-mix: 0.64;
+  --frame-line: color-mix(in oklab, var(--foreground) min(100%, calc(12% * var(--iv-rim, 1))), transparent);
+  --frame-line-strong: color-mix(in oklab, var(--foreground) min(100%, calc(20% * var(--iv-rim, 1))), transparent);
+  --frame-well: color-mix(in oklab, var(--foreground) 3.5%, var(--background));
+  --frame-hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --frame-rail: var(--primary);
+  /* Focus ring, field edge and track: 3:1 on page and pane (contrast.test.ts). Not scaled by the rim dial. */
+  --frame-focus: color-mix(in oklab, var(--primary) 12%, var(--foreground));
+  --frame-edge: color-mix(in oklab, var(--foreground) 48%, transparent);
+  --frame-track: var(--frame-edge);
+}
+
+.dark & {
+  --frame-muted-mix: 0.68;
+  --frame-well: color-mix(in oklab, black 22%, var(--background));
+  --frame-rail: oklch(from var(--primary) 0.74 c h);
+  --frame-focus: color-mix(in oklab, var(--primary) 50%, var(--foreground));
+  --frame-edge: color-mix(in oklab, white 44%, transparent);
+}
+
+& :where(*) {
+  --ring: var(--frame-focus);
+  --sidebar-ring: var(--frame-focus);
+  --border: var(--frame-line);
+  --sidebar-border: var(--frame-line);
+  --muted-foreground: color-mix(in oklab, var(--foreground) calc((1 - var(--iv-muted-keep, 1) * (1 - var(--frame-muted-mix))) * 100%), var(--background));
+}
+
+/* Panes: one hairline, no shadow. */
+.cn-card,
+.cn-stat,
+.cn-alert,
+.cn-plan,
+.cn-tool,
+.cn-prompt-input {
+  @apply rounded-md border border-(--frame-line) ring-0 shadow-none;
+}
+
+& .cn-card-footer {
+  @apply border-t border-(--frame-line) bg-transparent;
+}
+
+/* The hero card (a recommended plan): a 2px rule in the checked edge color. */
+& .cn-card[data-emphasis='hero'] {
+  @apply border-2 border-(--frame-edge);
+}
+
+& .cn-card-title {
+  @apply text-sm tracking-tight;
+}
+
+& .cn-sidebar-inner {
+  @apply bg-(--frame-well) group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-(--frame-line) group-data-[variant=floating]:shadow-none;
+}
+
+/* Floating panes keep the hairline and add only enough shade to lift. */
+.cn-popover-content,
+.cn-hover-card-content,
+.cn-dialog-content,
+.cn-alert-dialog-content,
+.cn-dropdown-menu-content,
+.cn-select-content,
+.cn-combobox-content,
+.cn-navigation-menu-viewport,
+.cn-toast {
+  @apply rounded-md border border-(--frame-line-strong) ring-0 shadow-[0_8px_24px_-12px_color-mix(in_oklab,black_35%,transparent)];
+}
+
+/* Wells. */
+.cn-input,
+.cn-textarea,
+.cn-input-group,
+.cn-select-trigger,
+.cn-native-select,
+.cn-input-otp-slot {
+  @apply border-(--frame-edge) bg-(--frame-well) shadow-none dark:border-(--frame-edge) dark:bg-(--frame-well);
+}
+
+& .cn-input-group-input {
+  @apply bg-transparent shadow-none dark:bg-transparent;
+}
+
+.cn-slider-track,
+.cn-progress,
+.cn-tabs-list {
+  @apply bg-(--frame-well) shadow-[inset_0_0_0_1px_var(--frame-line)];
+}
+
+/* A track's hairline is a control's edge: 3:1. */
+& .cn-slider-track,
+& .cn-progress {
+  @apply shadow-[inset_0_0_0_1px_var(--frame-track)];
+}
+
+& .cn-tabs-list {
+  @apply data-[variant=line]:bg-transparent data-[variant=line]:shadow-none;
+}
+
+/* The rail. */
+& .cn-tabs-trigger {
+  @apply data-active:bg-transparent data-active:shadow-[inset_0_-2px_0_var(--frame-rail)] dark:data-active:bg-transparent dark:data-active:border-transparent;
+}
+
+& .cn-sidebar-menu-button {
+  @apply hover:bg-(--frame-hover) data-active:bg-transparent data-active:shadow-[inset_2px_0_0_var(--frame-rail)] data-active:rounded-l-none data-open:hover:bg-(--frame-hover);
+}
+
+& .cn-table-row {
+  @apply border-(--frame-line) hover:bg-(--frame-hover) data-[state=selected]:bg-(--frame-hover) data-[state=selected]:shadow-[inset_2px_0_0_var(--frame-rail)];
+}
+
+& .cn-table-head {
+  @apply text-muted-foreground text-xs font-medium;
+}
+
+& .cn-button-variant-outline {
+  @apply border-(--frame-line-strong) shadow-none dark:border-(--frame-line-strong);
+}
+
+& .cn-badge {
+  @apply rounded-sm;
+}
+
+/* Destructive text sits on a red tint: mixed toward the foreground, so it keeps 4.5:1. */
+.cn-badge-variant-destructive,
+.cn-button-variant-destructive {
+  @apply text-[color-mix(in_oklab,var(--destructive),var(--foreground)_28%)];
+}
+
+.cn-dialog-overlay,
+.cn-sheet-overlay {
+  @apply bg-[color-mix(in_oklab,black_45%,transparent)] backdrop-blur-none;
+}
+
+.cn-sheet-content,
+.cn-drawer-content {
+  @apply border-(--frame-line-strong) shadow-none;
+}
+
+& .cn-command {
+  @apply rounded-md;
+}
+
+& .cn-tooltip-content {
+  @apply rounded-sm;
+}
+
+& .cn-chart-tooltip {
+  @apply rounded-sm border-(--frame-line-strong) shadow-none;
+}
+
+& .cn-item-variant-outline {
+  @apply rounded-md border-(--frame-line);
+}
+
+& .cn-empty {
+  @apply border-(--frame-line-strong) bg-(--frame-well);
+}
+
+.cn-button-variant-default,
+.cn-button-variant-secondary {
+  @apply shadow-none;
+}
+
+& .cn-button-variant-ghost {
+  @apply hover:bg-(--frame-hover) aria-expanded:bg-(--frame-hover) dark:hover:bg-(--frame-hover);
+}
+
+.cn-checkbox,
+.cn-radio-group-item {
+  @apply shadow-none data-unchecked:border-(--frame-edge) data-unchecked:bg-(--frame-well) dark:data-unchecked:border-(--frame-edge) dark:data-unchecked:bg-(--frame-well);
+}
+
+& .cn-switch {
+  @apply shadow-none data-unchecked:shadow-[inset_0_0_0_1px_var(--frame-track)];
+}
+
+& .cn-switch-thumb {
+  @apply shadow-none;
+}
+
+.cn-slider-range,
+.cn-progress-indicator {
+  @apply bg-(--frame-rail);
+}
+
+& .cn-slider-thumb {
+  @apply rounded-sm border-(--frame-rail) shadow-none;
+}
+
+.cn-toggle,
+.cn-toggle-group-item {
+  @apply hover:bg-(--frame-hover) aria-pressed:bg-(--frame-well) aria-pressed:shadow-[inset_0_-2px_0_var(--frame-rail)] data-[state=on]:bg-(--frame-well);
+}
+
+/* The rail again, on the item the keyboard or pointer is on. */
+.cn-dropdown-menu-item,
+.cn-select-item {
+  @apply focus:bg-(--frame-hover) focus:shadow-[inset_2px_0_0_var(--frame-rail)];
+}
+
+& .cn-combobox-item {
+  @apply data-highlighted:bg-(--frame-hover) data-highlighted:shadow-[inset_2px_0_0_var(--frame-rail)];
+}
+
+& .cn-command-item {
+  @apply data-selected:bg-(--frame-hover) data-selected:shadow-[inset_2px_0_0_var(--frame-rail)];
+}
+
+.cn-navigation-menu-trigger,
+.cn-menubar-trigger {
+  @apply hover:bg-(--frame-hover) focus:bg-(--frame-hover) aria-expanded:bg-(--frame-hover) data-open:bg-(--frame-hover);
+}
+
+.cn-pagination-link,
+.cn-calendar-day-button {
+  @apply hover:bg-(--frame-hover);
+}
+
+& .cn-avatar {
+  @apply ring-1 ring-(--frame-line);
+}
+
+& .cn-accordion-item {
+  @apply border-(--frame-line);
+}
+
+& .cn-kbd {
+  @apply rounded-sm bg-(--frame-well) shadow-[inset_0_0_0_1px_var(--frame-line)];
+}
+
+& .cn-skeleton {
+  @apply rounded-sm;
+}
+
+& .cn-field-separator-content {
+  @apply bg-background;
+}
+
+/* The drop zone's dashed edge in the checked edge color, so it reads as a target. */
+& .cn-file-upload-dropzone {
+  @apply border-(--frame-edge);
+}

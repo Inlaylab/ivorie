@@ -12,6 +12,19 @@
   /* Tracker: ok follows the accent, but this accent reads as a warning or an error, so ok stays green. */
   --mono-hero: var(--foreground);
   --mono-hero-foreground: var(--background);
+  /* Focus ring, field edge and track: 3:1 on page and card (contrast.test.ts). */
+  --mono-focus: var(--foreground);
+  --mono-edge: color-mix(in oklab, var(--foreground) 48%, transparent);
+  --mono-track: var(--mono-edge);
+}
+
+.dark & {
+  --mono-edge: color-mix(in oklab, white 44%, transparent);
+}
+
+& :where(*) {
+  --ring: var(--mono-focus);
+  --sidebar-ring: var(--mono-focus);
 }
 
 & .cn-card[data-emphasis='hero'] {
@@ -62,6 +75,30 @@
 
 & .cn-input-group-input {
   @apply bg-transparent shadow-none backdrop-blur-none inset-shadow-none dark:bg-transparent;
+}
+
+/* A hairline still has to read as a field or a control: 3:1. */
+& .cn-input,
+& .cn-textarea,
+& .cn-input-group,
+& .cn-select-trigger,
+& .cn-native-select,
+& .cn-input-otp-slot {
+  @apply border-(--mono-edge) dark:border-(--mono-edge);
+}
+
+& .cn-checkbox,
+& .cn-radio-group-item {
+  @apply data-unchecked:border-(--mono-edge) dark:data-unchecked:border-(--mono-edge);
+}
+
+& .cn-switch {
+  @apply data-unchecked:bg-(--mono-track) dark:data-unchecked:bg-(--mono-track);
+}
+
+& .cn-slider-track,
+& .cn-progress {
+  @apply bg-(--mono-track);
 }
 
 /* Selected text is inverted, like a terminal. */
@@ -263,4 +300,9 @@
 
 & .cn-bar-list-bar {
   @apply bg-foreground/10;
+}
+
+/* The drop zone's dashed edge in the checked edge color, so it reads as a target. */
+& .cn-file-upload-dropzone {
+  @apply border-(--mono-edge);
 }

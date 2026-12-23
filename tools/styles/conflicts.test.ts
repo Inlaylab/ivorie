@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { twMerge } from 'tailwind-merge';
-import { STYLES, UI } from './hooks.ts';
+import { UI, themePath } from './hooks.ts';
 
-const css = readFileSync(join(STYLES, 'theme-maia.css'), 'utf8');
+const css = readFileSync(themePath('maia'), 'utf8');
 const rules = new Map(
   [...css.matchAll(/\.(cn-[a-z0-9-]+) \{\s*@apply ([^;]+);/g)].map((m) => [m[1], m[2].split(/\s+/)]),
 );

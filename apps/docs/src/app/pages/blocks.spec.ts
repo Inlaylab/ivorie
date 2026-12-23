@@ -2,72 +2,107 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it } from 'vitest';
+import { BLOCKS } from '../../generated/blocks';
 import BlocksPage from './blocks';
 
 async function render(url = '/blocks') {
-  Object.defineProperty(document.defaultView!, 'matchMedia', {
-    configurable: true,
-    value: () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} }),
-  });
   TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'blocks', component: BlocksPage }])] });
   const harness = await RouterTestingHarness.create(url);
   await harness.fixture.whenStable();
   return { el: harness.routeNativeElement!, harness };
 }
 
-const titles = (el: HTMLElement) => [...el.querySelectorAll('docs-block-showcase h2')].map((h) => h.textContent!.trim());
+const titles = (el: HTMLElement) => [...el.querySelectorAll('[data-testid="block-title"]')].map((h) => h.textContent!.trim());
+const nav = (el: HTMLElement) => el.querySelector('nav[aria-label="Block categories"]')!;
+const current = (el: HTMLElement) => nav(el).querySelector('[aria-current="page"] [data-testid="name"]')!.textContent!.trim();
+
+async function search(el: HTMLElement, text: string, stable: () => Promise<unknown>) {
+  const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
+  await stable();
+}
 
 describe('BlocksPage', () => {
-  it('sits on the rails; each block opens with a divider and its preview in a square hairline frame', async () => {
-    const { el } = await render();
-    expect(el.querySelector('.docs-rail')).not.toBeNull();
-    expect(el.querySelector('h1')!.className).toContain('font-medium');
-    const showcases = [...el.querySelectorAll('docs-block-showcase')];
-    expect(showcases.length).toBeGreaterThan(0);
-    for (const s of showcases) {
-      expect(s.classList).toContain('docs-sec');
-      const frame = s.querySelector('[data-testid="preview-pane"]')!;
-      expect(frame.className).toContain('docs-pane');
-      expect(frame.className).not.toMatch(/rounded/);
-    }
-  });
-  it('opens on Featured: one block per kind', async () => {
+  it('shows every block as a thumbnail that opens its page', async () => {
     const { el } = await render();
     expect(el.querySelector('h1')!.textContent).toContain('Blocks');
-    expect(el.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('Featured');
-    expect(titles(el)).toEqual(['Login 01', 'Signup 01', 'Sidebar 01', 'Dashboard 01']);
+    expect(current(el)).toBe('All blocks');
+    expect(titles(el)).toEqual(BLOCKS.map((b) => b.title));
+    const first = el.querySelector('[data-testid="blocks-grid"] a')!;
+    expect(first.getAttribute('href')).toBe(`/blocks/${BLOCKS[0].name}`);
+    expect(first.querySelector('img')!.getAttribute('src')).toBe(`thumbs/block/${BLOCKS[0].name}-light.webp`);
+    // Pictures only: no live block and no frame in the gallery.
+    expect(el.querySelector('iframe')).toBeNull();
   });
 
-  it('a category tab filters the blocks and lives in the URL', async () => {
+  it('lists each category with its count, grouped by what you build', async () => {
+    const { el } = await render();
+    const categories = [...new Set(BLOCKS.map((b) => b.category))];
+    expect(nav(el).querySelectorAll('a').length).toBe(categories.length + 1);
+    for (const c of categories) {
+      const link = nav(el).querySelector(`a[href="/blocks?category=${c}"]`)!;
+      expect(link.querySelector('[data-testid="count"]')!.textContent!.trim(), c).toBe(String(BLOCKS.filter((b) => b.category === c).length));
+    }
+    const groups = [...nav(el).querySelectorAll('[role=group]')];
+    expect(groups.map((g) => g.querySelector('p')!.textContent!.trim())).toEqual(['Apps', 'Accounts', 'Websites']);
+  });
+
+  it('a category filters the grid and lives in the URL', async () => {
     const { el } = await render('/blocks?category=login');
-    expect(el.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('Login');
-    expect(titles(el)).toEqual(['Login 01', 'Login 02', 'Login 03', 'Login 04', 'Login 05']);
-    expect(el.querySelector('a[href="/blocks?category=sidebar"]')).not.toBeNull();
+    expect(current(el)).toBe('Login');
+    expect(titles(el)).toEqual(BLOCKS.filter((b) => b.category === 'login').map((b) => b.title));
   });
 
-  it('an unknown category gives Featured', async () => {
+  it('an unknown category gives all blocks', async () => {
     const { el } = await render('/blocks?category=nope');
-    expect(titles(el).length).toBe(4);
+    expect(titles(el).length).toBe(BLOCKS.length);
   });
 
-  it('each block has a toolbar: view, open, reload and its add command', async () => {
+  it('phones pick the category from a select', async () => {
     const { el, harness } = await render();
-    const first = el.querySelector('docs-block-showcase')!;
-    expect(first.querySelector('[data-testid="command"]')!.textContent!.trim()).toBe('npx ivorie@1.7 add login-01');
-    expect(first.querySelector('[data-testid="open"]')!.getAttribute('href')).toMatch(/^preview\/block\/login-01\?preset=ivp1_/);
-    expect(first.querySelector('[data-testid="reload"]')).not.toBeNull();
-    first.querySelector<HTMLInputElement>('input[name="login-01-view"][value="code"]')!.click();
+    const select = el.querySelector<HTMLSelectElement>('select')!;
+    expect(select.closest('.lg\\:hidden')).not.toBeNull();
+    select.value = 'pricing';
+    select.dispatchEvent(new Event('change'));
     await harness.fixture.whenStable();
-    await new Promise((r) => setTimeout(r, 50));
+    expect(titles(el)).toEqual(BLOCKS.filter((b) => b.category === 'pricing').map((b) => b.title));
+  });
+
+  it('searches titles, descriptions and tags', async () => {
+    const { el, harness } = await render();
+    const stable = () => harness.fixture.whenStable();
+    await search(el, 'LOGIN 01', stable);
+    expect(titles(el)).toContain('Login 01');
+    // A tag of login-01 that is not in its title.
+    await search(el, 'sign in', stable);
+    expect(titles(el)).toContain('Login 01');
+    expect(el.querySelector('[data-testid="result-count"]')!.textContent!.trim()).toBe(`${titles(el).length} blocks`);
+  });
+
+  it('a search with no match says so and can be cleared', async () => {
+    const { el, harness } = await render('/blocks?category=login');
+    await search(el, 'zzzz', () => harness.fixture.whenStable());
+    expect(titles(el)).toEqual([]);
+    const empty = el.querySelector('[data-testid="empty"]')!;
+    expect(empty.textContent).toContain('No block matches “zzzz” in Login.');
+    empty.querySelector('button')!.click();
     await harness.fixture.whenStable();
-    expect([...first.querySelectorAll('[data-testid="file"]')].map((f) => f.textContent!.trim())).toEqual([
-      'components/login-form.ts',
-      'login-01.ts',
-    ]);
+    expect(titles(el).length).toBeGreaterThan(0);
+    expect(el.querySelector<HTMLInputElement>('input[type="search"]')!.value).toBe('');
+  });
+
+  it('a search with no match in a category offers the same search in every block', async () => {
+    const { el, harness } = await render('/blocks?category=login');
+    await search(el, 'kanban', () => harness.fixture.whenStable());
+    expect(titles(el)).toEqual([]);
+    const all = el.querySelector<HTMLAnchorElement>('[data-testid="empty"] a[data-testid="search-all"]')!;
+    expect(all.getAttribute('href')).toBe('/blocks');
+    expect(all.textContent!.trim()).toBe('Search all blocks');
   });
 
   it('has no axe violations', async () => {
-    const { el } = await render();
+    const { el } = await render('/blocks?category=login');
     await expect(el).toHaveNoViolations();
   });
 });

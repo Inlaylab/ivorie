@@ -27,7 +27,7 @@ const RANGES: Record<string, { days: number; label: string }> = {
           <span class="@[540px]/card:hidden">{{ label() }}</span>
         </iv-card-description>
         <iv-card-action>
-          <iv-toggle-group
+          <iv-toggle-group [deselectable]="false"
             variant="outline"
             [value]="range()"
             (valueChange)="range.set($any($event))"
@@ -77,8 +77,8 @@ export class ChartTraffic {
   private readonly sidebar = inject(IvSidebarService)
 
   protected readonly config: IvChartConfig = {
-    organic: { label: 'Organic', color: 'var(--chart-1)' },
-    direct: { label: 'Direct', color: 'var(--chart-2)' },
+    organic: { label: 'Organic', color: 'var(--chart-series-1)' },
+    direct: { label: 'Direct', color: 'var(--chart-series-2)' },
   }
 
   /** The picked range. Starts at 30 days on phones; null (a toggle pressed again) means 90 days. */

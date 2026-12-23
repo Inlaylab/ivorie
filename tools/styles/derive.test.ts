@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { OWN, deriveStyle, parseOwn } from './derive.ts';
-import { STYLES, uiHooks, withAliasClasses } from './hooks.ts';
+import { STYLES, themePath, uiHooks } from './hooks.ts';
 import { parse } from './sync.ts';
 
 const base = `@layer components {
-  :is(.theme-nova, .style-nova) {
+  .theme-nova {
     /* MARK: Badge */
     .cn-badge {
       @apply h-5 rounded-4xl;
@@ -23,7 +23,7 @@ const base = `@layer components {
 const hooks = new Set(['cn-badge', 'cn-card', 'cn-button']);
 
 test('parse reads a generated style at indent 4', () => {
-  const rules = parse(readFileSync(join(STYLES, 'theme-nova.css'), 'utf8'), 4);
+  const rules = parse(readFileSync(themePath('nova'), 'utf8'), 4);
   assert.ok(rules.length > 50);
   for (const r of rules) assert.match(r.lines[0], /^ {2}\.cn-/);
 });
@@ -33,13 +33,14 @@ test('an own rule replaces the base rule, others stay', () => {
   assert.ok(css.includes('    /* MARK: Card */\n    .cn-card {\n      @apply bg-red-500;\n    }\n'));
   assert.ok(css.includes('      @apply h-5 rounded-4xl;'));
   assert.ok(!css.includes('rounded-xl border'));
-  assert.ok(css.includes('@layer components {\n  :is(.theme-glass, .style-glass) {\n'));
+  assert.ok(css.includes('@layer components {\n  .theme-glass {\n'));
   assert.ok(css.includes('    /* MARK: No rule in glass */\n    .cn-button {}\n'));
 });
 
 test('extras are copied into the scope', () => {
   const css = deriveStyle('glass', '/* @base nova */\n& {\n  --glass-alpha: 0.7;\n}\n', base, hooks);
-  assert.ok(css.includes('    /* MARK: Style extras */\n    & {\n      --glass-alpha: 0.7;\n    }\n'));
+  // After the main button rule that every theme gets first, so the theme's own rules still win.
+  assert.match(css, /\/\* MARK: Style extras \*\/\n    & \.cn-button-variant-default \{\n[^}]*\}\n\n    & \{\n      --glass-alpha: 0\.7;\n    \}\n/);
 });
 
 test('comments between blocks are dropped, multi-line too', () => {
@@ -67,9 +68,9 @@ test('every own style file is up to date', () => {
   for (const file of (existsSync(OWN) ? readdirSync(OWN) : []).filter((f) => f.endsWith('.css'))) {
     const name = file.slice(0, -4);
     const own = readFileSync(join(OWN, file), 'utf8').replaceAll('\r\n', '\n');
-    const baseCss = readFileSync(join(STYLES, `theme-${parseOwn(own).base}.css`), 'utf8').replaceAll('\r\n', '\n');
+    const baseCss = readFileSync(themePath(parseOwn(own).base), 'utf8').replaceAll('\r\n', '\n');
     const onDisk = readFileSync(join(STYLES, `theme-${name}.css`), 'utf8').replaceAll('\r\n', '\n');
-    assert.equal(onDisk, withAliasClasses(name, deriveStyle(name, own, baseCss, ui)), `run: node tools/styles/derive.ts ${name}`);
+    assert.equal(onDisk, deriveStyle(name, own, baseCss, ui), `run: node tools/styles/derive.ts ${name}`);
   }
 });
 
@@ -132,7 +133,9 @@ const LOOK_HOOKS = [
   // Data and small parts
   'table-head', 'table-row', 'badge', 'avatar', 'accordion-item', 'kbd', 'skeleton', 'field-separator-content',
 ];
-/** Styles that change little beyond nova (mono: flat hairlines, a caret); nova's rules fit them as they are. */
+/**
+ * Styles that change little beyond nova (mono: flat hairlines, a caret); nova's rules fit them as they are.
+ */
 const SHAPE_ONLY = ['mono'];
 
 test('every own style covers every look-bearing hook', () => {
@@ -158,12 +161,19 @@ test('own styles fill checkboxes and radios only under a state variant', () => {
   }
 });
 
-test("an own theme leaves out its base's Ivorie layer: it builds on pure shadcn", () => {
-  const base = readFileSync(join(STYLES, 'theme-nova.css'), 'utf8').replaceAll('\r\n', '\n');
-  const own = readFileSync(join(OWN, 'glass.css'), 'utf8').replaceAll('\r\n', '\n');
-  const marker = '    /* MARK: Style extras */';
-  const withLayer = base.includes(marker) ? base : base.replace('    /* MARK: No rule in nova */', `${marker}\n    .cn-badge {\n      @apply tracking-[9em];\n    }\n\n    /* MARK: No rule in nova */`);
-  assert.ok(!deriveStyle('glass', own, withLayer, uiHooks()).includes('tracking-[9em]'));
+// A toggle that turns its text light when on needs its fill on hover too, or the part's hover:bg-muted
+// utility wins over the theme layer and the text sits light on muted (nacre, bento, clay before 2.0.0).
+// It is important (!) because that utility sits in a later layer.
+test('own styles keep the chosen toggle fill on hover', () => {
+  for (const file of readdirSync(OWN).filter((f) => f.endsWith('.css'))) {
+    const own = readFileSync(join(OWN, file), 'utf8');
+    for (const [, selectors, body] of own.matchAll(/((?:[^{}]*\n)*?[^{}]*)\{([^{}]*)\}/g)) {
+      if (!/\.cn-toggle(-group-item)?(?![\w-])/.test(selectors)) continue;
+      for (const state of ['aria-pressed', 'data-[state=on]']) {
+        if (body.includes(`${state}:text-`)) assert.match(body, new RegExp(`${state.replace(/[[\]]/g, '\\$&')}:hover:bg-\\S+!`), `${file}: ${selectors.trim()} ${state}`);
+      }
+    }
+  }
 });
 
 test('slate chips sit raised on its pressed-in fields, not muted on muted', () => {

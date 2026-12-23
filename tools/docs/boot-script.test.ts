@@ -9,15 +9,15 @@ const html = readFileSync('apps/docs/src/index.html', 'utf8');
 const script = /<body[^>]*>[\s\S]*?<script>([\s\S]*?)<\/script>/.exec(html)![1];
 
 function run(storage: { getItem(key: string): string | null }, prefersDark = false) {
-  // index.html ships light markup: the script adds dark when the saved mode or the OS asks for it.
-  const classes = new Set<string>();
+  // index.html ships dark markup: the script takes dark off only for a saved "light", or "system" on a light OS.
+  const classes = new Set<string>(['dark']);
   const head: unknown[] = [];
   const document = {
     documentElement: {
       classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) },
       style: { colorScheme: '' },
     },
-    body: { className: 'style-maia' },
+    body: { className: 'theme-nacre' },
     head: { appendChild: (el: unknown) => head.push(el) },
     createElement: () => ({}),
   };
@@ -32,23 +32,26 @@ function run(storage: { getItem(key: string): string | null }, prefersDark = fal
   return { dark: classes.has('dark'), body: document.body.className, links: head.length };
 }
 
-test('no saved state: follows the OS', () => {
-  assert.deepEqual(run({ getItem: () => null }), { dark: false, body: 'style-maia', links: 0 });
-  assert.equal(run({ getItem: () => null }, true).dark, true);
+test('no saved state: dark, whatever the OS says', () => {
+  assert.deepEqual(run({ getItem: () => null }, false), { dark: true, body: 'theme-nacre', links: 0 });
 });
 
-test('saved dark adds dark on a light OS', () => {
+test('the markup is dark before the script runs', () => {
+  assert.match(html, /<html lang="en" class="dark" style="color-scheme: dark">/);
+});
+
+test('saved dark stays dark on a light OS', () => {
   assert.equal(run({ getItem: () => '{"mode":"dark"}' }, false).dark, true);
 });
 
-test('saved light removes dark; saved system follows the media query', () => {
+test('saved light stays light on a dark OS; saved system follows the media query', () => {
   assert.equal(run({ getItem: () => '{"mode":"light"}' }, true).dark, false);
   assert.equal(run({ getItem: () => '{"mode":"system"}' }, false).dark, false);
   assert.equal(run({ getItem: () => '{"mode":"system"}' }, true).dark, true);
 });
 
 test('corrupt JSON: defaults, no throw', () => {
-  assert.deepEqual(run({ getItem: () => '{bad' }), { dark: false, body: 'style-maia', links: 0 });
+  assert.deepEqual(run({ getItem: () => '{bad' }), { dark: true, body: 'theme-nacre', links: 0 });
 });
 
 test('getItem throws: defaults, no throw', () => {
@@ -57,7 +60,7 @@ test('getItem throws: defaults, no throw', () => {
       throw new Error('SecurityError');
     },
   });
-  assert.deepEqual(r, { dark: false, body: 'style-maia', links: 0 });
+  assert.deepEqual(r, { dark: true, body: 'theme-nacre', links: 0 });
 });
 
 test('localStorage getter throws: no throw', () => {
@@ -71,7 +74,7 @@ test('localStorage getter throws: no throw', () => {
   assert.deepEqual(classes, []);
 });
 
-test('saved dark mode applies; a saved style is ignored (the site is always maia)', () => {
+test('saved dark mode applies; a saved style is ignored (the site is always Nacre)', () => {
   const r = run({ getItem: () => JSON.stringify({ mode: 'dark', style: 'vega' }) });
-  assert.deepEqual(r, { dark: true, body: 'style-maia', links: 0 });
+  assert.deepEqual(r, { dark: true, body: 'theme-nacre', links: 0 });
 });

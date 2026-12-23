@@ -19,3 +19,8 @@ expect.extend({
     };
   },
 });
+
+// jsdom 31 throws NotFoundError from setPointerCapture unless a real pointer is down. Specs dispatch synthetic
+// pointer events with no such pointer, so capture is a no-op here; in a browser the pointer is always active.
+Element.prototype.setPointerCapture = () => {};
+Element.prototype.releasePointerCapture = () => {};

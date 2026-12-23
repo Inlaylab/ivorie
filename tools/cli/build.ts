@@ -42,6 +42,10 @@ copyFileSync('projects/cli/package.json', `${OUT}/package.json`);
 copyFileSync('projects/cli/README.md', `${OUT}/README.md`);
 copyFileSync('LICENSE', `${OUT}/LICENSE`);
 cpSync('projects/cli/schema', `${OUT}/schema`, { recursive: true });
+// `ivorie create` writes these; specs stay in the repo.
+for (const name of readdirSync('templates')) {
+  cpSync(`templates/${name}/src`, `${OUT}/templates/${name}/src`, { recursive: true, filter: (f) => !f.endsWith('.spec.ts') });
+}
 mkdirSync(`${OUT}/migrate`, { recursive: true });
 copyFileSync('tools/rename/rename-map.json', `${OUT}/migrate/rename-map.json`);
 if (process.platform !== 'win32') chmodSync(`${OUT}/index.js`, 0o755);

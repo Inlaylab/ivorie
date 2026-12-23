@@ -13,7 +13,7 @@ async function render(docs = false) {
 }
 
 describe('SiteHeader', () => {
-  it('the active section shows an accent mark, not a filled pill', async () => {
+  it('the open section reads as ink text, no fill and no dot; the others stay quiet', async () => {
     @Component({ template: '' })
     class Blank {}
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'blocks', component: Blank }])] });
@@ -23,24 +23,53 @@ describe('SiteHeader', () => {
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav[aria-label="Main"] a')];
     const blocks = links.find((a) => a.getAttribute('href') === '/blocks')!;
     expect(blocks.getAttribute('aria-current')).toBe('page');
-    expect(blocks.querySelector('[data-testid="nav-mark"]')).not.toBeNull();
-    expect(links.filter((a) => a.querySelector('[data-testid="nav-mark"]')).length).toBe(1);
-    expect(blocks.className).not.toMatch(/bg-foreground/);
+    expect(links.filter((a) => a.classList.contains('docs-chosen'))).toEqual([]);
+    expect(blocks.className).toContain('aria-[current=page]:text-foreground');
+    expect(blocks.className).toContain('aria-[current=page]:font-medium');
+    expect(blocks.querySelector('[data-testid="nav-mark"]')).toBeNull();
   });
 
-  it('shows Changelog at every width', async () => {
+  it('is the page banner, and GitHub waits for a wide screen so the links fit', async () => {
     const { el } = await render();
-    const changelog = el.querySelector('nav[aria-label="Main"] a[href="/changelog"]')!;
-    expect(changelog.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    expect(el.getAttribute('role')).toBe('banner');
+    const github = el.querySelector(':scope > div > a[aria-label="Ivorie on GitHub"]')!;
+    expect(github.className).toMatch(/hidden .*xl:inline-flex/);
   });
 
-  it('links Buy Me a Coffee in the bar and in the menu, from .github/funding.yml', async () => {
+  it('reads Docs, Components, Blocks, Templates, Playground, Agents', async () => {
     const { el } = await render();
-    const href = 'https://buymeacoffee.com/bhavikbhensajaliya';
-    const bar = el.querySelector<HTMLAnchorElement>(`:scope > div a[href="${href}"]`)!;
-    expect(bar.getAttribute('aria-label')).toBe('Buy me a coffee');
-    expect(bar.getAttribute('rel')).toBe('noreferrer');
-    expect(el.querySelector(`dialog#site-menu a[href="${href}"]`)!.textContent!.trim()).toBe('Buy me a coffee');
+    const links = [...el.querySelectorAll('nav[aria-label="Main"] a')];
+    expect(links.map((a) => a.textContent!.trim())).toEqual(['Docs', 'Components', 'Blocks', 'Templates', 'Playground', 'Agents']);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/docs/installation', '/docs/components', '/blocks', '/docs/templates', '/playground', '/docs/mcp']);
+  });
+
+  it('on the MCP page Agents is the active link, not Docs', async () => {
+    @Component({ template: '' })
+    class Blank {}
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'docs/mcp', component: Blank }])] });
+    await TestBed.inject(Router).navigateByUrl('/docs/mcp');
+    const fixture = TestBed.createComponent(SiteHeader);
+    fixture.componentRef.setInput('docs', true);
+    await fixture.whenStable();
+    const current = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav[aria-label="Main"] a[aria-current="page"]')];
+    expect(current.map((a) => a.getAttribute('href'))).toEqual(['/docs/mcp']);
+  });
+
+  it('search says what it does and shows its shortcut from md up', async () => {
+    const { el } = await render();
+    const search = el.querySelector<HTMLButtonElement>('button[aria-keyshortcuts]')!;
+    const label = search.querySelector('[data-testid="search-label"]')!;
+    expect(label.textContent!.trim()).toBe('Search docs');
+    // Read at every width, seen from md up. The visible text is the accessible name.
+    expect(label.className).toContain('max-md:sr-only');
+    expect(search.getAttribute('aria-label')).toBeNull();
+    const kbd = search.querySelector('kbd')!;
+    expect(kbd.textContent!.trim()).toBe('Ctrl K');
+  });
+
+  it('has no Buy Me a Coffee link: support lives in the footer and the close, not the header', async () => {
+    const { el } = await render();
+    expect(el.querySelector('a[href*="buymeacoffee"]')).toBeNull();
   });
 
   it('the menu is a native dialog: no overlay code in the first load', async () => {
@@ -73,13 +102,13 @@ describe('SiteHeader', () => {
     expect(dialog.open).toBe(false);
   });
 
-  it('the menu lists Docs, Components, Blocks, Playground, Changelog and GitHub', async () => {
+  it('the menu lists Docs, Components, Blocks, Playground, Agents, Changelog and GitHub', async () => {
     const { el, fixture } = await render();
     el.querySelector<HTMLButtonElement>('button[aria-label="Menu"]')!.click();
     await fixture.whenStable();
     const overlay = el.querySelector('dialog#site-menu')!;
     const hrefs = [...overlay.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    for (const href of ['/docs/installation', '/docs/components', '/blocks', '/playground', '/changelog', 'https://github.com/Inlaylab/ivorie']) {
+    for (const href of ['/docs/installation', '/docs/components', '/blocks', '/playground', '/docs/mcp', '/changelog', 'https://github.com/Inlaylab/ivorie']) {
       expect(hrefs, href).toContain(href);
     }
   });

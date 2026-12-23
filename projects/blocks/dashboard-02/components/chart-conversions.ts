@@ -40,8 +40,8 @@ export class ChartConversions {
   readonly data = input.required<Conversions[]>()
 
   protected readonly config: IvChartConfig = {
-    signups: { label: 'Sign-ups', color: 'var(--chart-1)' },
-    trials: { label: 'Trials', color: 'var(--chart-2)' },
+    signups: { label: 'Sign-ups', color: 'var(--chart-series-1)' },
+    trials: { label: 'Trials', color: 'var(--chart-series-2)' },
   }
   protected readonly trendingUp = lucideTrendingUp
   protected readonly short = (month: string) => month.slice(0, 3)

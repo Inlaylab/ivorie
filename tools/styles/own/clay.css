@@ -25,6 +25,10 @@
   --clay-tile-pane: color-mix(in oklab, var(--clay-tile) calc(var(--clay-pane-alpha) * 100%), transparent);
   --clay-rim: color-mix(in oklab, white min(100%, calc(70% * var(--iv-rim, 1))), transparent);
   --clay-shade: color-mix(in oklab, black min(100%, calc(5% * var(--iv-shadow, 1))), transparent);
+  /* Focus ring, field rim and track: 3:1 on page and tile (contrast.test.ts). */
+  --clay-focus: color-mix(in oklab, var(--primary) 12%, var(--foreground));
+  --clay-edge: color-mix(in oklab, var(--foreground) 48%, transparent);
+  --clay-track: var(--clay-edge);
   --clay-line: color-mix(in oklab, var(--foreground) 8%, transparent);
   --clay-tile-shadow: inset 0 0 0 1px var(--clay-line), inset 0 1px 0 var(--clay-rim), 0 1px 3px var(--clay-shade);
   --clay-chosen: var(--primary);
@@ -49,11 +53,15 @@
   --clay-float-shadow: color-mix(in oklab, black min(100%, calc(60% * var(--iv-shadow, 1))), transparent);
   --clay-rim: color-mix(in oklab, white min(100%, calc(6% * var(--iv-rim, 1))), transparent);
   --clay-shade: color-mix(in oklab, black min(100%, calc(30% * var(--iv-shadow, 1))), transparent);
+  --clay-focus: color-mix(in oklab, var(--primary) 50%, var(--foreground));
+  --clay-edge: color-mix(in oklab, white 44%, transparent);
 }
 
 /* Muted text sits on the toned page too: mixed a little darker. On every element, not the root,
    because the playground sets the base colors inline on the root. */
 & :where(*) {
+  --ring: var(--clay-focus);
+  --sidebar-ring: var(--clay-focus);
   --muted-foreground: color-mix(in oklab, var(--foreground) calc((1 - var(--iv-muted-keep, 1) * (1 - var(--clay-muted-mix))) * 100%), var(--background));
 }
 
@@ -126,13 +134,13 @@
   @apply bg-[color-mix(in_oklab,black_22%,transparent)] backdrop-blur-[2px];
 }
 
-/* Wells: fields and tracks are a darker tone, no border; focus brings a soft ring. */
+/* Wells: fields are a darker tone with a fine rim, no border; focus brings a full ring. */
 .cn-input,
 .cn-textarea,
 .cn-input-group,
 .cn-select-trigger,
 .cn-native-select {
-  @apply rounded-2xl border-transparent bg-(--clay-well) shadow-none focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring/25 dark:bg-(--clay-well) dark:hover:bg-(--clay-well-hover);
+  @apply rounded-2xl border-transparent bg-(--clay-well) shadow-none inset-ring-1 inset-ring-(--clay-edge) focus-visible:border-transparent focus-visible:ring-2 focus-visible:ring-ring dark:bg-(--clay-well) dark:hover:bg-(--clay-well-hover);
 }
 
 & .cn-input-group-input {
@@ -140,17 +148,17 @@
 }
 
 & .cn-input-group {
-  @apply has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/25;
+  @apply has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-ring;
 }
 
 & .cn-input-otp-slot {
-  @apply border-transparent bg-(--clay-well) first:rounded-l-2xl last:rounded-r-2xl data-[active=true]:ring-2 data-[active=true]:ring-ring/25 dark:bg-(--clay-well);
+  @apply border-transparent bg-(--clay-well) inset-ring-1 inset-ring-(--clay-edge) first:rounded-l-2xl last:rounded-r-2xl data-[active=true]:ring-2 data-[active=true]:ring-ring dark:bg-(--clay-well);
 }
 
 /* Unchecked only: data-checked is a :where() variant, so a plain fill here would cover nova's checked primary. */
 .cn-checkbox,
 .cn-radio-group-item {
-  @apply data-unchecked:border-transparent data-unchecked:bg-(--clay-well-hover) dark:data-unchecked:bg-(--clay-well-hover);
+  @apply data-unchecked:border-(--clay-edge) data-unchecked:bg-(--clay-well-hover) dark:data-unchecked:border-(--clay-edge) dark:data-unchecked:bg-(--clay-well-hover);
 }
 
 /* Buttons: tonal, pill-shaped (from maia); only the primary is filled with color. */
@@ -160,7 +168,7 @@
 }
 
 & .cn-button-variant-secondary {
-  @apply bg-clip-border bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] text-primary hover:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] dark:bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--primary)_26%,transparent)];
+  @apply bg-clip-border bg-[color-mix(in_oklab,var(--primary)_12%,transparent)] text-(--iv-accent-text) hover:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] aria-expanded:bg-[color-mix(in_oklab,var(--primary)_18%,transparent)] dark:bg-[color-mix(in_oklab,var(--primary)_20%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--primary)_26%,transparent)];
 }
 
 & .cn-button-variant-outline {
@@ -180,7 +188,7 @@
 }
 
 & .cn-switch {
-  @apply border-transparent data-unchecked:bg-(--clay-well-hover) dark:data-unchecked:bg-(--clay-well-hover);
+  @apply border-transparent data-unchecked:bg-(--clay-track) dark:data-unchecked:bg-(--clay-track);
 }
 
 & .cn-switch-thumb {
@@ -189,7 +197,7 @@
 
 & .cn-slider-track,
 & .cn-progress {
-  @apply bg-(--clay-well-hover);
+  @apply bg-(--clay-track);
 }
 
 & .cn-slider-range,
@@ -208,7 +216,7 @@
 
 /* The chosen item in a group is an accent pill. */
 & .cn-toggle-group-item {
-  @apply data-[state=on]:bg-(--clay-chosen) data-[state=on]:text-(--clay-chosen-foreground) data-[state=on]:hover:bg-(--clay-chosen);
+  @apply data-[state=on]:bg-(--clay-chosen) data-[state=on]:text-(--clay-chosen-foreground) data-[state=on]:hover:bg-(--clay-chosen)!;
 }
 
 /* Lists and menus: a tonal highlight, rounded like a tile. */
@@ -403,4 +411,9 @@
 
 & .cn-bar-list-bar {
   @apply rounded-lg bg-[color-mix(in_oklab,var(--primary)_16%,var(--clay-well-hover))];
+}
+
+/* The drop zone's dashed edge in the checked edge color, so it reads as a target. */
+& .cn-file-upload-dropzone {
+  @apply border-(--clay-edge);
 }

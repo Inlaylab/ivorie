@@ -40,8 +40,8 @@ export class ChartSeatChange {
 
   protected readonly config: IvChartConfig = {
     seats: { label: 'Net seats' },
-    gained: { label: 'Gained', color: 'var(--chart-1)' },
-    lost: { label: 'Lost', color: 'var(--chart-3)' },
+    gained: { label: 'Gained', color: 'var(--chart-series-1)' },
+    lost: { label: 'Lost', color: 'var(--chart-series-3)' },
   }
   protected readonly trendingUp = lucideTrendingUp
   /** Each bar takes the color of its sign. */

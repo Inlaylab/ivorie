@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { NgIcon } from '@ng-icons/core'
 import { lucideGalleryVerticalEnd } from '@ng-icons/lucide'
@@ -14,21 +15,21 @@ export interface SignupValue {
 /** Sign-up form. Your app handles `submitted` and `provider`, and sets `pending` and `error`. */
 @Component({
   selector: 'app-signup-05-form',
-  imports: [ReactiveFormsModule, IV_ALERT_IMPORTS, IvButton, IV_FIELD_IMPORTS, IV_INPUT_IMPORTS, NgIcon],
+  imports: [ReactiveFormsModule, IV_ALERT_IMPORTS, IvButton, IV_FIELD_IMPORTS, IV_INPUT_IMPORTS, NgIcon, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-6' },
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <iv-field-group>
         <div class="flex flex-col items-center gap-2 text-center">
-          <a href="#" class="flex flex-col items-center gap-2 font-medium">
+          <a routerLink="." class="flex flex-col items-center gap-2 font-medium">
             <span class="flex size-8 items-center justify-center rounded-md">
               <ng-icon [svg]="logo" size="24" />
             </span>
             <span class="sr-only">Acme Inc.</span>
           </a>
           <h1 class="text-xl font-bold">Welcome to Acme Inc.</h1>
-          <p ivFieldDescription>Already have an account? <a href="#">Sign in</a></p>
+          <p ivFieldDescription>Already have an account? <a routerLink=".">Sign in</a></p>
         </div>
             @if (error()) {
               <iv-alert variant="destructive">
@@ -56,7 +57,7 @@ export interface SignupValue {
             </iv-field>
       </iv-field-group>
     </form>
-    <p ivFieldDescription class="px-6 text-center">By clicking continue, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+    <p ivFieldDescription class="px-6 text-center">By clicking continue, you agree to our <a routerLink=".">Terms of Service</a> and <a routerLink=".">Privacy Policy</a>.</p>
   `,
 })
 export class SignupForm {

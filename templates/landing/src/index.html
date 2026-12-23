@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" class="dark" style="color-scheme: dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Acme</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Acme builds, runs and watches your services, with a preview environment for every pull request." />
+    <link rel="icon" href="data:," />
+    <script>
+      // The saved color mode, before the first paint. The site is dark unless a visitor picks another.
+      try {
+        const { mode } = JSON.parse(localStorage.getItem('iv-theme') || '{}');
+        if (mode === 'light' || (mode === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      } catch {}
+    </script>
+  </head>
+  <body class="theme-nacre">
+    <app-root></app-root>
+  </body>
+</html>

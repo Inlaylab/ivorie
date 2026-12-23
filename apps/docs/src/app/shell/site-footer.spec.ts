@@ -20,6 +20,11 @@ describe('SiteFooter', () => {
     for (const h of ['/docs/components', '/blocks', '/changelog', 'https://github.com/Inlaylab/ivorie']) expect(hrefs).toContain(h);
   });
 
+  it('a short site link is still a 44px wide target ("CLI")', async () => {
+    const el = await render();
+    for (const a of el.querySelectorAll('ul a')) expect(a.className).toContain('min-w-11');
+  });
+
   it('groups links in four labelled columns', async () => {
     const el = await render();
     const nav = el.querySelector('nav[aria-label="Footer"]')!;
@@ -33,6 +38,11 @@ describe('SiteFooter', () => {
       [COFFEE_URL],
     ]);
     for (const a of nav.querySelectorAll('a[href^="https"]')) expect(a.getAttribute('rel')).toBe('noreferrer');
+  });
+
+  it('calls the theme page Playground, like its route', async () => {
+    const link = (await render()).querySelector('a[href="/playground"]')!;
+    expect(link.textContent!.trim()).toBe('Playground');
   });
 
   it('has no axe violations', async () => {

@@ -11,13 +11,13 @@ import { TrustedHtmlPipe } from '../ui/trusted-html.pipe';
   host: { class: 'block' },
   template: `
     @if (files.value(); as list) {
-      <div class="docs-pane grid overflow-hidden rounded-2xl md:grid-cols-[14rem_minmax(0,1fr)]">
-        <nav aria-label="Files" class="flex flex-col gap-0.5 border-b p-2 md:border-r md:border-b-0">
+      <div class="docs-pane grid overflow-hidden md:grid-cols-[16rem_minmax(0,1fr)]">
+        <nav aria-label="Files" class="flex flex-col gap-0.5 p-2">
           @for (f of list; track f.path) {
             <button
               type="button"
               data-testid="file"
-              class="hover:bg-foreground/[0.05] aria-[current=true]:bg-foreground/[0.08] aria-[current=true]:text-foreground text-muted-foreground truncate rounded-md px-2.5 py-1.5 text-left font-mono text-xs"
+              class="hover:text-foreground aria-[current=true]:bg-(--docs-chosen) aria-[current=true]:text-(--docs-on-chosen) text-muted-foreground min-h-9 shrink-0 truncate rounded-(--docs-radius) px-3 text-left font-mono text-sm max-md:min-h-11"
               [attr.aria-current]="f.path === file().path"
               (click)="current.set(f.path)"
             >
@@ -28,7 +28,7 @@ import { TrustedHtmlPipe } from '../ui/trusted-html.pipe';
         @if (file(); as f) {
           <div class="relative min-w-0">
             <docs-copy-button class="absolute top-2 right-2 z-10" [text]="f.code" [label]="'Copy ' + f.path" />
-            <div class="overflow-auto text-[0.8125rem] [&_.shiki]:rounded-none [&_.shiki]:border-0 [&_pre]:p-4" [style.max-height]="maxHeight()" [innerHTML]="f.html | trustedHtml"></div>
+            <div class="overflow-auto [&_.shiki]:rounded-none" [style.max-height]="maxHeight()" [innerHTML]="f.html | trustedHtml"></div>
           </div>
         }
       </div>

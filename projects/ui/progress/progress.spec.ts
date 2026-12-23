@@ -35,8 +35,8 @@ describe('IvProgress', () => {
   })
 
   it.each([
-    [150, '100', 'complete', 'translateX(-0%)'],
-    [100, '100', 'complete', 'translateX(-0%)'],
+    [150, '100', 'complete', 'translateX(0%)'],
+    [100, '100', 'complete', 'translateX(0%)'],
     [-5, '0', 'loading', 'translateX(-100%)'],
   ])('clamps %s to %s', async (value, now, state, transform) => {
     const { bar, indicator } = await setup(value)
