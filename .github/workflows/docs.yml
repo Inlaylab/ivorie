@@ -1,8 +1,9 @@
 name: Docs
 
+# The Release workflow calls this after npm has the version, so the site never shows a release that npm lacks.
+# By hand for a docs fix: Actions -> Docs -> Run workflow.
 on:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
@@ -22,15 +23,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Project site lives under /<repo>/. Not `npm run docs:build`: it cannot forward --base-href to ng.
-      - run: node tools/docs/build.ts
-      - run: npx ng build docs --base-href /${{ github.event.repository.name }}/
-      - run: node tools/docs/postbuild.ts --verify
+      - run: npm run docs:build -- --verify
       # The templates' live demos, linked from the docs.
       - run: |
           mkdir -p dist/docs/browser/demo
           for name in ai-chat dashboard landing; do
-            npx ng build $name --base-href /${{ github.event.repository.name }}/demo/$name/
+            npx ng build $name --base-href /demo/$name/
             cp -r dist/$name/browser dist/docs/browser/demo/$name
           done
       - uses: actions/upload-pages-artifact@v5

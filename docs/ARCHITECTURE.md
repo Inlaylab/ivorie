@@ -6,32 +6,43 @@
 projects/ui/               npm "@inlaylab/ivorie" (built with ng-packagr)
   core/                    cn(), id generator, overlay helper, provideIvorie()
   button/ dialog/ ...      one folder = one entry point (@inlaylab/ivorie/button)
-  meter/ gauge/ stat/ ...  data parts: meter, gauge, stat, delta, tracker, bar-list, sparkline
   chart/                   SVG charts on d3-scale + d3-shape
   icons/<lib>/             component icons for tabler, phosphor, hugeicons, remix
   extras/select-picker/    a larger part made from others (dialog, table, checkbox, input)
-  styles/                  theme.css tokens and theme-<name>.css themes
-projects/blocks/           104 blocks for `ivorie add`: app screens, sign-in, chat and product site sections
+  styles/                  theme.css tokens, and theme-<name>.css themes (generated, committed)
+projects/blocks/           104 blocks for `ivorie add`; testing/ has their spec helpers
 projects/cli/              npm "ivorie" CLI
+  src/preset.ts            themes, presets and share codes
+  src/mcp.ts               the MCP server
+  src/agents.ts            the AGENTS.md section and the skill that init writes
 templates/                 ai-chat, dashboard and landing, for `ivorie create`
-apps/docs/                 docs and playground, SSR and prerender
-apps/docs/public/r/        generated registry JSON and docs Markdown, for the CLI and `ivorie mcp`
-apps/docs/public/llms.txt  generated, with docs/<page>.md: the docs as plain Markdown, for AI tools
+apps/docs/                 docs site and playground, SSR and prerender
+  content/                 the pages, in Markdown
+  src/app/demos/           the demos on the pages
+  src/generated/           built from content/ and demos/ (not in git)
+  public/                  r/, docs/, schema/ and llms.txt are generated (not in git)
+  public/thumbs/           pictures of blocks, demos and templates (generated, committed)
 apps/module-smoke/         NgModule test app
-tools/                     gates, docs build, registry, style sync and derive, smoke tests
+tools/                     Node scripts, run directly as TypeScript
+  check.ts                 every gate of `npm run check`
+  docs/                    docs build, plain Markdown, llms.txt, sitemap, thumbnails
+  registry/                registry JSON for the CLI and `ivorie mcp`
+  styles/                  sync of the shadcn bases, derive of our themes; own/ holds the theme sources
+  size/ smoke/ vr/         size budgets, browser smoke tests, screenshot comparison
+docs/                      project docs, listed in docs/README.md
+.github/workflows/         CI, Release, Docs
 ```
 
 ## Entry points
 
 - Each component has its own entry point: `import { IvButton } from '@inlaylab/ivorie/button'`. Apps ship only what they import.
 - `core` is shared. A component imports another component only through its entry point, never by relative path.
-- `@inlaylab/ivorie/chart`: SVG chart parts on `d3-scale` and `d3-shape`.
 - `@inlaylab/ivorie/icons/<lib>`: the icons that components use, drawn from another library. Switch with `provideIvIcons(COMPONENT_ICONS)`.
 
 ## Dependencies
 
 - `peerDependencies` (the app installs them): `@angular/core|common|forms|cdk >=22.0.0 <23.0.0`, `tailwindcss ^4.0.0`, `tw-animate-css ^1.0.0`. `@angular/aria` is optional, for `tree` and `toolbar`.
-- `dependencies` (shipped with the library): `class-variance-authority`, `clsx`, `tailwind-merge ^3`, `d3-scale`, `d3-shape`.
+- `dependencies` (shipped with the library): `class-variance-authority`, `clsx`, `tailwind-merge`, `d3-scale`, `d3-shape`.
 - `sideEffects: false`, except `styles/*.css`.
 - Version rules: [COMPAT.md](COMPAT.md).
 
@@ -89,4 +100,4 @@ A share code is `ivp1_` plus base64url JSON. It holds a whole look. The JSON kee
 
 ## Global config
 
-`provideIvorie({...})` (standalone apps) or `IvorieModule.forRoot({...})` (NgModule apps) sets defaults: button variant and size, dialog, toast position, sidebar cookie name.
+`provideIvorie({...})` (standalone apps) or `IvorieModule.forRoot({...})` (NgModule apps) sets app-wide defaults: `tooltipDelay` and `sidebarMobile`. Toasts have their own `provideIvToast({ position })`.

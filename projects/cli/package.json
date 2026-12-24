@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "mcpName": "io.github.Inlaylab/ivorie",
-  "homepage": "https://github.com/Inlaylab/ivorie#readme",
+  "homepage": "https://ivorie.inlaylab.dev/",
   "bugs": "https://github.com/Inlaylab/ivorie/issues",
   "keywords": [
     "angular",
@@ -13,7 +13,10 @@
     "shadcn",
     "components",
     "tailwindcss",
-    "scaffold"
+    "scaffold",
+    "mcp",
+    "ai",
+    "llms"
   ],
   "bin": {
     "ivorie": "index.js"

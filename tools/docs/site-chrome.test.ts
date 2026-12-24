@@ -63,7 +63,7 @@ const ratio = (a: string, b: string): number => {
 };
 
 test('DESIGN.md and styles.css name the same colors', () => {
-  const rows = readFileSync(new URL('../../DESIGN.md', import.meta.url), 'utf8').split('\n');
+  const rows = readFileSync(new URL('../../docs/DESIGN.md', import.meta.url), 'utf8').split('\n');
   for (const name of ['field', 'on-field', 'on-field-muted', 'brand', 'background', 'foreground', 'card', 'muted-foreground']) {
     const row = rows.find((l) => l.startsWith('| `--' + name + '` |'));
     assert.ok(row, 'DESIGN.md has no row for --' + name);

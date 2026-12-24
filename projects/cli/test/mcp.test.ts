@@ -25,7 +25,7 @@ before(() => {
 after(() => temps.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 const config = (over: Partial<ComponentsJson> = {}): ComponentsJson => ({
-  $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
+  $schema: 'https://ivorie.inlaylab.dev/schema/components.json',
   path: 'src/app/ui',
   prefix: 'iv',
   theme: 'slate',

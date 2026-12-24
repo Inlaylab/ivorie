@@ -25,11 +25,11 @@ The command needs the same [requirements](docs/installation#requirements) as the
 
 ## AI chat
 
-Threads, streaming answers, tool calls and a file panel. The [AI chat guide](docs/ai-chat-template) shows how to connect your model. [Open the demo](https://inlaylab.github.io/ivorie/view/template/ai-chat).
+Threads, streaming answers, tool calls and a file panel. The [AI chat guide](docs/ai-chat-template) shows how to connect your model. [Open the demo](https://ivorie.inlaylab.dev/view/template/ai-chat).
 
 ## Dashboard
 
-An overview with a chart, a customers table, a board, a calendar, an inbox and settings. <kbd>Ctrl</kbd> <kbd>K</kbd>, or <kbd>⌘</kbd> <kbd>K</kbd> on a Mac, opens the list of pages. [Open the demo](https://inlaylab.github.io/ivorie/view/template/dashboard).
+An overview with a chart, a customers table, a board, a calendar, an inbox and settings. <kbd>Ctrl</kbd> <kbd>K</kbd>, or <kbd>⌘</kbd> <kbd>K</kbd> on a Mac, opens the list of pages. [Open the demo](https://ivorie.inlaylab.dev/view/template/dashboard).
 
 - **Data:** `src/app/api.ts` holds all of it, in memory. Fill its signals from your API and send each change in its methods.
 - **Sign-in:** the pages are there, and the mock lets everyone in. Connect `signIn` to your server, then add a `canActivate` guard to the shell in `src/app/app.routes.ts`.
@@ -37,7 +37,7 @@ An overview with a chart, a customers table, a board, a calendar, an inbox and s
 
 ## Landing
 
-A home page, a blog, a changelog, legal pages, a contact form and a waitlist. Every page is prerendered. [Open the demo](https://inlaylab.github.io/ivorie/view/template/landing).
+A home page, a blog, a changelog, legal pages, a contact form and a waitlist. Every page is prerendered. [Open the demo](https://ivorie.inlaylab.dev/view/template/landing).
 
 - **Content:** posts and pages are Markdown in `src/content/`. `npm start` and `npm run build` read it. After an edit while the app runs, use `npm run content`.
 - **Forms:** they send to `src/app/site.ts`. The mock keeps nothing, so put your API calls there.

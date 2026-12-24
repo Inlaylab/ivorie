@@ -32,3 +32,12 @@ jobs:
       # Trusted Publishing: npm (>= 11.5, bundled with Node 24) signs in with GitHub OIDC. No token.
       - run: npm publish ./dist/ui --provenance --access public
       - run: npm publish ./dist/cli --provenance --access public
+
+  # The site goes live only after npm has the release.
+  docs:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml

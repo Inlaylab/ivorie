@@ -41,6 +41,8 @@ Both packages: `@inlaylab/ivorie` and `ivorie` 2.0.0. Per-package notes: `projec
 - Playground: a lock on each choice, so Shuffle changes only what is unlocked. It uses the whole window, and Focus (key F) leaves only the preview. Shuffle and Copy link sit on its bar.
 - Docs: the Home window has a bar of the eight themes and tours them once when it comes into view. The facts link to what they count. The site opens in dark mode and sets its headings and text in Aspekta.
 
+- Docs: the site is at [ivorie.inlaylab.dev](https://ivorie.inlaylab.dev/). Old links redirect. Every page has a canonical link and schema.org data, each docs page links its Markdown copy, and there is a `sitemap.xml` for search engines.
+
 ### Changed
 
 Run `npx ivorie@2.0 migrate` in a 1.x app. It makes most of these changes for you. The "Migrate to 2.0" page shows each one before and after.

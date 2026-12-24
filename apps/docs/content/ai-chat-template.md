@@ -7,7 +7,7 @@ order: 9
 
 The AI chat template is a complete app, not a single block. You get the source, so you can change any of it. It starts in Nacre, the default theme.
 
-[Try the live demo](https://inlaylab.github.io/ivorie/view/template/ai-chat). It answers from the mock stream.
+[Try the live demo](https://ivorie.inlaylab.dev/view/template/ai-chat). It answers from the mock stream.
 
 <img src="thumbs/template/ai-chat-light.webp" width="1280" height="800" alt="The AI chat app: a thread list, and an answer with its plan, a tool call and a file" />
 
