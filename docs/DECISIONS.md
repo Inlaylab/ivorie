@@ -14,7 +14,8 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 
 ## Versions
 
-- Build for the latest only: Angular 22 (`>=22.0.0 <23.0.0`), Tailwind `^4.0.0` (dev on 4.3), Vitest, zoneless. Raise the range per Angular major once CI is green. Details: [COMPAT.md](COMPAT.md). (since 2026-10-23)
+- Build for the latest only: Angular 22 (`>=22.0.0 <23.0.0`), Tailwind `^4.0.0` (dev on 4.3), Vitest, zoneless. Raise the range per Angular major. Details: [COMPAT.md](COMPAT.md). (since 2026-10-23)
+- Angular 23 is 3.0.0. The owner starts it when Angular 23 is out and the repo has 50 GitHub stars. Until then an app on Angular 23 cannot install Ivorie. It holds only Angular 23 and breaking changes; new features ship in 2.x. (since 2026-12-24)
 - Angular 22 is the minimum. Code, CLI (`MIN_ANGULAR`, cdk pin) and tests assume it. Support for 21 and 20 is parked. (since 2026-11-06)
 - Signals API only (`input()`, `model()`, `output()`), so there is no breaking change later. (since 2026-10-23)
 - No `@angular/animations`: it is deprecated. Animations are CSS from `tw-animate-css`. (since 2026-10-23)
@@ -38,7 +39,6 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - Carousel uses CSS scroll-snap, not embla: no dependency, native touch and wheel, plain SSR. No loop or autoplay. The gutter sits after each slide (`-mr-4` / `pr-4`), so a snapped slide shows in full. (since 2026-11-02, gutter 2026-12-11)
 - Data table is five standalone features (`ivFilter`, `ivSort`, `ivPagination`, `ivRowSelection`, `ivColumnVisibility`), rows in and rows out, with `manual` for server mode. `ivDataTable` is an optional bundle. (since 2026-11-05)
 - Charts are SVG parts on `d3-scale` + `d3-shape`, on the shadcn/Recharts model. The chart entry stays under 48 kB gzipped (about 47 kB today, with heatmap, scatter and funnel). A chart config `icon` is any Angular component, so the entry has no icon dependency. (since 2026-11-11)
-- AI parts, effects, typography and data parts all ship in 2.0.0. (since 2026-12-10)
 - Effects are opt-in parts. One small WebGL helper in `projects/ui/core/` serves the shader parts; no graphics dependency. The server renders a still frame, so a page works without WebGL. An effect entry is 3 kB gzipped or less; `background` may take 4.5 kB, because it holds eight drawings. (since 2026-12-13)
 - Code blocks ship no highlighter. `provideIvHighlighter(fn)` returns tokens, not HTML: Ivorie renders them as text, so a highlighter can't inject markup and no `bypassSecurityTrust` is needed. (since 2026-12-07)
 - `prompt-input` uses the AI SDKs' status names (`ready`, `submitted`, `streaming`, `error`), so an app passes its chat status straight through. It emits `{ text, files }` and clears itself; sending is the app's job. (since 2026-12-07)
@@ -109,15 +109,17 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - Content is markdown compiled at build time (marked + shiki). Its HTML is trusted because it is build output from repo files. (since 2026-10-28)
 - Demos are one-file default-export components. They feed the docs pages and the SSR route `/all`. (since 2026-10-28)
 - The site deploys as a static prerender. `/all` renders only on the Node server, for the SSR smoke. (since 2026-10-28)
-- The site's look is an editorial poster: one flat saffron field, black, white and space, dark first (light first until 2026-12-22). Component library sites are mostly black and white, blue, violet or green, so saffron is easy to recognize. The rules are in [DESIGN.md](../DESIGN.md). Its tokens are set on `.docs-shell` in `styles.css`, never in generated files. Preview pages, themed stages and doc demos keep the real theme. (since 2026-12-14)
+- The site's look is Night (see Themes), dark first. The rules are in [DESIGN.md](DESIGN.md). Its tokens are set on `.docs-shell` in `styles.css`, never in generated files. Preview pages, themed stages and doc demos keep the real theme. (since 2026-12-14)
 - The site has its own fonts: Aspekta for headings (700) and text (400, 700), one family (Syne and Manrope until 2026-12-22: Syne's wide shapes fought the plain product-hero look), Atkinson Hyperlegible Mono for code. Self-hosted from `@fontsource-variable`. Previews keep the Nacre theme's fonts; Geist stays only for theme previews. Clash Display and Satoshi were the first pick, but the ITF Free Font License forbids putting them in a public repository, so we use OFL fonts. (since 2026-12-18)
 - Site drawings are inline-SVG components in `apps/docs/src/app/ui/line-art/`: theme tokens only, a finished drawing under reduced motion. No icon or animation library. (since 2026-11-27)
 - The docs side nav and its page list load after the first paint (`@defer (hydrate on idle)` with incremental hydration). The server still renders them. This keeps the first load under budget. (since 2026-11-27)
 - The playground preview is a same-origin iframe (`/preview/:kind/:name`) with its own look. Look changes arrive by `postMessage`, dark mode by the `storage` event. (since 2026-11-04)
 - A block or a template opens in a tab of its own at `/view/:kind/:name`: one bar with the theme choices, then the screen in a frame, so the bar covers nothing. A template demo is a separate build on the same origin and knows nothing of the site. The site puts the theme on its `<body>`, so the template people copy has no demo code. (since 2026-12-14)
-- Copied commands pin the CLI minor (`npx ivorie@2.0`), or the exact version for a prerelease. The site deploys on every push to `main`, which can come before the npm release. (since 2026-11-26)
+- Copied commands pin the CLI minor (`npx ivorie@2.0`), or the exact version for a prerelease. A copied command then runs the version its page describes. (since 2026-11-26)
+- The Release workflow deploys the site after npm publish, not a push to `main`, so a visitor never reads about a version that npm lacks. A docs fix deploys by hand with the Docs workflow. (since 2026-12-24)
+- The site is at `ivorie.inlaylab.dev`, on GitHub Pages, with Cloudflare for DNS only. GitHub redirects the old `inlaylab.github.io/ivorie` links, so search engines keep one site. (since 2026-12-24)
 - `styles.pack.css` is generated from `styles.css`, so the pack smoke builds the real site. (since 2026-11-26)
-- Home motion is made of Ivorie's own parts: the hero window tours the eight themes once, a new theme sweeps in, the border beam marks the picked one, and the counts roll up. The site then shows what the library does, and one still moment read as quiet next to other libraries. Each plays once or answers a person, stops off screen, and shows finished under reduced motion. Gradient text, glow and fade-up entrances stay banned. Drawings that mean nothing are gone from Home. The hero follows the product heroes it is set beside: the dark field in both modes, link chips over a two-tone headline ("Angular" light blue, the middle quiet, the end bright), the facts at its foot, and the live window on the right. (since 2026-12-22)
+- Home motion is made of Ivorie's own parts: the hero window tours the eight themes once, a new theme sweeps in, the border beam marks the picked one, and the counts roll up. The site then shows what the library does, and one still moment read as quiet next to other libraries. Each plays once or answers a person, stops off screen, and shows finished under reduced motion. Gradient text, glow and fade-up entrances stay banned. Drawings that mean nothing are gone from Home. The headline has two tones: "Angular" in the accent, the middle quiet. (since 2026-12-22)
 
 ## Testing
 
@@ -140,7 +142,7 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 - Changesets bumps both packages and writes the CHANGELOGs. It finds them through `lerna.json`; npm workspaces would link `@inlaylab/ivorie` to the source and break `smoke:pack`. (since 2026-11-02)
 - Releases follow user benefit: features first, small releases sooner. The owner can override the semver rule (1.5.1 shipped two themes in a patch). (since 2026-11-03)
 - Each release gets one fresh review of the whole change before it ships. A fix that changes what users see goes in before the release. (since 2026-11-20)
-- 2.0.0 ships the finished 1.8 work, the data, effects, marketing and template work, and every breaking change, on Angular 22. `ivorie migrate` moves an app in one run. Angular 23 becomes 3.0.0. (since 2026-12-10)
+- 2.0.0 ships the finished 1.8 work, the data, effects, marketing and template work, and every breaking change, on Angular 22. `ivorie migrate` moves an app in one run. (since 2026-12-10)
 - No prereleases on npm. `npm run smoke:pack` and a fresh `ng new` app installed from the packed tarball test each release before publish. (since 2026-12-07)
 - After 2.0.0, 1.7.x fixes ship from `release/1.x` (made from `v1.7.0`) for three months. (since 2026-12-10)
 - Dependabot, not Renovate: it is built into GitHub. Angular majors are ignored there and done with `ng update`. (since 2026-10-28)

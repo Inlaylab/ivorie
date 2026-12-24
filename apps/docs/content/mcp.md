@@ -90,7 +90,7 @@ On Windows, if the tool cannot start `npx`, use the command `cmd` with the argum
 
 This app uses Ivorie: Angular components copied into `src/app/ui`. `components.json` holds the path, selector prefix, theme and icon library.
 
-- Before you write UI by hand, look for a component. List: `npx ivorie list`, https://inlaylab.github.io/ivorie/llms.txt, or the MCP server (`npx -y ivorie@latest mcp`).
+- Before you write UI by hand, look for a component. List: `npx ivorie list`, https://ivorie.inlaylab.dev/llms.txt, or the MCP server (`npx -y ivorie@latest mcp`).
 - Add one with `npx ivorie add <name>`. Read its docs first, and do not guess selectors or inputs.
 - Import from the copy: `src/app/ui/<name>/public-api`, as a relative path.
 - Many parts are directives on native elements: `<button ivButton>`, not `<iv-button>`. Components with several parts export an array, for example `IV_CARD_IMPORTS`.
@@ -123,7 +123,7 @@ Components are copied into `src/app/ui`. `components.json` holds the path, selec
 
 ## Add a part
 
-1. Find it: `npx ivorie list` (`--type block --category ai`), https://inlaylab.github.io/ivorie/llms.txt, or the `list_components` tool of `npx -y ivorie@latest mcp`.
+1. Find it: `npx ivorie list` (`--type block --category ai`), https://ivorie.inlaylab.dev/llms.txt, or the `list_components` tool of `npx -y ivorie@latest mcp`.
 2. Read its docs. Do not guess selectors or inputs.
 3. `npx ivorie add <name>`. Blocks are whole screens (`login-01`, `dashboard-01`, `chat-02`): add one before you build a page by hand.
 4. Import from `src/app/ui/<name>/public-api`, as a relative path.
@@ -144,4 +144,4 @@ Components are copied into `src/app/ui`. `components.json` holds the path, selec
 
 ## llms.txt
 
-[llms.txt](https://inlaylab.github.io/ivorie/llms.txt) lists every page. Each page is also plain Markdown at `docs/<page>.md`, with its demo code, for example [button.md](https://inlaylab.github.io/ivorie/docs/button.md). [llms-full.txt](https://inlaylab.github.io/ivorie/llms-full.txt) holds every page in one file, for a tool that reads one URL. It is large (about 1 MB), so prefer the page you need.
+[llms.txt](https://ivorie.inlaylab.dev/llms.txt) lists every page. Each page is also plain Markdown at `docs/<page>.md`, with its demo code, for example [button.md](https://ivorie.inlaylab.dev/docs/button.md). [llms-full.txt](https://ivorie.inlaylab.dev/llms-full.txt) holds every page in one file, for a tool that reads one URL. It is large (about 1 MB), so prefer the page you need.

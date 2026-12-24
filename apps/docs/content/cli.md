@@ -201,5 +201,5 @@ Coming from 1.x? `npx ivorie migrate` moves the old names. See [Migrate to 2.0](
 The CLI ships its registry. A hosted copy lives on this site at `/r/`:
 
 ```bash
-npx ivorie add badge --registry https://inlaylab.github.io/ivorie/r
+npx ivorie add badge --registry https://ivorie.inlaylab.dev/r
 ```

@@ -29,14 +29,14 @@ test('changelogRss: one item per release, newest first, absolute links to its an
       { version: '1.1.0', date: '2026-11-02', title: 'Tabs & menus', sections: [{ label: 'New', html: '<ul><li>One</li></ul>' }] },
       { version: '1.0.0', date: '2026-10-29', title: 'First release', sections: [{ label: 'Fixes', html: '<p>]]> safe</p>' }] },
     ],
-    'https://inlaylab.github.io/ivorie/',
+    'https://ivorie.inlaylab.dev/',
   );
   assert.match(xml, /^<\?xml version="1\.0" encoding="utf-8"\?>\n<rss version="2\.0"/);
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
   assert.equal(items.length, 2);
   assert.match(items[0], /<title>1\.1\.0 — Tabs &amp; menus<\/title>/);
-  assert.match(items[0], /<link>https:\/\/inlaylab\.github\.io\/ivorie\/changelog\/#v1-1-0<\/link>/);
-  assert.match(items[0], /<guid isPermaLink="true">https:\/\/inlaylab\.github\.io\/ivorie\/changelog\/#v1-1-0<\/guid>/);
+  assert.match(items[0], /<link>https:\/\/ivorie\.inlaylab\.dev\/changelog\/#v1-1-0<\/link>/);
+  assert.match(items[0], /<guid isPermaLink="true">https:\/\/ivorie\.inlaylab\.dev\/changelog\/#v1-1-0<\/guid>/);
   assert.match(items[0], /<pubDate>Mon, 02 Nov 2026 00:00:00 GMT<\/pubDate>/);
   assert.match(items[0], /<description>&lt;h3&gt;New&lt;\/h3&gt;&lt;ul&gt;&lt;li&gt;One/);
   assert.match(items[1], /\]\]&gt; safe/);

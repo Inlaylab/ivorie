@@ -30,7 +30,7 @@ export interface ComponentsJson {
 }
 
 export const CONFIG_FILE = 'components.json';
-export const SCHEMA_URL = 'https://inlaylab.github.io/ivorie/schema/components.json';
+export const SCHEMA_URL = 'https://ivorie.inlaylab.dev/schema/components.json';
 const PREFIX = /^[a-z][a-z0-9]*$/;
 
 export function readConfig(root: string): ComponentsJson {

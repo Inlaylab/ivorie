@@ -1,55 +1,76 @@
-# Deploy
+# Release and deploy
 
-How the docs site is hosted and how both packages reach npm.
+How both packages reach npm, and how the docs site reaches https://ivorie.inlaylab.dev.
 
-## Docs: static host (default)
+A merge to `main` runs CI only. The **Release** workflow publishes to npm, then deploys the site, so the site never shows a version that npm does not have.
 
-1. Build: `npm run docs:build`.
-   - For a site under a sub-path (a GitHub Pages project site), run the steps by hand. `npm run docs:build -- <args>` passes the args to `postbuild.ts`, not to `ng`:
-     `node tools/docs/build.ts && npx ng build docs --base-href /<repo>/ && node tools/docs/postbuild.ts`
-2. Check: `node tools/docs/postbuild.ts --verify`.
-3. Upload `dist/docs/browser` to any static host. Unknown paths get `404.html`. The links in `llms.txt` and `docs/<page>.md`, and the share image in `apps/docs/src/index.html`, hold the full address: change `SITE` in `tools/docs/plain.ts` and that image when the domain changes.
+## Release a version
 
-## Docs: GitHub Pages (live)
+Publishing is public and cannot be undone. Ask before every publish. There are no prereleases: every publish goes to `latest`.
 
-`.github/workflows/docs.yml` builds with `--base-href /ivorie/` and deploys on every push to `main`. The site can go live before npm has the release; copied commands pin the CLI minor (for example `npx ivorie@2.0`). A command for a minor that npm does not have yet fails, so merge and publish on the same day.
-- One-time: repo Settings → Pages → Source = **GitHub Actions**.
-- URL: `https://inlaylab.github.io/ivorie/`.
-- Custom domain later: add it in Settings → Pages, add a CNAME DNS record, change `--base-href` to `/`.
+1. Run the [checks](#check-before-the-pr) on the release branch.
+2. `npx changeset version` bumps both packages to one version. Set the release date in [CHANGELOG.md](../CHANGELOG.md).
+3. Merge the release PR. Wait for green CI on `main`: it also runs `smoke:cli` in fresh apps on Linux.
+4. GitHub → Actions → **Release** → Run workflow on `main`. It runs `npm run check`, publishes `./dist/ui` and `./dist/cli` with provenance, then runs the Docs workflow.
+5. Check `npm view @inlaylab/ivorie version`, `npm view ivorie version`, and the version on the [changelog page](https://ivorie.inlaylab.dev/changelog/).
+6. Tag `vX.Y.Z` on `main` and push the tag.
+7. GitHub → Releases → Draft a new release from the tag. Paste the notes and attach the release image.
 
-`/all` is server-only: the SSR smoke test uses it, and a static host does not serve it.
+Fixes for 1.7.x publish from `release/1.x`, for three months after 2.0.0.
 
-## Docs: Node host (optional)
+### Check before the PR
 
-```bash
-PORT=4000 NG_ALLOWED_HOSTS=docs.example.com node dist/docs/server/server.mjs
-```
-- Angular SSR rejects requests whose `Host` is not allowed (HTTP 400).
-- `angular.json` allows only `localhost` (`security.allowedHosts`).
-- Add your domain with `NG_ALLOWED_HOSTS` (comma-separated) or in `security.allowedHosts`.
+These are the commands CI runs.
 
-## npm: publish
+| CI job | Local command | Needs |
+|---|---|---|
+| CI / check | `npm run check` | Chrome |
+| CI / pack | `npm run smoke:pack` | Chrome |
+| CI / cli-e2e (`main` only) | `npm run smoke:cli` | Network |
+| Docs / build | `npm run docs:build -- --verify`, then `npx ng build <template> --base-href /demo/<template>/` for each template | |
 
-Publishing is public and cannot be undone. Ask before every publish.
-
-No prereleases: every publish goes to `latest`. Before it, test the release with `npm run smoke:pack` and a fresh `ng new` app that installs the packed tarballs. Merge the release PR on the day you publish, so the site (deployed from `main`) and npm match. After 2.0.0, 1.x fixes publish from `release/1.x`.
-
-### Release workflow (default)
-
-1. Versions: `npx changeset version`. Both packages share one version.
-2. Merge to `main`. CI green.
-3. GitHub → Actions → **Release** → Run workflow on `main`. It runs `npm run check`, then publishes `./dist/ui` and `./dist/cli` with provenance.
-4. Tag `vX.Y.Z` on `main` and push the tag.
-5. GitHub → Releases → Draft a new release from the tag. Paste the notes and attach the release image.
+Only GitHub can run the npm sign-in, the publish, the Pages deploy, and each job on Linux.
 
 ### Trusted Publisher (once per package)
 
 npmjs.com → package → Settings → Trusted Publisher → GitHub Actions: repo `Inlaylab/ivorie`, workflow `release.yml`. Done for both packages. `release.yml` signs in with OIDC and uses no token.
 
-### Manual fallback
+### If something fails
 
-`npm run publish:all` runs `npm run check`, then publishes both packages from your machine. It asks for your 2FA code. No provenance.
+- **Only one package published:** never publish the same version twice. Publish the missing one from the repo root: `npm publish ./dist/cli --access public` (or `./dist/ui`).
+- **npm has the version, but the site did not deploy:** run the Docs workflow by hand on `main`.
+- **The workflow cannot publish:** `npm run publish:all` runs `npm run check`, then publishes both packages from your machine. It asks for your 2FA code. No provenance.
 
-### If only one package published
+## Docs site
 
-Never publish the same version twice. Publish only the missing one, from the repo root: `npm publish ./dist/cli --access public` (or `./dist/ui`).
+GitHub Pages serves the static build. To deploy a docs fix between releases: GitHub → Actions → **Docs** → Run workflow on `main`. This puts everything on `main` live, so do it only when `main` has no unreleased features. Copied commands pin the CLI minor (for example `npx ivorie@2.0`), and a minor that npm does not have fails.
+
+`npm run docs:build` writes the site to `dist/docs/browser`. After the Angular build, `tools/docs/postbuild.ts` adds:
+
+- `404.html` for unknown paths.
+- A canonical link on every page, `sitemap.xml`, `robots.txt`, schema.org data and a link to each docs page's Markdown copy. Previews and template demos are left out. Details: [DISCOVERY](DISCOVERY.md).
+- The title and text of a shared link.
+
+With `--verify` it also checks that every page is there. `/all` is server-only: the SSR smoke uses it, and a static host does not serve it.
+
+### Domain
+
+| Service | Job | Setting |
+|---|---|---|
+| Hostinger | Registers `inlaylab.dev` | Name servers point to Cloudflare |
+| Cloudflare | DNS | `CNAME`, name `ivorie`, target `inlaylab.github.io`, **DNS only** |
+| GitHub Pages | Hosts the site and its certificate | Settings → Pages: source GitHub Actions, custom domain `ivorie.inlaylab.dev`, Enforce HTTPS |
+
+- Keep the Cloudflare proxy off. With it on, GitHub may fail to issue or renew the certificate.
+- `inlaylab.github.io/ivorie` redirects to the domain, so old links work. Packages up to 1.7.0 link there.
+- Search engines: the sitemap is `https://ivorie.inlaylab.dev/sitemap.xml`. Submit it once in [Google Search Console](https://search.google.com/search-console) and Bing Webmaster Tools. Steps: [DISCOVERY](DISCOVERY.md).
+
+To move to another domain, search the repo for `ivorie.inlaylab.dev`. The address is in `SITE` (`tools/docs/plain.ts` and `apps/docs/src/app/app.routes.ts`), the share image in `apps/docs/src/index.html`, `SCHEMA_URL` and the `AGENTS.md` text in `projects/cli/src/`, the schema, the READMEs and the docs pages. Published packages keep the address they were built with, so keep the old domain redirecting.
+
+### Node host (optional)
+
+```bash
+PORT=4000 NG_ALLOWED_HOSTS=docs.example.com node dist/docs/server/server.mjs
+```
+
+Angular SSR answers HTTP 400 when the `Host` is not allowed. `angular.json` allows only `localhost` (`security.allowedHosts`). Add your domain there or in `NG_ALLOWED_HOSTS` (comma-separated).

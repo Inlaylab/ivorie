@@ -52,7 +52,10 @@ function markHtml(html: string, q: string): string {
 
 /** What comes after the latest release. Keep in step with ROADMAP.md. */
 const NEXT = [
-  { version: '3.0.0', title: 'Angular 23', status: 'Planned' },
+  { version: '2.1.0', title: 'Try it in one click', status: 'Next: StackBlitz demos, a picker for ivorie add' },
+  { version: '2.2.0', title: 'Any language', status: 'After 2.1.0: translated labels, carousel controls' },
+  { version: '2.3.0', title: 'Tests and registries', status: 'After 2.2.0: test harnesses, other registries' },
+  { version: '3.0.0', title: 'Angular 23', status: 'Starts once Angular 23 is out and the repo has 50 GitHub stars' },
 ];
 
 /** The changelog: every release from CHANGELOG.md, newest first, with a list of versions on the left. */

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { SCHEMA_URL, readConfig, validateConfig, type ComponentsJson } from '../src/config.ts';
 
 const valid: ComponentsJson = {
-  $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
+  $schema: 'https://ivorie.inlaylab.dev/schema/components.json',
   path: 'src/app/ui',
   prefix: 'iv',
   theme: 'maia',
@@ -50,6 +50,6 @@ test('"preset" (the saved look with its dials) must be a string when present', (
 });
 
 test('the schema URL is the one the docs site serves', () => {
-  assert.equal(SCHEMA_URL, 'https://inlaylab.github.io/ivorie/schema/components.json');
+  assert.equal(SCHEMA_URL, 'https://ivorie.inlaylab.dev/schema/components.json');
   assert.equal(JSON.parse(readFileSync('projects/cli/schema/components.schema.json', 'utf8')).$id, SCHEMA_URL);
 });

@@ -273,10 +273,10 @@ describe('ChangelogPage', () => {
     expect(el.querySelector('a[href="changelog.xml"]')!.textContent).toContain('RSS');
   });
 
-  it('shows what is next: 3.0.0', async () => {
+  it('shows what is next: 2.1.0, 2.2.0, 2.3.0, then 3.0.0', async () => {
     const el = await render();
     const next = [...el.querySelectorAll('[data-testid="next"] [data-version]')].map((n) => n.getAttribute('data-version'));
-    expect(next).toEqual(['3.0.0']);
+    expect(next).toEqual(['2.1.0', '2.2.0', '2.3.0', '3.0.0']);
   });
 
   it('/roadmap still works: it redirects to /changelog', () => {

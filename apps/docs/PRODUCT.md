@@ -22,17 +22,17 @@ The site explains what Ivorie is, proves it with live components, and gets a dev
 - shadcn/ui's classes, variants and behaviour, ported to signals and zoneless Angular 22.
 - Two ways in: the npm package for updates, or the CLI copies the source into the app.
 - Finished themes, tuned by accent, font, radius and dials. The component code is the same in every theme.
-- Ready blocks (login, sign up, sidebar, dashboard, stats, usage, status), added with one command.
+- Ready blocks (app screens, sign-in, AI chat, product site sections) and three app templates, added with one command.
 
 ## Operating Context
 
-Developers read the site beside their editor. They copy commands and code, try themes in the playground, and share looks by `?preset=` code. The site is prerendered (SSR) and deployed to GitHub Pages.
+Developers read the site beside their editor. They copy commands and code, try themes in the playground, and share looks by `?preset=` code. The site is prerendered (SSR) and served by GitHub Pages at https://ivorie.inlaylab.dev.
 
 ## Capabilities and Constraints
 
 - Angular 22, Tailwind 4.3, zoneless, signals. Docs pages are Markdown in `apps/docs/content/`.
 - Routes, prerendered pages and share codes (`ivp1_`) must keep working.
-- The site look is its own skin; its rules are in [DESIGN.md](../../DESIGN.md). Shipped themes (`projects/ui/styles/theme-*.css`) show only inside previews; they change only in 2.0.
+- The site look is its own skin; its rules are in [DESIGN.md](../../docs/DESIGN.md). Shipped themes (`projects/ui/styles/theme-*.css`) show only inside previews.
 - Fonts are self-hosted; checks run offline.
 
 ## Brand Commitments

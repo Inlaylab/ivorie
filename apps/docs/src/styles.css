@@ -741,63 +741,6 @@ body:has(.docs-shell):is(.dark *) {
   border-radius: var(--docs-radius) var(--docs-radius) 0 0;
   overflow: clip;
 }
-/* The bar of a live window: black in light and dark (.docs-ink.dark on it), holding every control of the window,
-   so the window and its controls read as one object. The screen under it keeps square corners. */
-.docs-window-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--docs-window);
-  margin-inline: auto;
-  padding: 0.5rem;
-  border-radius: var(--docs-radius) var(--docs-radius) 0 0;
-  .docs-window > & {
-    max-width: none;
-    border-radius: 0;
-  }
-  /* The groups need no track; the picked item is the accent. */
-  --docs-chosen: var(--docs-accent);
-  --docs-on-chosen: var(--docs-on-accent);
-  & .docs-seg {
-    background: transparent;
-  }
-}
-.docs-window-bar ~ * .docs-window {
-  border-radius: 0;
-}
-/* A choice set as headline type: radios in labels. The chosen name takes the accent, the others are quiet. */
-.docs-names {
-  display: flex;
-  gap: 0.5rem;
-  /* The names line up with the text above them, not their own padding. */
-  margin-inline-start: -0.75rem;
-  & > label {
-    position: relative;
-    padding: 0.375rem 0.75rem;
-    border-radius: var(--docs-radius);
-    color: var(--docs-quiet);
-    font: 700 2rem/1 var(--font-display);
-    cursor: pointer;
-    transition: color var(--docs-dur) var(--docs-ease), background-color var(--docs-dur) var(--docs-ease);
-    @media (width >= 40rem) {
-      font-size: 3rem;
-    }
-  }
-  & > label:hover {
-    color: var(--foreground);
-  }
-  & > label:has(:checked) {
-    background: var(--docs-chosen);
-    color: var(--docs-on-chosen);
-  }
-  & > label:has(:focus-visible) {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-}
 /* Text on the right, a live screen on the left, both inside the page frame. Phones: the text first, then the screen edge to edge. */
 .docs-bleed-start {
   --edge: max(var(--docs-gutter), calc((100% - var(--docs-width)) / 2 + var(--docs-gutter)));
@@ -1028,33 +971,24 @@ fieldset:disabled .docs-seg > * {
   mask: var(--docs-drawing, linear-gradient(transparent, transparent)) center / max(100%, 120rem) auto;
   content: '';
 }
-.theme-glass,
-[data-drawing='curves'] {
+.theme-glass {
   --docs-drawing: url('./backdrops/curves.webp');
 }
 .theme-clay {
   --docs-drawing: url('./backdrops/halftone.webp');
 }
-.theme-bento,
-[data-drawing='dots'] {
+.theme-bento {
   --docs-drawing: url('./backdrops/dots.webp');
 }
 .theme-tint {
   --docs-drawing: url('./backdrops/points.webp');
 }
-.theme-mono,
-[data-drawing='pixels'] {
+.theme-mono {
   --docs-drawing: url('./backdrops/pixels.webp');
 }
-/* Home's line drawings (tools/docs/grounds.ts), one per section, chosen for what it shows. */
-[data-drawing='grid'] { --docs-drawing: url('./backdrops/grid.svg'); }
-[data-drawing='parts'] { --docs-drawing: url('./backdrops/parts.svg'); }
-/* On the black field the bar is a step lighter, and a hairline keeps the window's edge where the screen is dark. */
-.docs-field :is(.docs-window-bar, .docs-window) {
+/* On the black field a hairline keeps the window's edge where the screen is dark. */
+.docs-field .docs-window {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
-}
-.docs-field .docs-window-bar {
-  --background: #111113;
 }
 /* Nacre is flat: no color behind it either. */
 .theme-nacre .docs-backdrop {

@@ -41,7 +41,7 @@ describe('DocPage', () => {
     for (const a of links.slice(1)) {
       const url = new URL(a.href);
       expect([...url.searchParams.keys()]).toEqual(['q']);
-      expect(url.searchParams.get('q')).toBe('Read https://inlaylab.github.io/ivorie/docs/tabs.md so I can ask questions about it.');
+      expect(url.searchParams.get('q')).toBe('Read https://ivorie.inlaylab.dev/docs/tabs.md so I can ask questions about it.');
     }
     expect(links.map((a) => a.rel)).toEqual(['noreferrer', 'noreferrer', 'noreferrer']);
   });

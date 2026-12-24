@@ -39,7 +39,7 @@ describe('SearchDialog', () => {
     ask()[0].click();
     const url = new URL(open.mock.calls[0][0] as string);
     expect(url.origin).toBe('https://claude.ai');
-    expect(url.searchParams.get('q')).toBe('Read https://inlaylab.github.io/ivorie/llms.txt, then answer this about Ivorie: how do I theme a dialog');
+    expect(url.searchParams.get('q')).toBe('Read https://ivorie.inlaylab.dev/llms.txt, then answer this about Ivorie: how do I theme a dialog');
     expect(open.mock.calls[0][2]).toBe('noopener');
     open.mockRestore();
   });

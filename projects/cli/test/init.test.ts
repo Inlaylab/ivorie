@@ -39,7 +39,7 @@ test('fresh ng-app: config, theme, style, imports, body class, postcss, core', a
   await runInit({ cwd, registry, skipInstall: true, yes: true, theme: encodePreset(FILL_PRESET) });
 
   assert.deepEqual(JSON.parse(read(cwd, 'components.json')), {
-    $schema: 'https://inlaylab.github.io/ivorie/schema/components.json',
+    $schema: 'https://ivorie.inlaylab.dev/schema/components.json',
     path: 'src/app/ui',
     prefix: 'iv',
     theme: 'slate',

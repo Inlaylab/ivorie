@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import type { DocSection } from '../../apps/docs/src/app/content/types.ts';
 import { parseFrontmatter, splitDemos } from './content.ts';
 
-export const SITE = 'https://inlaylab.github.io/ivorie/';
+export const SITE = 'https://ivorie.inlaylab.dev/';
 const CONTENT = 'apps/docs/content';
 const DEMOS = 'apps/docs/src/app/demos';
 const SECTIONS = ['guide', 'component', 'charts'];

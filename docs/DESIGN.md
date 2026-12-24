@@ -34,7 +34,6 @@ Five steps: 16, 20, 32, 48, 64. Body, the line under a headline, phone headings,
 | Section heading | 48px, 32px on phones, line height 1.1 | Display 700 |
 | The line under a headline (`.docs-lead`) | 20px, line height 1.5 | Body 400 |
 | A fact or a version on Home (`.docs-numeral`) | 48px, 32px on phones | Atkinson Hyperlegible Next 700 |
-| A choice set as headline (`.docs-names`) | 48px, 32px on phones | Display 700 |
 | Body | 16px, line height 1.6, 70 characters at most | Body 400 |
 | Controls, code, captions | 14px | Body 400 or 700, mono 400 |
 
@@ -60,8 +59,8 @@ All colors are CSS variables on `.docs-shell` in `apps/docs/src/styles.css`. A s
 
 - The field takes the site's dark colors in both modes, and its parts take their dark variants (the `dark` class on it). On it, a window keeps its edge with a 1px white line at 12%: the one line the site draws outside inputs, tables and menus.
 - Blue is never body text. A chosen item in a list (docs nav, version list, filters) is blue with white text. In the header nav the current page is ink text in medium weight, with no fill. In a segmented control (`.docs-seg`) the chosen option is a raised thumb (`--docs-thumb`) on the muted track.
-- A page has at most two large fields; a demo's ground may be a third, small one. The Pages table says which pages have one.
-- Home's hero is the dark field in both modes, plain black. The live window sits on the right, with a glass edge, and runs past the page edge; its foot fades. The hero window follows the site mode: white in light, dark in dark.
+- A page has at most two large fields. The Pages table says which pages have one.
+- The hero window follows the site mode: white in light, dark in dark. Its foot fades.
 - Banned: purple, indigo, gradients, glows, blur, and photographs. Where a ground or a picture is needed, draw it with our own `background` part.
 - Dark is the default. Light is a full second design, not an inversion.
 
@@ -76,13 +75,13 @@ All colors are CSS variables on `.docs-shell` in `apps/docs/src/styles.css`. A s
 
 ## Layout
 
-- Every page shares one frame: 1440px at most (`--docs-width`), centered, with a gutter of 20px to 64px (`--docs-gutter`). Header, hero, docs, catalogues and the playground start and end on the same two edges. Only drawings and black bands run to the screen's edge.
+- Every page shares one frame: 1440px at most (`--docs-width`), centered, with a gutter of 20px to 64px (`--docs-gutter`). Header, hero, docs, catalogues and the playground start and end on the same two edges. Only the black field and bands run to the screen's edge.
 - Home first screen, top to bottom: the headline and one 20px line, with the install command and Try the themes at the foot of the right (the header has Get started); then the showcase (`preview/scene/showcase`): the main parts of the wall, live, in one fixed four-column grid. A bar over it holds the eight themes and Open in playground; when the window comes into view it shows each theme once. The window never scrolls: the cards run past its foot and fade. The top of the window shows at 1366×768.
 - Home, after the first screen: the facts (counts from the generated data, then AA and MIT, with both catalogues one click away under them), Connect your agent (the one black band, `.docs-ink`: the setup on the left, the agent run on the right; its requests pick the run), the code example, a whole app, the last three releases, questions, the close.
 - No wall of every part: the hero shows a few main parts. The catalogues and the playground show the rest.
 - Home's hero is the black field in dark mode only (`docs-field-auto`); in light mode it is the white page, and the window fades into white. The header takes the black field only while a black hero is under it. Over white it is white.
 - The live product is the picture. It sits in the field and runs to the screen edge. A picture may lead to the live part, never replace it. Home runs the blocks and the template demos in place; a picture shows only when a demo is not built.
-- On Home only, every live demo stands on a ground (`.docs-ground`): one of our own line drawings (SVG, `tools/docs/grounds.ts`), clear in the middle, chosen for what the section shows: an inlay lattice behind the code you place, contours behind a whole app, engraved rosettes in the black band, rings in the close. Ink: faint white on the field, pale blue on a pane, faint blue in the black band. Whole screens on it are a `.docs-window`: centered, 1216px at most, round at the top, the foot on the ground's edge. A window with controls carries them in its black bar, never in loose groups over it. A single part sits on a card of its theme's ground, on black (`.docs-specimen`). Docs pages keep a plain ground.
+- Demos stand on the plain page or on a pane (`.docs-pane`), with no drawing behind them. A live window (`.docs-window`) is 1216px at most and round at the top.
 - Docs pages fill the width: demos, code and tables run to the contents list, text keeps 70 characters.
 - No two neighboring sections share a layout.
 - The catalogues (Components, Blocks) may use a grid of pictures. The pictures lie directly on a band of the pane color, so a white screen keeps its edge without an outline. A filter comes first.
@@ -93,7 +92,7 @@ Every page shares the header, the left edge, the type scale and the chosen-item 
 
 | Page | Job | Black field |
 |---|---|---|
-| Home | Show the main parts live, then the facts, the releases and the answers | First screen in dark mode only, the code example's result and close |
+| Home | Show the main parts live, then the facts, the releases and the answers | First screen in dark mode only, and the close |
 | Components | Find one part: a filter and pictures. Themes are on the playground | None |
 | Blocks | Find one screen | None |
 | Block | Judge one screen, take it | None |
@@ -133,7 +132,7 @@ Site parts, from `apps/docs/src/app/`:
 | Shape, accent, light or dark over a preview | `LookBar` | `playground/look-bar.ts` |
 | Every theme setting | `ThemeControls` | `playground/theme-controls.ts` |
 | Block source | `BlockCode` | `pages/block-code.ts` |
-| Pick one of a few | `.docs-seg` class, `.docs-names` for headline size | `styles.css` |
+| Pick one of a few | `.docs-seg` class | `styles.css` |
 | Header, footer, docs nav | `SiteHeader`, `SiteFooter`, `SiteNav` | `shell/` |
 
 ## Content
@@ -147,7 +146,7 @@ Site parts, from `apps/docs/src/app/`:
 - Three rounded cards in a row, or any row of equal cards used as a section.
 - A centered hero, or a page where everything is centered.
 - `rgba(0,0,0,.1)` shadows.
-- A badge over the headline (Home's three link chips are the one exception), dots between words, arrows added to links, numbered sections that are not steps.
+- A badge over the headline, dots between words, arrows added to links, numbered sections that are not steps.
 
 ## Before you finish
 

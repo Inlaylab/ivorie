@@ -18,7 +18,7 @@ test('llms.txt follows the llmstxt.org order', () => {
 });
 
 test('each page links its .md file; a block links its registry item', () => {
-  assert.ok(txt.includes('\n- [Button](https://inlaylab.github.io/ivorie/docs/button.md): About button.\n'));
+  assert.ok(txt.includes('\n- [Button](https://ivorie.inlaylab.dev/docs/button.md): About button.\n'));
   assert.ok(txt.includes(`\n- [Login (login-01)](${SITE}r/r/login-01.json): A login form.\n`));
 });
 
