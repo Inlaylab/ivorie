@@ -92,8 +92,6 @@ async function render(setup?: (h: Host) => void) {
   return { fixture, el, host: fixture.componentInstance }
 }
 
-const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)))
-
 describe('IvMessageScroller', () => {
   it('marks up a labelled region over a log, rows with ids, and a hidden tail spacer', async () => {
     const { el } = await render()
@@ -111,8 +109,8 @@ describe('IvMessageScroller', () => {
   })
 
   it('drops the pending-scroll hold once the opening position applies, or when there is nothing to scroll', async () => {
+    // The opening position applies during the render. No frame to wait for: a stalled global one hung CI.
     const { el } = await render()
-    await frame()
     expect(el.querySelector('#root')!.hasAttribute('data-pending-scroll')).toBe(false)
     const empty = await render((h) => h.messages.set([]))
     expect(empty.el.querySelector('#root')!.hasAttribute('data-pending-scroll')).toBe(false)
