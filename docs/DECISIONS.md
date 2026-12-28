@@ -33,6 +33,7 @@ To add one: put it under its topic as `Rule. Why. (since YYYY-MM-DD)`.
 ## Components
 
 - Components carry shadcn's `cn-*` hook classes verbatim and layout only. Their look lives in theme CSS in `@layer components`, so user classes win. (since 2026-10-28)
+- A card footer has `mt-auto`, which shadcn does not: cards of one height in a grid keep the footer at the bottom edge. (since 2026-12-26)
 - Data parts (meter, gauge, stat, delta, tracker, bar list, sparkline) take their plain look from `tools/styles/parts.css`, so every theme can restyle them. (since 2026-11-23)
 - Status colors are fixed: tracker ok/warn/error are green, orange and red in every theme, delta good is green, meter warn is amber. `--tracker-ok` is an opt-in override. (since 2026-11-25)
 - Menus are solid. shadcn's `.cn-menu-translucent` stays empty. Glass is the exception: its menus are glass, with the blur on the menu box. (since 2026-11-04)

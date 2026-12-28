@@ -61,6 +61,13 @@ describe('landing', () => {
     expect(product.textContent).toMatch(/preview\.acme\.dev/);
   });
 
+  // Angular drops a space that stands alone between two tags.
+  it('keeps the space between words in separate tags', async () => {
+    const { el } = await visit('/');
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="hero-product"] p')?.textContent).toBe('Acme commented'));
+    await vi.waitFor(() => expect(el.querySelector('#pricing li p')?.textContent).toBe('$0 a month'));
+  });
+
   it('joins the waitlist only with a valid email', async () => {
     const { el, type, submit } = await visit('/waitlist');
     const join = vi.spyOn(TestBed.inject(SiteApi), 'joinWaitlist');

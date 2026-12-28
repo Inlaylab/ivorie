@@ -31,7 +31,7 @@ import { IvLightField } from '@inlaylab/ivorie/light-field';
           <div class="mt-4 flex gap-3">
             <span aria-hidden="true" class="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full font-semibold">A</span>
             <div class="min-w-0">
-              <p><span class="font-medium">Acme</span> <span class="text-muted-foreground">commented</span></p>
+              <p><span class="font-medium">Acme</span>&ngsp;<span class="text-muted-foreground">commented</span></p>
               <p class="mt-2">The preview is ready.</p>
               <p class="mt-1 truncate font-mono">pr-482.preview.acme.dev</p>
               <ul class="text-muted-foreground mt-3 flex flex-col gap-1">
@@ -88,7 +88,7 @@ import { IvLightField } from '@inlaylab/ivorie/light-field';
         @for (plan of plans; track plan.name) {
           <li class="bg-card flex flex-col gap-4 rounded-2xl border p-6">
             <h3 class="font-medium">{{ plan.name }}</h3>
-            <p><span class="text-3xl font-semibold tabular-nums">{{ plan.price }}</span> <span class="text-muted-foreground text-sm">{{ plan.per }}</span></p>
+            <p><span class="text-3xl font-semibold tabular-nums">{{ plan.price }}</span>&ngsp;<span class="text-muted-foreground text-sm">{{ plan.per }}</span></p>
             <ul class="text-muted-foreground flex-1 list-disc pl-5 text-sm leading-6">
               @for (line of plan.includes; track line) {
                 <li>{{ line }}</li>
