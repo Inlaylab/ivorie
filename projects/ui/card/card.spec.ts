@@ -60,6 +60,13 @@ describe('IvCard', () => {
     expect(part('card').dataset['emphasis']).toBe('hero')
   })
 
+  // Cards in a grid row share one height: the free space goes above the footer, not below its background.
+  it('keeps the footer at the bottom of a stretched card', async () => {
+    const { part } = await setup()
+    expect(part('card').classList).toContain('flex-col')
+    expect(part('card-footer').classList).toContain('mt-auto')
+  })
+
   it('has no axe violations', async () => {
     const { fixture } = await setup()
     await expect(fixture.nativeElement).toHaveNoViolations()

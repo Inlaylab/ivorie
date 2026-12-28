@@ -121,7 +121,7 @@ export class IvCardFooter {
   readonly class = input('');
 
   protected readonly classes = computed(() =>
-    cn('cn-card-footer flex items-center', this.class())
+    cn('cn-card-footer mt-auto flex items-center', this.class())
   )
 }
 
